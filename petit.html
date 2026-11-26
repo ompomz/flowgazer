@@ -1,0 +1,3266 @@
+<!DOCTYPE html>
+<html lang="ja">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>flowgazer petit</title>
+    <link rel="icon" type="image/x-icon" href="https://ompomz.github.io/flowgazer/favicon.ico">
+
+    <style>
+        /* ===== ベース ===== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            -webkit-text-size-adjust: 100%;
+            text-size-adjust: 100%;
+        }
+
+        body {
+            font-weight: 400;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Helvetica Neue", Arial, sans-serif;
+            padding: .5rem;
+            line-height: 1.3;
+            background-color: #f7f7f7;
+            color: #666;
+            font-size: .9rem;
+        }
+
+        .container {
+            max-width: 600px;
+            margin: 0 auto 0 .5rem;
+            padding: .5rem;
+        }
+
+        a {
+            color: #666;
+            text-decoration: none;
+        }
+
+        input,
+        textarea,
+        select {
+            box-sizing: border-box;
+            vertical-align: middle;
+            text-align: start;
+            min-height: 28.5px;
+            cursor: pointer;
+            transition: background-color 0.3s, color 0.3s;
+            background-color: #fff;
+            font-family: inherit;
+            font-size: .9rem;
+            color: #666;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            padding: .5rem;
+            margin: 0;
+            flex-grow: 1;
+        }
+
+        input[type="checkbox"] {
+            vertical-align: middle;
+            cursor: pointer;
+        }
+
+        textarea {
+            resize: none;
+        }
+
+        .container button {
+            background-color: #ddd;
+            font-size: .8rem;
+            font-weight: 700;
+            text-align: center;
+            color: #fff;
+            white-space: nowrap;
+            padding: 0.25rem 0.75rem;
+            margin: 0;
+            min-width: 4rem;
+            min-height: 1.75rem;
+            border: none;
+            border-radius: 999px;
+            cursor: pointer;
+        }
+
+        .flex-container {
+            display: flex;
+            align-items: center;
+            row-gap: 0.5rem;
+            column-gap: 0.25rem;
+            margin: 0;
+        }
+
+        .flex-column {
+            display: flex;
+            flex-direction: column;
+            gap: 0.25rem;
+        }
+
+        .settings-checkbox-row {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 0.25rem;
+            margin: 0;
+        }
+
+        .settings-checkbox-row input {
+            flex-grow: 0 !important;
+            width: auto;
+            margin: 0;
+        }
+
+        .settings-checkbox-row label {
+            display: inline-flex;
+            align-items: center;
+            cursor: pointer;
+            white-space: nowrap;
+            margin-left: 0.5rem;
+            font-size: 0.85rem;
+        }
+
+        .settings-checkbox-row .no-margin-left {
+            margin-left: 0 !important;
+        }
+
+        #kind-7-content-input {
+            width: 2.2rem;
+            height: 1.5rem;
+            text-align: center;
+            padding: 0;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        /* ===== タイムライン ===== */
+        ul {
+            list-style: none;
+            padding: 0;
+            margin: .5rem 0;
+        }
+
+        li.event {
+            word-break: break-all;
+            padding: .5rem .25rem;
+            border-top: 1px dashed #ddd;
+        }
+
+        .event-liked {
+            border-right: .3rem solid gold;
+        }
+
+        .npub-link,
+        .nostr-ref,
+        .pubkey-ref {
+            color: #66b3ff;
+            text-decoration: none;
+        }
+
+        .post-content {
+            display: inline;
+        }
+
+        #timeline .post-content {
+            white-space: normal;
+        }
+
+        #timeline.pre-wrap-enabled .post-content {
+            white-space: pre-wrap;
+        }
+
+        #tab-buttons {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.25rem;
+            align-items: center;
+        }
+
+        .tab-button.active {
+            background: #66b3ff !important;
+        }
+
+        #load-more {
+            background: #66b3ff !important;
+            border: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+        }
+
+        #send-new-post,
+        #subscribe-relay,
+        #apply-filter,
+        #clear-filter {
+            background-color: #ffcc66 !important;
+        }
+
+        #load-more.loading::before {
+            content: "";
+            width: 0.9rem;
+            height: 0.9rem;
+            margin-right: .5rem;
+            background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ffffff' stroke-width='3' stroke-linecap='round'><path d='M12 2a10 10 0 1 1-10 10' /></svg>");
+            background-size: contain;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        .viewongithub {
+            margin-top: 0.5rem;
+            text-align: center;
+            padding-bottom: 3rem;
+        }
+
+        .viewongithub a {
+            color: #66b3ff !important;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                max-width: 100%;
+                padding: 0.5rem 0.5rem 0.5rem 0.25rem;
+                margin: 0;
+            }
+        }
+
+        @media (max-width: 400px) {
+            .container button {
+                font-size: 0.7rem !important;
+            }
+        }
+
+        /* ===== 長押しメニュー（4項目・十字型） ===== */
+        .lp-menu {
+            position: fixed;
+            z-index: 10000;
+            width: 0;
+            height: 0;
+            pointer-events: none;
+            transform: translate(-1.5rem, 5rem);
+            animation: menu-pop 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        @keyframes menu-pop {
+            from {
+                opacity: 0;
+                transform: translate(-1.5rem, 5rem) scale(0.5);
+            }
+
+            to {
+                opacity: 1;
+                transform: translate(-1.5rem, 5rem) scale(1);
+            }
+        }
+
+        .lp-item {
+            position: absolute;
+            width: 3rem;
+            height: 3rem;
+            background: #ffffff;
+            border-radius: 999px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            cursor: pointer;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+            border: none;
+            transition: all 0.2s ease;
+            user-select: none;
+            pointer-events: auto;
+        }
+
+        .lp-item svg {
+            width: 1.5rem;
+            height: 1.5rem;
+            display: block;
+        }
+
+        #lp-like-icon {
+            font-family: "Apple Color Emoji", "Segoe UI Emoji", sans-serif;
+            font-size: 1.25rem;
+            line-height: 1;
+        }
+
+        .lp-item[data-action="like"] {
+            top: -3rem;
+            left: 0;
+            color: #ffcc66;
+        }
+
+        .lp-item[data-action="repost"] {
+            top: 0;
+            left: -3rem;
+            color: #66b3ff;
+        }
+
+        .lp-item[data-action="copy"] {
+            top: 0;
+            left: 3rem;
+            color: #666666;
+        }
+
+        .lp-item[data-action="lumilumi"] {
+            top: 3rem;
+            left: 0;
+            color: #66b3ff;
+        }
+
+        .lp-item.selected {
+            background: #fff;
+            transform: scale(1.06);
+        }
+
+        /* ===== 認証モーダル ===== */
+        #auth-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(5px);
+            z-index: 9998;
+            display: none;
+            justify-content: center;
+            align-items: center;
+        }
+
+        #auth-panel {
+            background: #fff;
+            padding: 1.5rem;
+            border-radius: 8px;
+            max-width: 400px;
+            width: 90%;
+            color: #666;
+            font-size: .9rem;
+        }
+
+        .auth-pill {
+            font-size: 0.8rem;
+            font-weight: bold;
+            padding: 0 1rem;
+            height: 2.2rem;
+            border: none;
+            border-radius: 999px;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            white-space: nowrap;
+            background-color: #e0f2f1;
+            color: #00796b;
+        }
+
+        .auth-input {
+            flex-grow: 1;
+            font-size: 0.9rem;
+            padding: 0 0.5rem;
+            height: 2.2rem;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+        }
+
+        .auth-note {
+            color: #999;
+            display: block;
+            margin-bottom: .5rem;
+        }
+
+        /* ===== 画像モーダル（[画像を表示] クリック時のみ使われる） ===== */
+        #img-modal {
+            display: none;
+            position: fixed;
+            z-index: 9999;
+            inset: 0;
+            overflow: auto;
+            background-color: rgba(0, 0, 0, 0.2);
+            backdrop-filter: blur(5px);
+            -webkit-backdrop-filter: blur(5px);
+        }
+
+        #img-modal .modal-content {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            height: 100%;
+            position: relative;
+        }
+
+        #img-modal img {
+            max-width: 90%;
+            max-height: 90svh;
+            object-fit: contain;
+        }
+
+        #img-modal .close-button {
+            position: absolute;
+            top: 20px;
+            right: 30px;
+            color: #fff;
+            font-size: 40px;
+            font-weight: bold;
+            cursor: pointer;
+            z-index: 10001;
+        }
+    </style>
+</head>
+
+<body>
+    <!-- 長押しメニュー（ふぁぼ / RT / neventコピー / lumilumi） -->
+    <div id="long-press-menu" class="lp-menu" style="display: none;">
+        <div class="lp-item" data-action="like" id="lp-like-icon" title="ふぁぼ"></div>
+
+        <div class="lp-item" data-action="repost" title="RT">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"
+                stroke-linejoin="round">
+                <polyline points="17 1 21 5 17 9"></polyline>
+                <path d="M3 11V9a4 4 0 0 1 4-4h14"></path>
+                <polyline points="7 23 3 19 7 15"></polyline>
+                <path d="M21 13v2a4 4 0 0 1-4 4H3"></path>
+            </svg>
+        </div>
+
+        <div class="lp-item" data-action="copy" title="neventコピー">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"
+                stroke-linejoin="round">
+                <path d="M3 21c3 0 7-1 7-8V5H4v8h4c0 2-1 4-4 4v4zm13 0c3 0 7-1 7-8V5h-6v8h4c0 2-1 4-4 4v4z"></path>
+            </svg>
+        </div>
+
+        <div class="lp-item" data-action="lumilumi" title="lumilumiで開く">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"
+                stroke-linejoin="round">
+                <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
+                <polyline points="15 3 21 3 21 9"></polyline>
+                <line x1="10" y1="14" x2="21" y2="3"></line>
+            </svg>
+        </div>
+    </div>
+
+    <!-- 上部スライドメニュー -->
+    <div id="push-menu" class="container"
+        style="height: 16rem; padding-bottom: 0; margin-top: -13.5rem; background-color: #f7f7f7; transition: margin-top 0.4s ease; display: flex; flex-direction: column; justify-content: flex-end;">
+
+        <div id="menu-content" class="flex-column" style="display: none;">
+            <div class="flex-container">
+                <button id="auth-open">🔑</button>
+                <input id="relay-url" type="text" list="relay-suggestions" placeholder="wss://...">
+                <datalist id="relay-suggestions">
+                    <option value="wss://r.kojira.io/">
+                    <option value="wss://yabu.me/">
+                    <option value="wss://nostr.compile-error.net/">
+                    <option value="wss://relay-jp.nostr.wirednet.jp/">
+                    <option value="wss://relay.damus.io/">
+                    <option value="wss://nos.lol/">
+                    <option value="wss://relay.primal.net/">
+                </datalist>
+                <button id="subscribe-relay">接続</button>
+            </div>
+
+            <div class="settings-checkbox-row">
+                <label for="pre-wrap-toggle" class="no-margin-left">改行表示</label>
+                <input type="checkbox" id="pre-wrap-toggle">
+
+                <label for="toggle-kind42">チャンネル投稿</label>
+                <input type="checkbox" id="toggle-kind42">
+
+                <label for="kind-7-content-input">ふぁぼマーク</label>
+                <input id="kind-7-content-input" type="text" maxlength="10" value="⭐">
+            </div>
+
+            <div class="flex-container">
+                <div class="flex-column" style="flex-grow: 1;">
+                    <label for="hex-filter" style="margin: 0 0 -0.2rem 0;">投稿者しぼりこみ</label>
+                    <textarea id="hex-filter" rows="2" placeholder="npub1…,hex…"></textarea>
+                </div>
+                <div class="flex-column" style="flex-grow: 0;">
+                    <button id="apply-filter">適用</button>
+                    <button id="clear-filter">クリア</button>
+                </div>
+            </div>
+
+            <div class="flex-container" style="overflow: hidden;">
+                <select id="post-kind-selector" style="max-width: 14rem;">
+                    <option value="1">投稿モード：通常</option>
+                    <option value="42">投稿モード：チャンネル</option>
+                </select>
+                <select id="channel-list-selector" class="hidden">
+                    <option value="">チャンネルを選択</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="flex-container" style="margin-top: 0.25rem;">
+            <textarea id="new-post-content" rows="1" placeholder="いまなにしてる？" style="max-width: 24.625rem;"></textarea>
+
+            <!-- URLクリーナーボタン -->
+            <button id="clean-url-action" style="display: none;">削ると？</button>
+            <button id="send-new-post">投稿</button>
+            <button id="toggle-push-menu">設定</button>
+        </div>
+    </div>
+
+    <!-- URLプレビュー -->
+    <div id="clean-url-result" style="display: none; margin-top: 0.25rem;">
+        <a style="color: #66b3ff; padding-left: 0.5rem;" id="clean-url-preview-link" href="#" target="_blank"
+            rel="noopener noreferrer"></a>
+    </div>
+
+    <div class="container">
+        <div id="tab-buttons">
+            <button id="tab-global" class="tab-button active">みんな</button>
+            <button id="tab-following" class="tab-button">フォロー</button>
+            <button id="tab-channel" class="tab-button hidden">チャンネル</button>
+            <button id="tab-myposts" class="tab-button">自分</button>
+            <button id="tab-likes" class="tab-button">ふぁぼられ</button>
+        </div>
+
+        <ul id="timeline"></ul>
+        <button id="load-more">もっと見る</button>
+
+        <p class="viewongithub"><a href="https://github.com/ompomz/flowgazer">view on github</a></p>
+    </div>
+
+    <!--
+    Based on motherfucking-nostr-client by かすてらふぃ（jiftechnify）
+    Some parts generated or modified with AI assistance
+    Uses nostr-tools (MIT License)
+    Licensed under WTFPL
+    -->
+
+    <script src="https://unpkg.com/nostr-tools@2.17.0/lib/nostr.bundle.js"></script>
+
+    <!-- petit: 単一ファイル完結。共有JS（app.js 等）には依存しない -->
+    <script>
+        (function () {
+            'use strict';
+
+            if (!window.NostrTools) {
+                document.body.insertAdjacentHTML('afterbegin',
+                    '<p style="color:#c62828;padding:1rem">nostr.bundle.js を読み込めませんでした（flowgazer/ 直下に配置してください）</p>');
+                return;
+            }
+            const NT = window.NostrTools;
+            const $ = (id) => document.getElementById(id);
+
+            // ========================================
+            // 設定（低速回線向けの上限値はここで一元管理）
+            // ========================================
+            const CONFIG = Object.freeze({
+                DEFAULT_RELAY: 'wss://r.kojira.io/',
+                CLIENT_TAG: ['client', 'flowgazer', '31990:a19caaa8404721584746fb0e174cf971a94e0f51baaf4c4e8c6e54fa88985eaf:1755917022711', 'wss://relay.nostr.band/'],
+
+                ANCHOR_LIMIT: 50,            // 初回取得（kit-ten: 150）
+                MY_LIKES_LIMIT: 50,          // 自分のふぁぼ（kit-ten: limit なし）
+                FOLLOWING_ANCHOR_LIMIT: 30,  // フォロータブ補完（kit-ten: 50）
+                MY_POSTS_LIMIT: 50,          // 自分タブ履歴（kit-ten: 100）
+                RECEIVED_LIMIT: 30,          // ふぁぼられタブ（kit-ten: 50）
+                CHANNEL_HISTORY_LIMIT: 50,   // チャンネル履歴（kit-ten: 100）
+                LOAD_MORE_LIMIT: 30,         // もっと見る（kit-ten: 50）
+                RESUME_REFRESH_SEC: 180,     // 復帰時に再取得する離脱時間（kit-ten: 30秒）
+
+                NGLIST_URL: './nglist.xml',
+                NGLIST_CACHE_KEY: 'petit.nglist.v1',
+                NGLIST_TTL_MS: 6 * 60 * 60 * 1000 // 6時間はキャッシュのみ使い通信しない
+            });
+
+            // ========================================
+            // ユーティリティ
+            // ========================================
+            const Utils = {
+                hexToHue(hex6) {
+                    const r = parseInt(hex6.slice(0, 2), 16) / 255;
+                    const g = parseInt(hex6.slice(2, 4), 16) / 255;
+                    const b = parseInt(hex6.slice(4, 6), 16) / 255;
+                    const max = Math.max(r, g, b), min = Math.min(r, g, b), d = max - min;
+                    let h = 0;
+                    if (d !== 0) {
+                        switch (max) {
+                            case r: h = ((g - b) / d) % 6; break;
+                            case g: h = (b - r) / d + 2; break;
+                            case b: h = (r - g) / d + 4; break;
+                        }
+                        h *= 60;
+                        if (h < 0) h += 360;
+                    }
+                    return Math.round(h);
+                },
+
+                pubkeyToHue(pubkey) {
+                    return this.hexToHue(pubkey.substring(0, 6));
+                },
+
+                /** pubkey 由来の識別色（既存ロジックのまま） */
+                getHslColor(pubkey, isDark = null) {
+                    const hue = this.pubkeyToHue(pubkey);
+                    if (isDark === null) {
+                        isDark = !!(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+                    }
+                    const lightness = isDark ? 80 : ((hue >= 50 && hue <= 190) ? 45 : 60);
+                    return `hsl(${hue}, 95%, ${lightness}%)`;
+                },
+
+                escapeHtml(str) {
+                    if (!str) return '';
+                    const map = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
+                    return str.replace(/[&<>"']/g, m => map[m]);
+                },
+
+                truncateByByte(str, maxBytes) {
+                    let b = 0;
+                    for (let i = 0; i < str.length; i++) {
+                        b += (str.charCodeAt(i) <= 0x7f) ? 1 : 2;
+                        if (b > maxBytes) return str.substring(0, i) + '...';
+                    }
+                    return str;
+                },
+
+                /**
+                 * 画像・動画は「リンクのみ」生成（自動展開しない）。
+                 * 【注意】URLを onclick 属性の JS 文字列に埋め込むと、&#39; が属性デコードで ' に戻り
+                 * スクリプトが注入できてしまう。ここでは data-url 属性に入れ、
+                 * クリックはイベント委譲（initImageModal）で処理する。
+                 */
+                parseUrl(url) {
+                    const isImage = /\.(jpeg|jpg|gif|png|webp|avif|heic|svg)$/i.test(url);
+                    const isVideo = /\.(mp4|webm|ogv|mov)$/i.test(url);
+                    if (isImage || isVideo) {
+                        const label = isImage ? '[画像を表示]' : '[動画を表示]';
+                        return `<a href="#" class="nostr-ref media-link" data-url="${url}">${label}</a>`;
+                    }
+                    return `<a href="${url}" target="_blank" rel="noopener noreferrer" class="nostr-ref">${url}</a>`;
+                },
+
+                linkify(text) {
+                    const re = /(https?:\/\/[\w/:%#\$&\?\(\)~\.=\+\-;\*!@]+)|(nostr:[a-z0-9]+1[a-z0-9]+)/gi;
+                    return text.replace(re, (match) => {
+                        if (match.toLowerCase().startsWith('nostr:')) {
+                            const id = match.substring(6);
+                            return `<a href="https://ompomz.github.io/flowgazer/tweet?id=${id}" target="_blank" rel="noreferrer" class="nostr-ref">nostr:${id.substring(0, 10)}...</a>`;
+                        }
+                        return this.parseUrl(match);
+                    });
+                }
+            };
+
+            /** [画像を表示] クリック時のみ画像をロードするモーダル */
+            function initImageModal() {
+                const modal = document.createElement('div');
+                modal.id = 'img-modal';
+                modal.innerHTML = '<span class="close-button">&times;</span><div class="modal-content"><img alt="image"></div>';
+                document.body.appendChild(modal);
+                const img = modal.querySelector('img');
+                const close = () => { modal.style.display = 'none'; img.removeAttribute('src'); };
+
+                modal.addEventListener('click', close);
+                document.addEventListener('keydown', (e) => {
+                    if (e.key === 'Escape' && modal.style.display === 'block') close();
+                });
+                document.addEventListener('click', (e) => {
+                    const a = e.target.closest?.('a.media-link');
+                    if (!a) return;
+                    e.preventDefault();
+                    e.stopPropagation();
+                    img.src = a.dataset.url;
+                    modal.style.display = 'block';
+                });
+            }
+
+            // ========================================
+            // 認証
+            // ========================================
+            class NostrAuth {
+                constructor() {
+                    this.pubkey = null;
+                    this.nsec = null;
+                    this.useNIP07 = false;
+                    this.readOnly = false;
+                }
+
+                async loginWithNpub(input) {
+                    try {
+                        if (input.includes('@')) {
+                            const [name, domain] = input.split('@');
+                            const res = await fetch(`https://${domain}/.well-known/nostr.json?name=${name}`);
+                            const data = await res.json();
+                            if (!data.names || !data.names[name]) throw new Error('NIP-05アドレスが見つかりませんでした');
+                            this.pubkey = data.names[name];
+                        } else {
+                            const decoded = NT.nip19.decode(input);
+                            if (decoded.type !== 'npub') throw new Error('無効なnpubです');
+                            this.pubkey = decoded.data;
+                        }
+                        this.nsec = null;
+                        this.useNIP07 = false;
+                        this.readOnly = true;
+                        this.save();
+                        return this.pubkey;
+                    } catch (error) {
+                        throw new Error('無効な形式です: ' + error.message);
+                    }
+                }
+
+                async loginWithExtension() {
+                    if (!window.nostr) throw new Error('NIP-07拡張機能が見つかりません');
+                    this.pubkey = await window.nostr.getPublicKey();
+                    this.nsec = null;
+                    this.useNIP07 = true;
+                    this.readOnly = false;
+                    this.save();
+                    return this.pubkey;
+                }
+
+                loginWithNsec(nsec) {
+                    const decoded = NT.nip19.decode(nsec);
+                    if (decoded.type !== 'nsec') throw new Error('無効なnsecです');
+                    this.nsec = nsec;
+                    this.pubkey = NT.getPublicKey(decoded.data);
+                    this.useNIP07 = false;
+                    this.readOnly = false;
+                    this.save();
+                    return this.pubkey;
+                }
+
+                logout() {
+                    this.pubkey = null;
+                    this.nsec = null;
+                    this.useNIP07 = false;
+                    this.readOnly = false;
+                    localStorage.removeItem('nostr_auth');
+                }
+
+                // 本体(flowgazer)と同じキーなので、ログイン状態は共有される
+                save() {
+                    localStorage.setItem('nostr_auth', JSON.stringify({
+                        pubkey: this.pubkey, nsec: this.nsec, useNIP07: this.useNIP07, readOnly: this.readOnly || false
+                    }));
+                }
+
+                load() {
+                    const saved = localStorage.getItem('nostr_auth');
+                    if (!saved) return;
+                    try {
+                        const d = JSON.parse(saved);
+                        this.pubkey = d.pubkey;
+                        this.nsec = d.nsec;
+                        this.useNIP07 = d.useNIP07;
+                        this.readOnly = d.readOnly || false;
+                    } catch (e) { /* 破損データは無視 */ }
+                }
+
+                canWrite() { return this.isLoggedIn() && !this.readOnly; }
+
+                async signEvent(event) {
+                    if (this.nsec) return NT.finalizeEvent(event, NT.nip19.decode(this.nsec).data);
+                    if (this.useNIP07) return await window.nostr.signEvent(event);
+                    throw new Error('署名に必要な鍵が見つかりません');
+                }
+
+                /** NIP-04 / NIP-44 復号（ミュートリストのプライベートタグ用） */
+                async decrypt(counterpartPubkey, ciphertext, scheme = 'nip44') {
+                    if (!this.pubkey || this.readOnly) throw new Error('復号に必要な鍵がありません');
+
+                    if (this.nsec && !this.useNIP07) {
+                        const sk = NT.nip19.decode(this.nsec).data;
+                        if (scheme === 'nip44') {
+                            const n44 = NT.nip44;
+                            const getKey = n44?.getConversationKey || n44?.v2?.utils?.getConversationKey;
+                            const dec = n44?.decrypt || n44?.v2?.decrypt;
+                            if (!getKey || !dec) throw new Error('nip44 が利用できません');
+                            return dec(ciphertext, getKey(sk, counterpartPubkey));
+                        }
+                        if (!NT.nip04?.decrypt) throw new Error('nip04 が利用できません');
+                        return await NT.nip04.decrypt(sk, counterpartPubkey, ciphertext);
+                    }
+
+                    if (this.useNIP07) {
+                        const api = window.nostr?.[scheme];
+                        if (!api?.decrypt) throw new Error(`拡張機能が ${scheme} の復号に対応していません`);
+                        return await api.decrypt(counterpartPubkey, ciphertext);
+                    }
+                    throw new Error('復号に使える鍵が見つかりません');
+                }
+
+                isLoggedIn() { return this.pubkey !== null; }
+            }
+
+            // ========================================
+            // リレー接続（単一リレー）
+            // ========================================
+            class RelayManager {
+                constructor() {
+                    this.ws = null;
+                    this.url = null;
+                    this.subscriptions = new Map(); // subId -> { filters, handler, persistent }
+                    this.reconnectAttempts = 0;
+                    this.maxReconnectAttempts = 3;
+                    this.onConnected = null; // 接続成功コールバック（EventBus の代わり）
+                }
+
+                async connect(url) {
+                    if (!url || !/^wss?:\/\//i.test(url)) {
+                        return Promise.reject(new Error('無効なリレーURLです: ' + JSON.stringify(url)));
+                    }
+                    if (this.ws?.readyState === WebSocket.OPEN && this.url === url) return;
+                    if (this.ws) this.disconnect();
+
+                    this.url = url;
+                    return new Promise((resolve, reject) => {
+                        try {
+                            this.ws = new WebSocket(url);
+
+                            this.ws.onopen = () => {
+                                console.log('✅ リレー接続成功:', url);
+                                this.reconnectAttempts = 0;
+                                this.resubscribeAll();
+                                this.onConnected?.({ url });
+                                resolve();
+                            };
+                            this.ws.onmessage = (ev) => this.handleMessage(ev.data);
+                            this.ws.onerror = (err) => {
+                                console.error('❌ リレー接続エラー:', url);
+                                reject(err);
+                            };
+                            this.ws.onclose = () => {
+                                console.warn('⚠️ リレー切断:', url);
+                                this.attemptReconnect();
+                            };
+
+                            setTimeout(() => {
+                                if (this.ws?.readyState !== WebSocket.OPEN) {
+                                    this.ws?.close();
+                                    reject(new Error('接続タイムアウト'));
+                                }
+                            }, 5000);
+                        } catch (err) {
+                            reject(err);
+                        }
+                    });
+                }
+
+                handleMessage(data) {
+                    try {
+                        const [type, subId, event] = JSON.parse(data);
+                        this.subscriptions.get(subId)?.handler(type, event, subId);
+                    } catch (err) {
+                        console.error('❌ メッセージ処理エラー:', err);
+                    }
+                }
+
+                /** persistent:true は再接続時に REQ を自動再送、false は破棄される */
+                subscribe(subId, filters, handler, { persistent = false } = {}) {
+                    if (!this.ws || this.ws.readyState !== WebSocket.OPEN) {
+                        console.warn('⚠️ リレー未接続のため購読できません');
+                        return false;
+                    }
+                    const filterArray = Array.isArray(filters) ? filters : [filters];
+                    this.subscriptions.set(subId, { filters: filterArray, handler, persistent });
+                    this.ws.send(JSON.stringify(['REQ', subId, ...filterArray]));
+                    return true;
+                }
+
+                unsubscribe(subId) {
+                    if (!this.subscriptions.delete(subId)) return;
+                    if (this.ws?.readyState === WebSocket.OPEN) {
+                        this.ws.send(JSON.stringify(['CLOSE', subId]));
+                    }
+                }
+
+                unsubscribeAll() {
+                    Array.from(this.subscriptions.keys()).forEach(id => this.unsubscribe(id));
+                }
+
+                resubscribeAll() {
+                    if (this.subscriptions.size === 0) return;
+                    const transient = [];
+                    this.subscriptions.forEach(({ persistent }, id) => { if (!persistent) transient.push(id); });
+                    transient.forEach(id => this.subscriptions.delete(id));
+                    this.subscriptions.forEach(({ filters }, id) => {
+                        this.ws.send(JSON.stringify(['REQ', id, ...filters]));
+                    });
+                }
+
+                attemptReconnect() {
+                    if (this.reconnectAttempts >= this.maxReconnectAttempts) return;
+                    this.reconnectAttempts++;
+                    const delay = Math.min(1000 * Math.pow(2, this.reconnectAttempts), 10000);
+                    setTimeout(() => {
+                        if (this.url) this.connect(this.url).catch(err => console.error('再接続失敗:', err));
+                    }, delay);
+                }
+
+                disconnect() {
+                    if (this.ws) {
+                        this.unsubscribeAll();
+                        this.ws.onopen = this.ws.onmessage = this.ws.onerror = this.ws.onclose = null;
+                        this.ws.close();
+                        this.ws = null;
+                    }
+                    this.url = null;
+                }
+
+                isConnected() { return this.ws?.readyState === WebSocket.OPEN; }
+
+                publish(event) {
+                    if (!this.isConnected()) throw new Error('リレーに接続されていません');
+                    this.ws.send(JSON.stringify(['EVENT', event]));
+                }
+            }
+
+            // ========================================
+            // データストア（kind:0 プロフィールは持たない）
+            // ========================================
+            class DataStore {
+                constructor() {
+                    this.events = new Map();
+                    this.eventsByAuthor = new Map();
+                    this.followingPubkeys = new Set();
+                    this.likedByMeIds = new Set();
+                    this.reactionCounts = new Map();
+                }
+
+                /** @returns {boolean} 新規追加ならtrue（署名検証込み） */
+                addEvent(event) {
+                    if (!NT.verifyEvent(event)) return false;
+                    if (this.events.has(event.id)) return false;
+                    this.events.set(event.id, event);
+
+                    if (!this.eventsByAuthor.has(event.pubkey)) this.eventsByAuthor.set(event.pubkey, new Set());
+                    this.eventsByAuthor.get(event.pubkey).add(event.id);
+
+                    if (event.kind === 6 || event.kind === 16 || event.kind === 7) {
+                        const targetId = event.tags.find(t => t[0] === 'e')?.[1];
+                        if (targetId) {
+                            if (!this.reactionCounts.has(targetId)) this.reactionCounts.set(targetId, { reposts: 0, reactions: 0 });
+                            const c = this.reactionCounts.get(targetId);
+                            if (event.kind === 7) c.reactions++; else c.reposts++;
+                        }
+                    }
+                    return true;
+                }
+
+                getEvent(id) { return this.events.get(id); }
+                getAllEvents() { return Array.from(this.events.values()); }
+                getEventIdsByAuthor(pubkey) { return this.eventsByAuthor.get(pubkey) || new Set(); }
+
+                /** kind:0 を取得しないため、常に pubkey 先頭8文字（kind:0 未取得時と同じ表示） */
+                getDisplayName(pubkey) { return pubkey.substring(0, 8); }
+
+                setFollowingList(pubkeys) {
+                    this.followingPubkeys.clear();
+                    pubkeys.forEach(pk => this.followingPubkeys.add(pk));
+                }
+                isFollowing(pubkey) { return this.followingPubkeys.has(pubkey); }
+
+                getReactionCount(eventId) { return this.reactionCounts.get(eventId) || { reposts: 0, reactions: 0 }; }
+                markAsLikedByMe(eventId) { this.likedByMeIds.add(eventId); }
+                isLikedByMe(eventId) { return this.likedByMeIds.has(eventId); }
+            }
+
+            // ========================================
+            // ビュー状態（タブ・フィルタ）
+            // ========================================
+            class ViewState {
+                constructor() {
+                    const mk = () => ({ visibleEventIds: new Set(), cursor: null, timeRange: { oldest: null, newest: null } });
+                    this.tabs = { global: mk(), following: mk(), myposts: mk(), likes: { ...mk(), baseline: null } };
+                    this.currentTab = 'global';
+                    this.renderTimer = null;
+                    this.renderDelay = 300;
+                    this.onRender = null; // () => void  描画コールバック（app.init で注入）
+                }
+
+                // ----- チャンネルタブ -----
+                getOrCreateChannelTab(channelId) {
+                    const key = `channel:${channelId}`;
+                    if (!this.tabs[key]) {
+                        this.tabs[key] = { visibleEventIds: new Set(), cursor: null, timeRange: { oldest: null, newest: null }, channelId };
+                    }
+                    return this.tabs[key];
+                }
+                isChannelTab(tab) { return tab.startsWith('channel:'); }
+                getChannelId(tab) { return this.isChannelTab(tab) ? tab.replace('channel:', '') : null; }
+
+                _channelIdOf(event) {
+                    const t = event.tags.find(t => t[0] === 'e' && t[3] === 'root') || event.tags.find(t => t[0] === 'e');
+                    return t?.[1] || null;
+                }
+
+                // ----- ライブ受信 -----
+                onEventReceived(event) {
+                    const tabs = this._determineTargetTabs(event, auth.pubkey);
+                    if (tabs.length === 0) return false;
+
+                    let addedToCurrent = false;
+                    tabs.forEach(tab => {
+                        if (this._addEventToTab(event, tab) && tab === this.currentTab) addedToCurrent = true;
+                    });
+                    if (addedToCurrent) this.scheduleRender();
+                    return true;
+                }
+
+                _determineTargetTabs(event, myPubkey) {
+                    const tabs = [];
+                    if ([1, 6, 16, 42, 1111].includes(event.kind)) {
+                        tabs.push('global');
+                        if (dataStore.isFollowing(event.pubkey)) tabs.push('following');
+                    }
+                    if (myPubkey) {
+                        if ([1, 42, 1111, 6, 16].includes(event.kind) && event.pubkey === myPubkey) tabs.push('myposts');
+
+                        const targetPubkey = event.tags.find(t => t[0] === 'p')?.[1];
+                        if ([7, 6, 16, 1, 1111, 42].includes(event.kind) && targetPubkey === myPubkey) tabs.push('likes');
+                    }
+                    if (event.kind === 42) {
+                        const channelId = this._channelIdOf(event);
+                        if (channelId && this.tabs[`channel:${channelId}`]) tabs.push(`channel:${channelId}`);
+                    }
+                    return tabs;
+                }
+
+                _addEventToTab(event, tab) {
+                    if (this.isChannelTab(tab)) this.getOrCreateChannelTab(this.getChannelId(tab));
+                    const s = this.tabs[tab];
+                    if (!s) return false;
+
+                    const isNew = !s.visibleEventIds.has(event.id);
+                    s.visibleEventIds.add(event.id);
+                    this._updateCursor(s, event.created_at);
+                    this._updateTimeRange(s, event.created_at);
+                    return isNew;
+                }
+
+                _updateCursor(s, t) {
+                    if (!s.cursor) { s.cursor = { until: t, since: t }; return; }
+                    if (t < s.cursor.until) s.cursor.until = t;
+                    if (t > s.cursor.since) s.cursor.since = t;
+                }
+
+                _updateTimeRange(s, t) {
+                    if (!s.timeRange.oldest || t < s.timeRange.oldest) s.timeRange.oldest = t;
+                    if (!s.timeRange.newest || t > s.timeRange.newest) s.timeRange.newest = t;
+                }
+
+                // 履歴（LoadMore 等）。dataStore 追加可否に関わらず必ずタブへ登録する
+                addHistoryEventToTab(event, tab) {
+                    const added = this._addEventToTab(event, tab);
+                    if (added && tab === this.currentTab) this.scheduleRender();
+                    return added;
+                }
+
+                switchTab(newTab) {
+                    if (this.isChannelTab(newTab)) this.getOrCreateChannelTab(this.getChannelId(newTab));
+                    else if (!this.tabs[newTab]) return;
+                    this.currentTab = newTab;
+                    this.renderNow();
+                }
+
+                _shouldShowInTab(event, tab, myPubkey) {
+                    if (this.isChannelTab(tab)) {
+                        return event.kind === 42 && this._channelIdOf(event) === this.getChannelId(tab);
+                    }
+                    const kindFilters = {
+                        global: [1, 6, 16, 42, 1111],
+                        following: [1, 6, 16, 42, 1111],
+                        myposts: [1, 6, 16, 42, 1111],
+                        likes: [7, 6, 16, 1, 1111, 42]
+                    };
+                    if (!kindFilters[tab]?.includes(event.kind)) return false;
+
+                    switch (tab) {
+                        case 'global': return true;
+                        case 'following': return dataStore.isFollowing(event.pubkey);
+                        case 'myposts': return event.pubkey === myPubkey;
+                        case 'likes': return event.tags.find(t => t[0] === 'p')?.[1] === myPubkey;
+                        default: return false;
+                    }
+                }
+
+                getVisibleEvents(tab, filterOptions = {}) {
+                    const myPubkey = auth.pubkey;
+                    const s = this.tabs[tab];
+                    if (!s) return [];
+
+                    let events = dataStore.getAllEvents();
+                    if (s.timeRange.oldest && s.timeRange.newest) {
+                        events = events.filter(e => e.created_at >= s.timeRange.oldest && e.created_at <= s.timeRange.newest);
+                    }
+                    events = events.filter(e => this._shouldShowInTab(e, tab, myPubkey));
+                    events = this._applyFilters(events, tab, filterOptions);
+
+                    return events.sort((a, b) => (b.created_at - a.created_at) || a.id.localeCompare(b.id));
+                }
+
+                _applyFilters(events, tab, options) {
+                    const authors = options?.authors || null;
+                    const showKind42 = options?.showKind42 || false;
+                    const isTextNote = (ev) => ev.kind === 1 || ev.kind === 1111;
+
+                    if (tab !== 'myposts' && listManager.hasMutes()) {
+                        events = events.filter(ev => !listManager.isMutedEvent(ev));
+                    }
+                    if (this.isChannelTab(tab)) return events;
+
+                    if (tab === 'likes') {
+                        const s = this.tabs.likes;
+                        if (s.baseline === null && events.length > 0) {
+                            const sorted = [...events].sort((a, b) => b.created_at - a.created_at);
+                            s.baseline = sorted[Math.min(49, sorted.length - 1)].created_at;
+                        }
+                        const baseline = s.baseline || 0;
+                        return events.filter(e => e.created_at >= baseline);
+                    }
+
+                    const isMain = (tab === 'global' || tab === 'following');
+                    if (isMain && !showKind42) events = events.filter(ev => ev.kind !== 42);
+
+                    const forbidden = app.forbiddenWords;
+                    if (isMain && forbidden.length > 0) {
+                        const lowered = forbidden.map(w => w.toLowerCase());
+                        events = events.filter(ev => {
+                            if (!isTextNote(ev)) return true;
+                            const c = ev.content.toLowerCase();
+                            return !lowered.some(w => c.includes(w));
+                        });
+                    }
+                    if (isMain) events = events.filter(ev => !isTextNote(ev) || ev.content.length <= 1000);
+
+                    if (tab === 'global' && authors?.length > 0) {
+                        const set = new Set(authors);
+                        events = events.filter(ev => set.has(ev.pubkey));
+                    }
+                    return events;
+                }
+
+                // ----- カーソル -----
+                getOldestTimestamp(tab) {
+                    return this.tabs[tab]?.cursor?.until || Math.floor(Date.now() / 1000);
+                }
+
+                updateTabCursor(tab, newUntil) {
+                    const s = this.tabs[tab];
+                    if (s?.cursor) {
+                        s.cursor.until = newUntil;
+                        this._updateTimeRange(s, newUntil);
+                    }
+                }
+
+                // ----- 描画スケジューリング -----
+                scheduleRender() {
+                    clearTimeout(this.renderTimer);
+                    this.renderTimer = setTimeout(() => this.onRender?.(), this.renderDelay);
+                }
+
+                renderNow() {
+                    clearTimeout(this.renderTimer);
+                    this.onRender?.();
+                }
+
+                destroy() { clearTimeout(this.renderTimer); }
+            }
+
+            // ========================================
+            // NIP-51 ミュートリスト（kind:10000）
+            // 取得対象: 秘密鍵ログイン / NIP-07 のみ。復号結果はメモリのみ保持
+            // ========================================
+            const TEXT_KINDS = new Set([1, 1111, 42]);
+            const emptyMute = () => ({ pubkeys: new Set(), eventIds: new Set(), hashtags: new Set(), words: [], isEmpty: true });
+
+            class ListManager {
+                constructor() {
+                    this.mute = emptyMute();
+                    this._fetchSeq = 0;
+                    this._decryptDenied = false;
+                }
+
+                _canFetch() {
+                    if (!auth.isLoggedIn() || auth.readOnly) return false;
+                    return !!auth.nsec || !!auth.useNIP07;
+                }
+
+                static parseTags(tags) {
+                    const r = { pubkeys: new Set(), eventIds: new Set(), hashtags: new Set(), words: new Set() };
+                    for (const tag of tags || []) {
+                        if (!Array.isArray(tag) || !tag[1]) continue;
+                        switch (tag[0]) {
+                            case 'p': r.pubkeys.add(tag[1]); break;
+                            case 'e': r.eventIds.add(tag[1]); break;
+                            case 't': r.hashtags.add(tag[1].toLowerCase()); break;
+                            case 'word': { const w = tag[1].trim().toLowerCase(); if (w) r.words.add(w); break; }
+                        }
+                    }
+                    return r;
+                }
+
+                /** @returns {Promise<boolean>} 再描画が必要なら true */
+                async fetchMuteList() {
+                    if (!this._canFetch()) return this.clear();
+
+                    const myPubkey = auth.pubkey;
+                    const seq = ++this._fetchSeq;
+                    const event = await this._fetchLatestEvent(myPubkey, 10000);
+                    if (seq !== this._fetchSeq) return false;
+                    if (!event) return this.clear();
+
+                    const merged = [...event.tags];
+                    if (event.content) {
+                        const priv = await this._decryptPrivateTags(event, myPubkey);
+                        if (seq !== this._fetchSeq) return false;
+                        merged.push(...priv);
+                    }
+
+                    const p = ListManager.parseTags(merged);
+                    this.mute = {
+                        pubkeys: p.pubkeys, eventIds: p.eventIds, hashtags: p.hashtags,
+                        words: Array.from(p.words),
+                        isEmpty: p.pubkeys.size + p.eventIds.size + p.hashtags.size + p.words.size === 0
+                    };
+                    return true;
+                }
+
+                _fetchLatestEvent(pubkey, kind, timeoutMs = 8000) {
+                    return new Promise((resolve) => {
+                        const subId = `list-${kind}-${Date.now()}`;
+                        let latest = null, done = false;
+                        const finish = () => {
+                            if (done) return;
+                            done = true;
+                            clearTimeout(timer);
+                            relayManager.unsubscribe(subId);
+                            resolve(latest);
+                        };
+                        const timer = setTimeout(finish, timeoutMs);
+                        const ok = relayManager.subscribe(subId, { kinds: [kind], authors: [pubkey], limit: 1 }, (type, ev) => {
+                            if (type === 'EVENT') {
+                                if (ev?.kind !== kind || ev.pubkey !== pubkey) return;
+                                if (!NT.verifyEvent(ev)) return;
+                                if (!latest || ev.created_at > latest.created_at) latest = ev;
+                            } else if (type === 'EOSE') finish();
+                        });
+                        if (!ok) finish();
+                    });
+                }
+
+                /** 失敗・拒否は [] を返す（パブリックタグのみで続行。同セッション中は再試行しない） */
+                async _decryptPrivateTags(event, myPubkey) {
+                    if (this._decryptDenied) return [];
+                    const scheme = event.content.includes('?iv=') ? 'nip04' : 'nip44';
+                    try {
+                        const plain = await auth.decrypt(myPubkey, event.content, scheme);
+                        const arr = JSON.parse(plain);
+                        if (!Array.isArray(arr)) throw new Error('復号結果がタグ配列ではありません');
+                        return arr.filter(Array.isArray);
+                    } catch (err) {
+                        console.warn(`⚠️ プライベートリスト復号失敗（${scheme}）→ パブリックのみ:`, err?.message || err);
+                        this._decryptDenied = true;
+                        return [];
+                    }
+                }
+
+                hasMutes() { return !this.mute.isEmpty; }
+
+                /** 該当なしなら null */
+                getMuteReason(ev) {
+                    const m = this.mute;
+                    if (m.isEmpty || !ev) return null;
+                    if (m.pubkeys.has(ev.pubkey)) return { type: 'p', value: ev.pubkey };
+                    if (m.eventIds.size > 0) {
+                        if (m.eventIds.has(ev.id)) return { type: 'e', value: ev.id };
+                        const eTag = ev.tags?.find(t => t[0] === 'e' && m.eventIds.has(t[1]));
+                        if (eTag) return { type: 'e', value: eTag[1] };
+                    }
+                    if (TEXT_KINDS.has(ev.kind)) return this._matchReason(ev);
+                    return null;
+                }
+
+                /** リポストはリポストした本人が対象のときだけ完全非表示（元ポストは折りたたみ表示） */
+                isMutedEvent(ev) {
+                    const m = this.mute;
+                    if (m.isEmpty || !ev) return false;
+                    if (ev.kind === 6 || ev.kind === 16) return m.pubkeys.has(ev.pubkey);
+                    return this.getMuteReason(ev) !== null;
+                }
+
+                _matchReason(ev) {
+                    const m = this.mute;
+                    if (m.hashtags.size > 0) {
+                        const t = ev.tags?.find(t => t[0] === 't' && t[1] && m.hashtags.has(t[1].toLowerCase()));
+                        if (t) return { type: 't', value: t[1] };
+                    }
+                    if (m.words.length > 0) {
+                        const content = (ev.content || '').toLowerCase();
+                        const hit = m.words.find(w => content.includes(w));
+                        if (hit) return { type: 'w', value: hit };
+                    }
+                    return null;
+                }
+
+                /** @returns {boolean} 再描画が必要なら true */
+                clear() {
+                    const had = this.hasMutes();
+                    this._fetchSeq++;
+                    this._decryptDenied = false;
+                    this.mute = emptyMute();
+                    return had;
+                }
+            }
+
+            // ========================================
+            // 長押しメニュー（ふぁぼ / RT / neventコピー / lumilumi）
+            // ========================================
+            class ActionMenu {
+                constructor({ clientTag, getRelayUrl }) {
+                    this.clientTag = clientTag;
+                    this.getRelayUrl = getRelayUrl;
+                    this._attached = new WeakMap();
+                }
+
+                requireWriteAccess() {
+                    if (!auth.canWrite()) {
+                        alert('この操作には秘密鍵でのログインが必要です。');
+                        showAuthUI();
+                        return false;
+                    }
+                    return true;
+                }
+
+                async sendLike(ev) {
+                    if (!this.requireWriteAccess()) return;
+                    try {
+                        const content = localStorage.getItem('favMark') || '+';
+                        const signed = await auth.signEvent({
+                            kind: 7, content,
+                            created_at: Math.floor(Date.now() / 1000),
+                            tags: [['e', ev.id], ['p', ev.pubkey]]
+                        });
+                        relayManager.publish(signed);
+                        dataStore.markAsLikedByMe(ev.id);
+                        document.querySelectorAll(`[data-id="${ev.id}"], #${CSS.escape(ev.id)}`)
+                            .forEach(el => el.classList.add('event-liked'));
+                        alert('ふぁぼった!');
+                    } catch (err) {
+                        console.error('ふぁぼ失敗:', err);
+                        alert('ふぁぼれませんでした: ' + err.message);
+                    }
+                }
+
+                async sendRepost(ev) {
+                    if (!confirm('RTしますか？')) return;
+                    if (!this.requireWriteAccess()) return;
+
+                    const isText = ev.kind === 1;
+                    const tags = [['e', ev.id, this.getRelayUrl()], ['p', ev.pubkey]];
+                    if (!isText) tags.push(['k', String(ev.kind)]);
+                    tags.push(this.clientTag);
+                    try {
+                        const signed = await auth.signEvent({
+                            kind: isText ? 6 : 16, content: '',
+                            created_at: Math.floor(Date.now() / 1000), tags
+                        });
+                        relayManager.publish(signed);
+                    } catch (err) {
+                        console.error('RT失敗:', err);
+                        alert('RTに失敗しました: ' + err.message);
+                    }
+                }
+
+                buildNevent(ev) {
+                    const relay = this.getRelayUrl();
+                    return NT.nip19.neventEncode({ id: ev.id, author: ev.pubkey, kind: ev.kind, relays: relay ? [relay] : [] });
+                }
+
+                async copyNevent(ev) {
+                    try {
+                        await navigator.clipboard.writeText(this.buildNevent(ev));
+                        alert('neventをコピーしました');
+                    } catch (e) {
+                        alert('コピーに失敗しました');
+                    }
+                }
+
+                openLumilumi(ev) {
+                    window.open(`https://lumilumi.app/${this.buildNevent(ev)}`, '_blank');
+                }
+
+                execute(action, ev) {
+                    switch (action) {
+                        case 'like': return this.sendLike(ev);
+                        case 'repost': return this.sendRepost(ev);
+                        case 'copy': return this.copyNevent(ev);
+                        case 'lumilumi': return this.openLumilumi(ev);
+                    }
+                }
+
+                attach(element, event) {
+                    if (!element || !event) return;
+                    this._attached.get(element)?.detach();
+                    const h = this._createHandler(event);
+                    h.attach(element);
+                    this._attached.set(element, h);
+                }
+
+                detach(element) {
+                    this._attached.get(element)?.detach();
+                    this._attached.delete(element);
+                }
+
+                _createHandler(event) {
+                    let timer = null;
+                    let startPos = { x: 0, y: 0 };
+                    const THRESHOLD = 10;
+                    const self = this;
+
+                    const triggerAction = () => {
+                        const menu = $('long-press-menu');
+                        if (!menu) return;
+
+                        $('lp-like-icon').textContent = localStorage.getItem('favMark') || '⭐';
+
+                        // 十字型メニュー（中心から ±4.5rem、下方向へ 2rem〜11rem）が画面内に収まるよう補正
+                        const rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
+                        const x = Math.min(Math.max(startPos.x, 4.5 * rem + 8), window.innerWidth - 4.5 * rem - 8);
+                        const y = Math.max(8, Math.min(startPos.y, window.innerHeight - 11 * rem - 8));
+                        menu.style.left = `${x}px`;
+                        menu.style.top = `${y}px`;
+                        menu.style.display = 'block';
+
+                        menu.querySelectorAll('.lp-item').forEach(i => i.classList.remove('selected'));
+                        menu.querySelector('[data-action="like"]')?.classList.add('selected');
+
+                        const closeMenu = (e) => {
+                            if (e && e.target && menu.contains(e.target)) return;
+                            menu.style.display = 'none';
+                            document.removeEventListener('pointerdown', closeMenu);
+                            document.removeEventListener('keydown', onKey);
+                            menu.onclick = null;
+                        };
+                        const onKey = (e) => {
+                            if (e.key === 'Enter') {
+                                const sel = menu.querySelector('.lp-item.selected');
+                                if (sel) self.execute(sel.getAttribute('data-action'), event);
+                                closeMenu();
+                            } else if (e.key === 'Escape') closeMenu();
+                        };
+
+                        menu.onclick = (e) => {
+                            e.stopPropagation();
+                            e.preventDefault();
+                            const action = e.target.closest('.lp-item')?.getAttribute('data-action');
+                            if (action) { self.execute(action, event); closeMenu(); }
+                        };
+
+                        setTimeout(() => {
+                            document.addEventListener('pointerdown', closeMenu);
+                            document.addEventListener('keydown', onKey);
+                        }, 100);
+                    };
+
+                    const start = (e) => {
+                        const t = e.touches ? e.touches[0] : e;
+                        startPos = { x: t.clientX, y: t.clientY };
+                        clearTimeout(timer);
+                        timer = setTimeout(triggerAction, 400);
+                    };
+                    const move = (e) => {
+                        if (!timer) return;
+                        const t = e.touches ? e.touches[0] : e;
+                        if (Math.hypot(t.clientX - startPos.x, t.clientY - startPos.y) > THRESHOLD) {
+                            clearTimeout(timer); timer = null;
+                        }
+                    };
+                    const cancel = () => { clearTimeout(timer); timer = null; };
+
+                    return {
+                        element: null,
+                        attach(el) {
+                            this.element = el;
+                            el.addEventListener('mousedown', start);
+                            el.addEventListener('touchstart', start, { passive: true });
+                            el.addEventListener('mousemove', move);
+                            el.addEventListener('touchmove', move, { passive: true });
+                            el.addEventListener('mouseup', cancel);
+                            el.addEventListener('mouseleave', cancel);
+                            el.addEventListener('touchend', cancel);
+                            el.addEventListener('touchcancel', cancel);
+                            el._lpHandlers = { start, move, cancel };
+                        },
+                        detach() {
+                            const el = this.element;
+                            if (!el || !el._lpHandlers) return;
+                            const { start, move, cancel } = el._lpHandlers;
+                            el.removeEventListener('mousedown', start);
+                            el.removeEventListener('touchstart', start);
+                            el.removeEventListener('mousemove', move);
+                            el.removeEventListener('touchmove', move);
+                            el.removeEventListener('mouseup', cancel);
+                            el.removeEventListener('mouseleave', cancel);
+                            el.removeEventListener('touchend', cancel);
+                            el.removeEventListener('touchcancel', cancel);
+                            delete el._lpHandlers;
+                            clearTimeout(timer);
+                        }
+                    };
+                }
+            }
+
+            // ========================================
+            // タイムライン描画（カスタム絵文字は変換せず :shortcode: のまま表示）
+            // ========================================
+            class Timeline {
+                constructor(container) {
+                    this.container = container;
+                    this.currentTab = 'global';
+                    this.activeElements = new Set();
+                    this.filterOptions = { authors: null, showKind42: app.showKind42 };
+
+                    this.measureCtx = document.createElement('canvas').getContext('2d');
+                    this.measureCtx.font = '14px sans-serif';
+                    this.maxNameWidthPx = this.measureCtx.measureText('[00:00:000]').width;
+                }
+
+                switchTab(tab) { this.currentTab = tab; this.refresh(); }
+
+                setFilter(options) {
+                    this.filterOptions = { ...this.filterOptions, ...options };
+                    this.refresh();
+                }
+
+                refresh() {
+                    this.destroyAllElements();
+                    const events = viewState.getVisibleEvents(this.currentTab, this.filterOptions);
+                    const frag = document.createDocumentFragment();
+                    events.forEach(event => {
+                        const el = this.createEventElement(event);
+                        if (el) {
+                            frag.appendChild(el);
+                            this.activeElements.add(el);
+                        }
+                    });
+                    this.container.appendChild(frag);
+                }
+
+                destroyAllElements() {
+                    this.activeElements.forEach(el => el.destroy?.());
+                    this.activeElements.clear();
+                    while (this.container.firstChild) this.container.removeChild(this.container.firstChild);
+                }
+
+                createEventElement(event) {
+                    switch (event.kind) {
+                        case 1: case 1111: return this.createPostElement(event);
+                        case 6: case 16: return this.createRepostElement(event);
+                        case 7: return this.createLikeElement(event);
+                        case 42: return this.createChannelMessageElement(event);
+                        default: return null;
+                    }
+                }
+
+                /** 長押しメニューの紐付けと destroy を共通化 */
+                _setupLi(li, event) {
+                    actionMenu.attach(li, event);
+                    li.destroy = () => { actionMenu.detach(li); li.remove(); };
+                }
+
+                // ----- CW / NSFW / ミュートの折りたたみ -----
+                _getCwInfo(event) {
+                    const cwTag = event.tags?.find(t => t[0] === 'content-warning');
+                    if (cwTag) return { reason: cwTag[1] || '' };
+                    const hasNsfwTag = event.tags?.some(t => t[0] === 't' && (t[1] || '').toLowerCase() === 'nsfw');
+                    if (hasNsfwTag || /#nsfw(?![A-Za-z0-9_])/i.test(event.content || '')) return { reason: 'NSFW' };
+                    return null;
+                }
+
+                /** 優先順: ミュート → CW/NSFW → 通常（リポストの元ポスト表示用） */
+                createGuardedContent(event) {
+                    let label = null;
+                    const muteReason = this.currentTab !== 'myposts' ? listManager.getMuteReason(event) : null;
+                    if (muteReason) {
+                        label = `[ミュートされた投稿を表示 (${muteReason.type}: ${Utils.truncateByByte(muteReason.value, 8)})]`;
+                    } else {
+                        const cw = this._getCwInfo(event);
+                        if (cw) label = `⚠️${cw.reason ? `：${cw.reason}` : ''} [内容を表示]`;
+                    }
+                    if (!label) return this.createExpandableContent(event);
+
+                    const link = document.createElement('a');
+                    link.href = '#';
+                    link.className = 'nostr-ref';
+                    link.textContent = label;
+                    link.onclick = (e) => {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        link.replaceWith(this.createExpandableContent(event));
+                    };
+                    return link;
+                }
+
+                createExpandableContent(event) {
+                    const full = event.content || '';
+                    const lineCount = (full.match(/\n/g) || []).length;
+                    const virtual = full.replace(/(https?:\/\/[^\s]+|nostr:[a-z0-9]+)/gi, 'L');
+                    const mediaRe = /https?:\/\/[^\s]+\.(jpg|jpeg|png|gif|webp|mp4|avif|heic|svg)/i;
+                    const hasMedia = mediaRe.test(full);
+
+                    if (virtual.length < 100 && lineCount < 4 && !hasMedia) return this.createContent(event);
+
+                    const threshold = 120;
+                    if (!(virtual.length > threshold || lineCount >= 4)) return this.createContent(event);
+
+                    // URLを途中で切らない位置に調整
+                    let shortEnd = threshold;
+                    if (full.length > threshold) {
+                        const urlRe = /https?:\/\/[^\s]+/g;
+                        let m;
+                        while ((m = urlRe.exec(full)) !== null) {
+                            const s = m.index, e = s + m[0].length;
+                            if (s < threshold && e > threshold) { shortEnd = e; break; }
+                        }
+                        const media = full.match(mediaRe);
+                        if (media && media.index < shortEnd && media.index > threshold) shortEnd = media.index;
+                    }
+
+                    const shortText = full.length > shortEnd ? full.substring(0, shortEnd).trim() : full;
+                    if (shortText.length >= full.length) return this.createContent(event);
+
+                    const wrapper = document.createElement('span');
+                    wrapper.className = 'expandable-content';
+
+                    const render = (text, isShort) => {
+                        const node = this.createContent({ ...event, content: text });
+                        if (isShort) {
+                            const dots = document.createElement('span');
+                            dots.textContent = '...';
+                            node.appendChild(dots);
+                        }
+                        return node;
+                    };
+
+                    let current = render(shortText, true);
+                    wrapper.appendChild(current);
+
+                    const toggle = document.createElement('span');
+                    toggle.textContent = ' [全文を表示]';
+                    toggle.className = 'npub-link';
+                    toggle.style.cursor = 'pointer';
+                    toggle.onclick = (e) => {
+                        e.stopPropagation();
+                        const expand = !toggle.textContent.includes('とじる');
+                        const next = render(expand ? full : shortText, !expand);
+                        current.replaceWith(next);
+                        current = next;
+                        toggle.textContent = expand ? ' [とじる]' : ' [全文を表示]';
+                    };
+                    wrapper.appendChild(toggle);
+                    return wrapper;
+                }
+
+                // ----- kind:42 -----
+                createChannelMessageElement(event) {
+                    const li = document.createElement('li');
+                    li.className = 'event event-channel';
+                    li.id = event.id;
+                    if (dataStore.isLikedByMe(event.id)) li.classList.add('event-liked');
+                    this._setupLi(li, event);
+
+                    li.appendChild(this.createMetadata(event));
+
+                    const tag = event.tags?.find(t => t[0] === 'e' && t[3] === 'root') || event.tags?.find(t => t[0] === 'e');
+                    li.appendChild(this.createChannelBadge(tag?.[1] || null));
+
+                    if (this._shouldBreakBeforeContent(event)) li.appendChild(document.createElement('br'));
+                    li.appendChild(this.createContent(event));
+                    return li;
+                }
+
+                /** チャンネル名は解決済みのものだけ表示（未解決は *kind:42）。クリックでそのチャンネルのタブへ */
+                createChannelBadge(channelId) {
+                    const badge = document.createElement('span');
+                    badge.className = 'channel-badge';
+                    badge.style.cssText = 'color: #B3A1FF; font-weight: normal; cursor: pointer;';
+                    if (channelId) badge.dataset.channelId = channelId;
+
+                    badge.textContent = (channelId && channelNameMap.has(channelId))
+                        ? `*${channelNameMap.get(channelId)} `
+                        : '*kind:42 ';
+
+                    if (channelId) {
+                        badge.addEventListener('click', (e) => {
+                            e.stopPropagation();
+                            app.switchToChannelTab(channelId);
+                        });
+                    }
+                    return badge;
+                }
+
+                updateChannelBadge(channelId, name) {
+                    if (!channelId) return;
+                    this.container.querySelectorAll(`.channel-badge[data-channel-id="${CSS.escape(channelId)}"]`)
+                        .forEach(b => { b.textContent = `*${name} `; });
+                }
+
+                resolveName(pubkey) {
+                    const name = dataStore.getDisplayName(pubkey);
+                    const ctx = this.measureCtx;
+                    const ellipsis = '…';
+                    const ellW = ctx.measureText(ellipsis).width;
+                    let result = '', width = 0;
+                    for (const ch of name) {
+                        const w = ctx.measureText(ch).width;
+                        if (width + w + ellW > this.maxNameWidthPx) return `@${result}${ellipsis}`;
+                        result += ch;
+                        width += w;
+                    }
+                    return `@${result}`;
+                }
+
+                // ----- kind:1 / 1111 -----
+                createPostElement(event) {
+                    const li = document.createElement('li');
+                    li.className = 'event event-post';
+                    li.id = event.id;
+                    if (dataStore.isLikedByMe(event.id)) li.classList.add('event-liked');
+                    this._setupLi(li, event);
+
+                    li.appendChild(this.createMetadata(event));
+
+                    const replyTag = event.tags.find(t => t[0] === 'p');
+                    if (replyTag) {
+                        const span = document.createElement('span');
+                        span.className = 'reply-indicator';
+                        span.appendChild(document.createTextNode(' '));
+                        const link = this.createAuthorLink(replyTag[1]);
+                        link.textContent = this.resolveName(replyTag[1]);
+                        span.appendChild(link);
+                        li.appendChild(span);
+                        li.appendChild(document.createTextNode(' '));
+                    }
+
+                    if (this._shouldBreakBeforeContent(event)) li.appendChild(document.createElement('br'));
+
+                    const cwTag = event.tags.find(t => t[0] === 'content-warning');
+                    if (cwTag) {
+                        const cwLink = document.createElement('a');
+                        cwLink.href = '#';
+                        cwLink.className = 'nostr-ref';
+                        cwLink.textContent = `⚠️${cwTag[1] ? `：${cwTag[1]}` : ''} [内容を表示]`;
+                        cwLink.onclick = (e) => {
+                            e.preventDefault();
+                            e.stopPropagation();
+                            cwLink.replaceWith(this.createExpandableContent(event));
+                        };
+                        li.appendChild(cwLink);
+                    } else {
+                        li.appendChild(this.createExpandableContent(event));
+                    }
+
+                    if (this.currentTab === 'myposts') {
+                        const badge = this.createReactionBadge(event.id);
+                        if (badge) li.appendChild(badge);
+                    }
+                    return li;
+                }
+
+                createInlineRTElement(originalEvent) {
+                    const span = document.createElement('span');
+                    span.className = 'inline-rt';
+                    const prefix = document.createElement('span');
+                    prefix.textContent = 'RT: ';
+                    span.appendChild(prefix);
+                    span.appendChild(this.createAuthorLink(originalEvent.pubkey));
+                    span.appendChild(document.createTextNode(' > '));
+                    span.appendChild(this.createGuardedContent(originalEvent));
+                    return span;
+                }
+
+                // ----- kind:6 / 16 -----
+                createRepostElement(event) {
+                    const li = document.createElement('li');
+                    li.className = 'event event-repost';
+                    this._setupLi(li, event);
+
+                    li.appendChild(this.createMetadata(event));
+                    const prefix = document.createElement('span');
+                    prefix.textContent = 'RT: ';
+                    li.appendChild(prefix);
+
+                    const targetId = event.tags.find(t => t[0] === 'e')?.[1];
+                    if (targetId) {
+                        const original = dataStore.getEvent(targetId);
+                        if (original) {
+                            li.appendChild(this.createTimestamp(original));
+                            li.appendChild(document.createTextNode(' '));
+                            li.appendChild(this.createAuthorLink(original.pubkey));
+                            const wrap = document.createElement('span');
+                            wrap.appendChild(document.createTextNode(' > '));
+                            wrap.appendChild(this.createGuardedContent(original));
+                            li.appendChild(wrap);
+                        } else {
+                            li.appendChild(this.createEventLink(targetId));
+                        }
+                    }
+                    return li;
+                }
+
+                // ----- kind:7（カスタム絵文字も :shortcode: のままテキスト表示） -----
+                createLikeElement(event) {
+                    const li = document.createElement('li');
+                    li.className = 'event event-like';
+                    if (dataStore.isLikedByMe(event.id)) li.classList.add('event-liked');
+                    this._setupLi(li, event);
+
+                    li.appendChild(this.createMetadata(event));
+
+                    const content = event.content || '+';
+                    const emoji = document.createElement('span');
+                    emoji.textContent = ' ' + ((content && content !== '+') ? content : '⭐') + ' ';
+                    emoji.style.cssText = 'font-size: 1rem; margin: 0 0.25rem;';
+                    li.appendChild(emoji);
+
+                    const eTags = event.tags?.filter(t => t[0] === 'e') || [];
+                    const targetTag = eTags.find(t => t[3] === 'reply') || (eTags.length > 0 ? eTags[eTags.length - 1] : null);
+                    const targetId = targetTag?.[1];
+                    if (targetId) {
+                        const link = this.createEventLink(targetId);
+                        link.textContent = '→ 投稿を見る';
+                        li.appendChild(link);
+                        li.appendChild(this.createOriginalPostPreview(targetId));
+                    }
+                    return li;
+                }
+
+                // ----- 共通パーツ -----
+                createMetadata(event) {
+                    const span = document.createElement('span');
+                    span.appendChild(this.createTimestamp(event));
+                    span.appendChild(document.createTextNode(' '));
+                    span.appendChild(this.createAuthorLink(event.pubkey));
+                    span.appendChild(document.createTextNode(' > '));
+                    return span;
+                }
+
+                _shouldBreakBeforeContent(event) {
+                    return !!(app.preWrapEnabled && (event.content || '').includes('\n'));
+                }
+
+                createTimestamp(event) {
+                    const d = new Date(event.created_at * 1000);
+                    const timeStr = String(d.getHours()).padStart(2, '0') + ':' +
+                        String(d.getMinutes()).padStart(2, '0') + ':' +
+                        String(d.getSeconds()).padStart(2, '0');
+                    const nevent = NT.nip19.neventEncode({ id: event.id, relays: relayManager.url ? [relayManager.url] : [] });
+
+                    const link = document.createElement('a');
+                    link.className = 'nostr-ref';
+                    link.href = `https://ompomz.github.io/flowgazer/tweet?id=${nevent}`;
+                    link.target = '_blank';
+                    link.rel = 'noreferrer';
+                    link.textContent = `[${timeStr}]`;
+                    return link;
+                }
+
+                createAuthorLink(pubkey) {
+                    const npub = NT.nip19.npubEncode(pubkey);
+                    const rawName = dataStore.getDisplayName(pubkey);
+
+                    const link = document.createElement('a');
+                    link.className = 'pubkey-ref';
+                    link.href = `https://ompomz.github.io/flowgazer/tweet?id=${npub}`;
+                    link.target = '_blank';
+                    link.rel = 'noreferrer';
+                    link.textContent = rawName; // hex 8文字は必ず幅内に収まる
+                    link.style.color = Utils.getHslColor(pubkey);
+                    return link;
+                }
+
+                createContent(event) {
+                    const div = document.createElement('div');
+                    div.className = 'post-content';
+                    div.innerHTML = Utils.linkify(Utils.escapeHtml(event.content || ''));
+
+                    // 手元にある引用元はインラインRTとして展開（追加の通信はしない）
+                    div.querySelectorAll('a.nostr-ref').forEach(link => {
+                        if (!link.textContent.startsWith('nostr:')) return;
+                        try {
+                            const id = new URL(link.getAttribute('href')).searchParams.get('id');
+                            const decoded = NT.nip19.decode(id);
+                            const targetId = decoded.type === 'nevent' ? decoded.data.id : (decoded.type === 'note' ? decoded.data : null);
+                            const original = targetId && dataStore.getEvent(targetId);
+                            if (original) link.replaceWith(this.createInlineRTElement(original));
+                        } catch (e) { /* 無視 */ }
+                    });
+                    return div;
+                }
+
+                createEventLink(eventId) {
+                    const nevent = NT.nip19.neventEncode({ id: eventId, relays: relayManager.url ? [relayManager.url] : [] });
+                    const link = document.createElement('a');
+                    link.href = `https://ompomz.github.io/flowgazer/tweet?id=${nevent}`;
+                    link.target = '_blank';
+                    link.rel = 'noreferrer';
+                    link.className = 'nostr-ref';
+                    link.textContent = `nostr:${eventId.substring(0, 12)}...`;
+                    return link;
+                }
+
+                createOriginalPostPreview(eventId) {
+                    const div = document.createElement('div');
+                    div.style.cssText = 'margin: 0.5rem 0; padding: 0.5rem; background-color: #F3F2F1; border-left: 3px solid #65A4D4; font-size: 0.85rem;';
+
+                    const original = dataStore.getEvent(eventId);
+                    if (!original) {
+                        div.textContent = '元投稿が見つかりませんでした';
+                        return div;
+                    }
+
+                    const author = document.createElement('span');
+                    author.style.cssText = 'font-weight: bold; color: #0078D4;';
+                    author.textContent = dataStore.getDisplayName(original.pubkey);
+
+                    let raw = original.content || '';
+                    if (original.kind === 40) {
+                        try { raw = `[Channel Create: ${JSON.parse(raw).name || 'Untitled'}]`; }
+                        catch (e) { raw = '[Channel Event]'; }
+                    }
+                    const content = document.createElement('span');
+                    content.textContent = ': ' + (raw.length > 150 ? raw.substring(0, 150) + '...' : raw);
+
+                    div.appendChild(author);
+                    div.appendChild(content);
+                    return div;
+                }
+
+                createReactionBadge(eventId) {
+                    const c = dataStore.getReactionCount(eventId);
+                    const parts = [];
+                    if (c.reactions > 0) parts.push(`⭐${c.reactions}`);
+                    if (c.reposts > 0) parts.push(`🔁${c.reposts}`);
+                    if (parts.length === 0) return null;
+
+                    const badge = document.createElement('span');
+                    badge.textContent = ' ' + parts.join(' ');
+                    badge.style.cssText = 'color: #999; margin-left: 0.5rem; font-size: 0.8rem;';
+                    return badge;
+                }
+
+                destroy() { this.destroyAllElements(); }
+            }
+
+            // ========================================
+            // アプリ本体
+            // ========================================
+            class FlowgazerApp {
+                constructor() {
+                    this.currentTab = 'global';
+                    this.filterAuthors = null;
+                    this.forbiddenWords = [];
+                    this.lastActiveTime = Date.now();
+                    this.activeChannelId = null;
+                    this.showKind42 = localStorage.getItem('showKind42') === 'true';
+                    this.preWrapEnabled = localStorage.getItem('preWrapEnabled') === 'true';
+
+                    this.tabDataFetched = { global: false, following: false, myposts: false, likes: false };
+
+                    this.isInitializing = false;
+                    this.isLoadingMore = false;
+                    this.cursorSince = Math.floor(Date.now() / 1000) - 300;
+                    this._initialConnectionDone = false;
+
+                    this._pendingChannelResolutions = new Set();
+                    this.discoveredChannels = new Map(); // タブを開いて解決したチャンネル
+                    this._myChannelsCache = [];
+                }
+
+                // ========================================
+                // 初期化
+                // ========================================
+                async init() {
+                    viewState.onRender = () => timeline?.refresh();
+                    relayManager.onConnected = ({ url }) => this._onRelayConnected(url);
+
+                    this.setupEventListeners();
+                    this.updateLoginUI();
+
+                    await this.connectRelay(localStorage.getItem('relayUrl') || CONFIG.DEFAULT_RELAY);
+
+                    this._loadMuteList();
+
+                    // キャッシュ済みチャンネルリストを復元（ログイン不要・通信なし）
+                    try {
+                        const saved = localStorage.getItem('myChannels');
+                        if (saved) {
+                            const channels = JSON.parse(saved);
+                            channels.forEach(c => channelNameMap.set(c.id, c.name));
+                            this._updateChannelDropdown(channels);
+                        }
+                    } catch (e) { console.error('❌ チャンネル復元失敗:', e); }
+
+                    // 禁止ワード: キャッシュを即適用し、更新は裏で行う（起動を止めない）
+                    this._loadForbiddenWords();
+
+                    await this.initializeTimelineBaseline();
+
+                    if (auth.isLoggedIn()) await this.onLogin();
+                }
+
+                /** 再接続（2回目以降の接続）を検知したらタイムラインをリカバリ */
+                _onRelayConnected() {
+                    if (this._initialConnectionDone) this.initializeTimelineBaseline();
+                    this._initialConnectionDone = true;
+                }
+
+                // リロード時のログイン後初期化（kind:3 取得は裏で非同期）
+                async onLogin() {
+                    if (!auth.pubkey) return;
+                    this.updateLoginUI();
+                    this.tabDataFetched.following = false;
+                    this.tabDataFetched.myposts = false;
+                    this.tabDataFetched.likes = false;
+                    this.fetchInitialData();
+                    this.fetchMyChannels();
+                }
+
+                // ログイン操作後の初期化（kind:3 取得完了を待ってからモーダルを閉じる）
+                async onAuthSuccessFromUI() {
+                    const myPubkey = auth.pubkey;
+                    if (!myPubkey) return;
+
+                    await this._fetchAndApplyFollowList(myPubkey);
+                    this._loadMuteList();
+
+                    this.tabDataFetched.following = false;
+                    this.tabDataFetched.myposts = false;
+                    this.tabDataFetched.likes = false;
+
+                    relayManager.unsubscribe('stream-phase');
+                    this.executeStreamPhase();
+
+                    await this.fetchFollowingInitial();
+                    this.fetchMyChannels();
+                    this.updateLoginUI();
+                }
+
+                async _loadMuteList() {
+                    try {
+                        if (await listManager.fetchMuteList()) viewState.renderNow();
+                    } catch (err) {
+                        console.warn('⚠️ ミュートリスト取得エラー:', err);
+                    }
+                }
+
+                /** kind:3 を取得して DataStore に反映（EVENT / EOSE / タイムアウトで resolve） */
+                _fetchAndApplyFollowList(myPubkey) {
+                    return new Promise((resolve) => {
+                        let resolved = false;
+                        const done = () => {
+                            if (resolved) return;
+                            resolved = true;
+                            clearTimeout(timeoutId);
+                            relayManager.unsubscribe('auth-following-check');
+                            resolve();
+                        };
+                        const timeoutId = setTimeout(done, 8000);
+
+                        relayManager.subscribe('auth-following-check', { kinds: [3], authors: [myPubkey], limit: 1 }, (type, event) => {
+                            if (type === 'EVENT') {
+                                dataStore.setFollowingList(event.tags.filter(t => t[0] === 'p').map(t => t[1]));
+                                done();
+                            } else if (type === 'EOSE') done();
+                        });
+                    });
+                }
+
+                // ========================================
+                // フォロータブ初期表示
+                // ========================================
+                async fetchFollowingInitial() {
+                    const followingSet = dataStore.followingPubkeys;
+                    if (followingSet.size === 0) return;
+
+                    // Step1: DataStore の既存イベントを遡及登録（通信なし）
+                    let retro = 0;
+                    for (const event of dataStore.getAllEvents()) {
+                        if ([1, 6, 42, 1111].includes(event.kind) && followingSet.has(event.pubkey)) {
+                            viewState.addHistoryEventToTab(event, 'following');
+                            retro++;
+                        }
+                    }
+                    if (retro >= 10) { viewState.renderNow(); return; }
+
+                    // Step2: 足りなければ補完取得
+                    const authors = Array.from(followingSet);
+                    return new Promise((resolve) => {
+                        let resolved = false;
+                        const done = () => {
+                            if (resolved) return;
+                            resolved = true;
+                            clearTimeout(timeoutId);
+                            relayManager.unsubscribe('following-anchor-phase');
+                            viewState.renderNow();
+                            resolve();
+                        };
+                        const timeoutId = setTimeout(done, 10000);
+
+                        relayManager.subscribe('following-anchor-phase',
+                            { kinds: [1, 1111], authors, limit: CONFIG.FOLLOWING_ANCHOR_LIMIT },
+                            (type, event) => {
+                                if (type === 'EVENT') {
+                                    if (dataStore.addEvent(event)) viewState.addHistoryEventToTab(event, 'following');
+                                } else if (type === 'EOSE') done();
+                            });
+                    });
+                }
+
+                // ========================================
+                // DOMイベント
+                // ========================================
+                setupEventListeners() {
+                    const on = (id, type, fn) => $(id)?.addEventListener(type, fn);
+
+                    // 投稿
+                    on('send-new-post', 'click', () => {
+                        const content = $('new-post-content')?.value;
+                        const kind = parseInt($('post-kind-selector')?.value || '1');
+                        const channelId = $('channel-list-selector')?.value || '';
+                        if (!content) return;
+                        if (kind === 42 && !channelId) { alert('送信先のチャンネルを選んでください！'); return; }
+                        this.sendPost(content, kind, channelId);
+                    });
+
+                    on('new-post-content', 'keydown', (e) => {
+                        if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+                            e.preventDefault();
+                            $('send-new-post')?.click();
+                        }
+                    });
+
+                    // 上部メニューの開閉
+                    on('toggle-push-menu', 'click', () => {
+                        const m = $('push-menu'), c = $('menu-content');
+                        if (m.style.marginTop === '0px') { m.style.marginTop = '-13.5rem'; c.style.display = 'none'; }
+                        else { m.style.marginTop = '0px'; c.style.display = 'flex'; }
+                    });
+
+                    on('auth-open', 'click', () => showAuthUI());
+
+                    // 投稿モード切り替え
+                    on('post-kind-selector', 'change', (e) => {
+                        const sel = $('channel-list-selector');
+                        if (!sel) return;
+                        if (e.target.value === '42') {
+                            sel.style.display = 'inline';
+                            this.fetchMyChannels();
+                        } else {
+                            sel.style.display = 'none';
+                            if (!auth.isLoggedIn() && this.currentTab !== 'global') this.switchTab('global');
+                        }
+                    });
+
+                    // チャンネル選択 → 投稿先設定 & タブ切替
+                    on('channel-list-selector', 'change', (e) => {
+                        const channelId = e.target.value;
+                        if (!channelId) {
+                            if (!auth.isLoggedIn()) {
+                                if (this.currentTab !== 'global') this.switchTab('global');
+                            } else {
+                                $('tab-channel')?.classList.add('hidden');
+                                this.switchTab('following');
+                            }
+                            return;
+                        }
+                        this.switchToChannelTab(channelId);
+                    });
+
+                    // リレー接続
+                    on('subscribe-relay', 'click', async () => {
+                        const url = $('relay-url')?.value.trim();
+                        if (url) { this.connectRelay(url); return; }
+
+                        const btn = $('subscribe-relay');
+                        btn.disabled = true;
+                        btn.textContent = '接続中...';
+                        await this.initializeTimelineBaseline();
+                        btn.disabled = false;
+                        btn.textContent = '接続';
+                    });
+
+                    // タブ
+                    document.querySelectorAll('.tab-button').forEach(btn => {
+                        btn.addEventListener('click', (e) => {
+                            const tab = e.target.id.replace('tab-', '');
+                            if (tab === 'channel') {
+                                if (this.activeChannelId) this.switchToChannelTab(this.activeChannelId);
+                                return;
+                            }
+                            this.switchTab(tab);
+                        });
+                    });
+
+                    // 投稿者しぼりこみ
+                    on('apply-filter', 'click', () => {
+                        const input = $('hex-filter')?.value || '';
+                        const authors = input.split(/[ ,\n]/)
+                            .map(s => s.trim())
+                            .filter(s => s.length === 64 || s.startsWith('npub'))
+                            .map(s => {
+                                if (s.startsWith('npub')) {
+                                    try { return NT.nip19.decode(s).data; } catch (e) { return null; }
+                                }
+                                return s;
+                            })
+                            .filter(Boolean);
+                        this.applyFilter(authors);
+                        localStorage.setItem('hexFilterValue', input);
+                    });
+
+                    on('clear-filter', 'click', () => {
+                        if ($('hex-filter')) $('hex-filter').value = '';
+                        this.applyFilter(null);
+                        localStorage.removeItem('hexFilterValue');
+                    });
+
+                    // kind:42 表示
+                    const k42 = $('toggle-kind42');
+                    if (k42) {
+                        k42.checked = this.showKind42;
+                        k42.addEventListener('change', (e) => this.toggleKind42Display(e.target.checked));
+                    }
+
+                    // 改行表示
+                    const pw = $('pre-wrap-toggle');
+                    if (pw) {
+                        pw.checked = this.preWrapEnabled;
+                        pw.addEventListener('change', (e) => this.togglePreWrap(e.target.checked));
+                    }
+                    this._applyPreWrapClass(this.preWrapEnabled);
+
+                    // もっと見る
+                    on('load-more', 'click', () => this.loadMore());
+
+                    // ふぁぼマーク
+                    const fav = $('kind-7-content-input');
+                    if (fav) {
+                        fav.addEventListener('change', (e) => {
+                            const chars = Array.from(e.target.value);
+                            const one = chars.length > 0 ? chars[0] : '+';
+                            localStorage.setItem('favMark', one);
+                            e.target.value = one;
+                        });
+                        const saved = localStorage.getItem('favMark');
+                        if (saved) fav.value = saved;
+                    }
+
+                    const savedFilter = localStorage.getItem('hexFilterValue');
+                    if (savedFilter && $('hex-filter')) $('hex-filter').value = savedFilter;
+
+                    // 復帰時リフレッシュ（離脱が長いときのみ）
+                    document.addEventListener('visibilitychange', () => {
+                        if (document.visibilityState === 'visible') {
+                            const idle = (Date.now() - this.lastActiveTime) / 1000;
+                            if (idle > CONFIG.RESUME_REFRESH_SEC) this.initializeTimelineBaseline();
+                        } else {
+                            this.lastActiveTime = Date.now();
+                        }
+                    });
+                }
+
+                // ========================================
+                // Baseline方式タイムライン初期化
+                // ========================================
+                async initializeTimelineBaseline() {
+                    if (this.isInitializing) return;
+                    this.isInitializing = true;
+
+                    const anchor = await this.executeAnchorPhase(this.cursorSince);
+                    if (!anchor.success) {
+                        this.isInitializing = false;
+                        return;
+                    }
+                    this.cursorSince = anchor.oldestTimestamp || this.cursorSince;
+
+                    relayManager.unsubscribe('stream-phase');
+                    this.executeStreamPhase();
+                    this.isInitializing = false;
+                }
+
+                /** Anchor Phase: kind:1 系を ANCHOR_LIMIT 件取得 */
+                executeAnchorPhase(since = null) {
+                    return new Promise((resolve) => {
+                        const events = [];
+                        let resolved = false;
+                        const resolveOnce = (result) => {
+                            if (resolved) return;
+                            resolved = true;
+                            clearTimeout(timeoutId);
+                            relayManager.unsubscribe('anchor-phase');
+                            resolve(result);
+                        };
+                        const emptyResult = () => ({
+                            success: since ? true : false,
+                            isEmpty: since ? false : true,
+                            oldestTimestamp: since || Math.floor(Date.now() / 1000)
+                        });
+                        const okResult = () => ({ success: true, oldestTimestamp: Math.min(...events.map(e => e.created_at)) });
+
+                        const timeoutId = setTimeout(() => {
+                            resolveOnce(events.length === 0 ? emptyResult() : okResult());
+                        }, 10000);
+
+                        const filter = {
+                            kinds: this.showKind42 ? [1, 1111, 42] : [1, 1111],
+                            limit: CONFIG.ANCHOR_LIMIT
+                        };
+                        if (since) filter.since = since + 1;
+
+                        relayManager.subscribe('anchor-phase', filter, (type, event) => {
+                            if (type === 'EVENT') {
+                                if (dataStore.addEvent(event)) {
+                                    events.push(event);
+                                    viewState.onEventReceived(event);
+                                    if (events.length >= CONFIG.ANCHOR_LIMIT) resolveOnce(okResult());
+                                }
+                            } else if (type === 'EOSE') {
+                                resolveOnce(events.length === 0 ? emptyResult() : okResult());
+                            }
+                        });
+                    });
+                }
+
+                /**
+                 * Stream フィルタ構築。
+                 * following 用フィルタは global のサブセットで冗長なため、
+                 * 投稿者しぼりこみ（global が authors で絞られる）のときだけ追加する。
+                 */
+                _buildStreamFilters(myPubkey) {
+                    const since = this.cursorSince;
+                    const kinds = this.showKind42 ? [1, 6, 16, 42, 1111] : [1, 6, 16, 1111];
+                    const filters = [];
+
+                    const globalFilter = { kinds, since };
+                    if (this.filterAuthors?.length > 0) globalFilter.authors = this.filterAuthors;
+                    filters.push(globalFilter);
+
+                    if (this.filterAuthors?.length > 0 && dataStore.followingPubkeys.size > 0) {
+                        const following = Array.from(dataStore.followingPubkeys);
+                        const authors = (myPubkey && !dataStore.isFollowing(myPubkey))
+                            ? following.filter(pk => pk !== myPubkey) : following;
+                        if (authors.length > 0) filters.push({ kinds, authors, since });
+                    }
+
+                    if (myPubkey) {
+                        filters.push({ kinds: [7], '#p': [myPubkey], since });
+                        filters.push({ kinds: [6, 16], '#p': [myPubkey], since });
+                        filters.push({ kinds: [1, 1111], '#p': [myPubkey], since });
+
+                        const myPostIds = Array.from(dataStore.getEventIdsByAuthor(myPubkey));
+                        if (myPostIds.length > 0) {
+                            filters.push({ kinds: [6, 16, 7], '#e': myPostIds.slice(0, 100), since });
+                        }
+                        filters.push({ kinds: [1, 16, 42, 1111], authors: [myPubkey], since });
+                    }
+                    return filters;
+                }
+
+                executeStreamPhase() {
+                    const myPubkey = auth.isLoggedIn() ? auth.pubkey : null;
+                    relayManager.subscribe('stream-phase', this._buildStreamFilters(myPubkey), (type, event) => {
+                        if (type === 'EVENT' && dataStore.addEvent(event)) {
+                            this._notifyLikedByMe(event, myPubkey);
+                            viewState.onEventReceived(event);
+                        }
+                    }, { persistent: true });
+                }
+
+                async connectRelay(url) {
+                    try {
+                        $('relay-url').value = url;
+                        await relayManager.connect(url);
+                        localStorage.setItem('relayUrl', url);
+                    } catch (err) {
+                        console.error('❌ リレー接続失敗:', err);
+                        alert('リレーに接続できませんでした: ' + url);
+                    }
+                }
+
+                // ========================================
+                // ログイン後の初期データ
+                // ========================================
+                fetchInitialData() {
+                    const myPubkey = auth.pubkey;
+                    if (!myPubkey) return;
+
+                    // フォローリスト（kind:3）
+                    relayManager.subscribe('following-list', { kinds: [3], authors: [myPubkey], limit: 1 }, (type, event) => {
+                        if (type === 'EVENT') {
+                            dataStore.setFollowingList(event.tags.filter(t => t[0] === 'p').map(t => t[1]));
+                            relayManager.unsubscribe('stream-phase');
+                            this.executeStreamPhase();
+                            this.fetchFollowingInitial();
+                        }
+                    }, { persistent: true });
+
+                    // 自分のふぁぼ（ハイライト用。件数を絞る）
+                    relayManager.subscribe('my-likes', { kinds: [7], authors: [myPubkey], limit: CONFIG.MY_LIKES_LIMIT }, (type, event) => {
+                        if (type === 'EVENT' && dataStore.addEvent(event)) {
+                            this._notifyLikedByMe(event, myPubkey);
+                            viewState.onEventReceived(event);
+                        }
+                    }, { persistent: true });
+                }
+
+                fetchMyPostsHistory() {
+                    relayManager.subscribe('my-posts-history',
+                        { kinds: [1, 42, 1111], authors: [auth.pubkey], limit: CONFIG.MY_POSTS_LIMIT },
+                        (type, event) => {
+                            if (type === 'EVENT') {
+                                dataStore.addEvent(event);
+                                viewState.addHistoryEventToTab(event, 'myposts'); // 追加可否に関わらず必ず登録
+                            } else if (type === 'EOSE') {
+                                relayManager.unsubscribe('my-posts-history');
+                                viewState.renderNow();
+                            }
+                        });
+                }
+
+                fetchReceivedLikes() {
+                    const myPubkey = auth.pubkey;
+                    if (!myPubkey) return;
+                    relayManager.subscribe('received-notifications-init',
+                        { kinds: [1, 1111, 6, 16, 7], '#p': [myPubkey], limit: CONFIG.RECEIVED_LIMIT },
+                        (type, event) => {
+                            if (type === 'EVENT') {
+                                dataStore.addEvent(event);
+                                viewState.addHistoryEventToTab(event, 'likes');
+                            } else if (type === 'EOSE') {
+                                relayManager.unsubscribe('received-notifications-init');
+                                viewState.renderNow();
+                            }
+                        });
+                }
+
+                // ========================================
+                // タブ切り替え
+                // ========================================
+                switchTab(tab) {
+                    this.currentTab = tab;
+                    document.querySelectorAll('.tab-button').forEach(btn => {
+                        btn.classList.toggle('active', viewState.isChannelTab(tab) ? btn.id === 'tab-channel' : btn.id === `tab-${tab}`);
+                    });
+                    if (!viewState.isChannelTab(tab)) viewState.switchTab(tab);
+                    this._ensureTabDataFetched(tab);
+                    timeline?.switchTab(tab);
+                }
+
+                _ensureTabDataFetched(tab) {
+                    if (this.tabDataFetched[tab] || !auth.isLoggedIn()) return;
+                    const fetchers = {
+                        myposts: () => this.fetchMyPostsHistory(),
+                        likes: () => this.fetchReceivedLikes()
+                    };
+                    if (fetchers[tab]) {
+                        fetchers[tab]();
+                        this.tabDataFetched[tab] = true;
+                    }
+                }
+
+                _notifyLikedByMe(event, myPubkey) {
+                    if (!myPubkey || event.kind !== 7 || event.pubkey !== myPubkey) return;
+                    const targetId = event.tags.find(t => t[0] === 'e')?.[1];
+                    if (targetId) dataStore.markAsLikedByMe(targetId);
+                }
+
+                // ========================================
+                // フィルタ
+                // ========================================
+                applyFilter(authors) {
+                    this.filterAuthors = authors;
+                    timeline?.setFilter({ authors });
+                    relayManager.unsubscribe('stream-phase');
+                    this.executeStreamPhase();
+                }
+
+                toggleKind42Display(enabled) {
+                    this.showKind42 = enabled;
+                    localStorage.setItem('showKind42', enabled.toString());
+                    timeline?.setFilter({ showKind42: enabled });
+                    relayManager.unsubscribe('stream-phase');
+                    this.executeStreamPhase();
+                }
+
+                _applyPreWrapClass(enabled) {
+                    $('timeline')?.classList.toggle('pre-wrap-enabled', enabled);
+                }
+
+                togglePreWrap(enabled) {
+                    this.preWrapEnabled = enabled;
+                    localStorage.setItem('preWrapEnabled', enabled.toString());
+                    this._applyPreWrapClass(enabled);
+                    timeline?.refresh();
+                }
+
+                // ========================================
+                // もっと見る
+                // ========================================
+                async loadMore() {
+                    if (this.isLoadingMore) return;
+                    this.isLoadingMore = true;
+
+                    const tab = this.currentTab;
+                    const oldest = viewState.getOldestTimestamp(tab);
+                    $('load-more').classList.add('loading');
+
+                    try {
+                        const step1 = await this.loadMoreStep1(tab, oldest);
+                        if (!step1.success) { alert('これ以上ありません'); return; }
+
+                        await this.loadMoreStep2(tab, oldest, step1.oldestTimestamp);
+
+                        if (tab === 'likes') {
+                            const s = viewState.tabs.likes;
+                            if (s.baseline === null || step1.oldestTimestamp < s.baseline) s.baseline = step1.oldestTimestamp;
+                        }
+
+                        viewState.updateTabCursor(tab, step1.oldestTimestamp);
+                        viewState.renderNow();
+                    } catch (err) {
+                        console.error('❌ もっと見る失敗:', err);
+                        alert('データの取得に失敗しました');
+                    } finally {
+                        $('load-more').classList.remove('loading');
+                        this.isLoadingMore = false;
+                    }
+                }
+
+                _loadMoreStep1Filter(tab, until) {
+                    const myPubkey = auth.pubkey;
+
+                    if (viewState.isChannelTab(tab)) {
+                        return { kinds: [42], '#e': [viewState.getChannelId(tab)], until: until - 1, limit: CONFIG.LOAD_MORE_LIMIT };
+                    }
+
+                    const filter = { kinds: [1, 1111], until: until - 1, limit: CONFIG.LOAD_MORE_LIMIT };
+                    switch (tab) {
+                        case 'global':
+                            if (this.filterAuthors?.length > 0) filter.authors = this.filterAuthors;
+                            break;
+                        case 'following': {
+                            if (dataStore.followingPubkeys.size === 0) return null;
+                            const f = Array.from(dataStore.followingPubkeys);
+                            filter.authors = myPubkey && !dataStore.isFollowing(myPubkey) ? f.filter(pk => pk !== myPubkey) : f;
+                            break;
+                        }
+                        case 'myposts':
+                            if (!myPubkey) return null;
+                            filter.authors = [myPubkey];
+                            break;
+                        case 'likes':
+                            if (!myPubkey) return null;
+                            filter.kinds = [1, 1111, 6, 16, 7];
+                            filter['#p'] = [myPubkey];
+                            break;
+                        default: return null;
+                    }
+                    return filter;
+                }
+
+                _loadMoreStep2Filter(tab, until, since) {
+                    if (viewState.isChannelTab(tab) || tab === 'likes') return null;
+                    const myPubkey = auth.pubkey;
+                    const filter = { kinds: this.showKind42 ? [6, 16, 42] : [6, 16], until: until - 1, since };
+
+                    switch (tab) {
+                        case 'global':
+                            if (this.filterAuthors?.length > 0) filter.authors = this.filterAuthors;
+                            break;
+                        case 'following': {
+                            if (dataStore.followingPubkeys.size === 0) return null;
+                            const f = Array.from(dataStore.followingPubkeys);
+                            filter.authors = myPubkey && !dataStore.isFollowing(myPubkey) ? f.filter(pk => pk !== myPubkey) : f;
+                            break;
+                        }
+                        case 'myposts':
+                            if (!myPubkey) return null;
+                            filter.authors = [myPubkey];
+                            break;
+                        default: return null;
+                    }
+                    return filter;
+                }
+
+                loadMoreStep1(tab, until) {
+                    return new Promise((resolve) => {
+                        const filter = this._loadMoreStep1Filter(tab, until);
+                        if (!filter) { resolve({ success: false }); return; }
+
+                        const events = [];
+                        relayManager.subscribe('load-more-step1', filter, (type, event) => {
+                            if (type === 'EVENT') {
+                                if (dataStore.addEvent(event)) events.push(event);
+                                viewState.addHistoryEventToTab(event, tab);
+                            } else if (type === 'EOSE') {
+                                relayManager.unsubscribe('load-more-step1');
+                                if (events.length === 0) resolve({ success: false });
+                                else resolve({ success: true, count: events.length, oldestTimestamp: Math.min(...events.map(e => e.created_at)) });
+                            }
+                        });
+                    });
+                }
+
+                loadMoreStep2(tab, until, since) {
+                    return new Promise((resolve) => {
+                        const filter = this._loadMoreStep2Filter(tab, until, since);
+                        if (!filter) { resolve(); return; }
+
+                        relayManager.subscribe('load-more-step2', filter, (type, event) => {
+                            if (type === 'EVENT') {
+                                dataStore.addEvent(event);
+                                viewState.addHistoryEventToTab(event, tab);
+                            } else if (type === 'EOSE') {
+                                relayManager.unsubscribe('load-more-step2');
+                                resolve();
+                            }
+                        });
+                    });
+                }
+
+                // ========================================
+                // 投稿
+                // ========================================
+                async sendPost(content, kind = 1, channelId = null) {
+                    if (!auth.canWrite()) {
+                        alert('投稿するには秘密鍵でのサインインが必要です。');
+                        showAuthUI();
+                        return;
+                    }
+                    try {
+                        const event = { kind, content, created_at: Math.floor(Date.now() / 1000), tags: [] };
+                        if (kind === 42) {
+                            if (!channelId) { alert('投稿先のチャンネルを選んでください！'); return; }
+                            event.tags.push(['e', channelId, relayManager.url || '', 'root']);
+                        }
+                        event.tags.push(CONFIG.CLIENT_TAG);
+
+                        const signed = await auth.signEvent(event);
+                        relayManager.publish(signed);
+                        dataStore.addEvent(signed);
+                        viewState.onEventReceived(signed);
+                        timeline.refresh();
+
+                        alert('送信完了！');
+                        const ta = $('new-post-content');
+                        ta.value = '';
+                        ta.dispatchEvent(new Event('input', { bubbles: true })); // URLクリーナーの表示を更新
+                        this.updateLoginUI();
+                    } catch (err) {
+                        console.error('投稿失敗:', err);
+                        alert('投稿に失敗しました: ' + err.message);
+                    }
+                }
+
+                // ========================================
+                // 禁止ワード（localStorage キャッシュ + 非ブロッキング更新）
+                // ========================================
+                _loadForbiddenWords() {
+                    let cached = null;
+                    try { cached = JSON.parse(localStorage.getItem(CONFIG.NGLIST_CACHE_KEY)); } catch (e) { /* 無視 */ }
+                    if (cached && Array.isArray(cached.words)) this.forbiddenWords = cached.words;
+
+                    // キャッシュが新しければ通信しない
+                    if (cached && Date.now() - cached.ts < CONFIG.NGLIST_TTL_MS) return;
+
+                    fetch(CONFIG.NGLIST_URL)
+                        .then(res => { if (!res.ok) throw new Error('HTTP ' + res.status); return res.text(); })
+                        .then(xml => {
+                            const doc = new DOMParser().parseFromString(xml, 'text/xml');
+                            // 子要素を持たない <term> だけを単語として扱う（ルート要素の連結テキストを除外）
+                            const words = Array.from(doc.querySelectorAll('term'))
+                                .filter(n => n.children.length === 0)
+                                .map(n => n.textContent)
+                                .filter(Boolean);
+
+                            const changed = JSON.stringify(words) !== JSON.stringify(this.forbiddenWords);
+                            this.forbiddenWords = words;
+                            localStorage.setItem(CONFIG.NGLIST_CACHE_KEY, JSON.stringify({ ts: Date.now(), words }));
+                            if (changed) viewState.renderNow();
+                        })
+                        .catch(err => console.warn('禁止ワードリスト更新失敗（キャッシュで継続）:', err.message));
+                }
+
+                // ========================================
+                // UI更新
+                // ========================================
+                updateLoginUI() {
+                    const btn = $('auth-open');
+                    if (btn) {
+                        btn.title = auth.isLoggedIn()
+                            ? NT.nip19.npubEncode(auth.pubkey) + (auth.readOnly ? '（閲覧のみ）' : '')
+                            : '見るだけモード';
+                    }
+                    if (!auth.isLoggedIn() || auth.readOnly) {
+                        if (listManager.clear()) viewState.renderNow();
+                    }
+                    this.updateTabVisibility();
+                }
+
+                updateTabVisibility() {
+                    const isLoggedIn = auth.isLoggedIn();
+                    const tabButtons = $('tab-buttons');
+                    if (tabButtons) tabButtons.style.display = isLoggedIn ? 'flex' : 'none';
+                    ['tab-following', 'tab-myposts', 'tab-likes'].forEach(id => {
+                        const el = $(id);
+                        if (el) el.style.display = isLoggedIn ? '' : 'none';
+                    });
+                }
+
+                // ========================================
+                // チャンネル
+                // ========================================
+                async switchToChannelTab(channelId) {
+                    const tabKey = `channel:${channelId}`;
+                    this.activeChannelId = channelId;
+                    this.currentTab = tabKey;
+
+                    // チャンネル名の解決は「タブを開いた時」だけ行う
+                    this.ensureChannelResolved(channelId);
+
+                    this._updateChannelTabButton(channelNameMap.get(channelId) || channelId.substring(0, 8) + '...');
+                    document.querySelectorAll('.tab-button').forEach(btn => {
+                        btn.classList.toggle('active', btn.id === 'tab-channel');
+                    });
+
+                    viewState.getOrCreateChannelTab(channelId);
+                    viewState.switchTab(tabKey);
+                    timeline?.switchTab(tabKey);
+
+                    if (!this.tabDataFetched[tabKey]) {
+                        this.tabDataFetched[tabKey] = true;
+                        await this.fetchChannelHistory(channelId);
+                    }
+
+                    relayManager.unsubscribe('stream-channel');
+                    this.executeChannelStreamPhase(channelId);
+                }
+
+                fetchChannelHistory(channelId) {
+                    const tabKey = `channel:${channelId}`;
+                    const subId = `channel-history-${channelId}`;
+                    return new Promise((resolve) => {
+                        relayManager.subscribe(subId,
+                            { kinds: [42], '#e': [channelId], limit: CONFIG.CHANNEL_HISTORY_LIMIT },
+                            (type, event) => {
+                                if (type === 'EVENT') {
+                                    dataStore.addEvent(event);
+                                    viewState.addHistoryEventToTab(event, tabKey);
+                                } else if (type === 'EOSE') {
+                                    relayManager.unsubscribe(subId);
+                                    viewState.renderNow();
+                                    resolve();
+                                }
+                            });
+                    });
+                }
+
+                executeChannelStreamPhase(channelId) {
+                    const tabKey = `channel:${channelId}`;
+                    const since = viewState.tabs[tabKey]?.cursor?.since || Math.floor(Date.now() / 1000);
+                    relayManager.subscribe('stream-channel', { kinds: [42], '#e': [channelId], since }, (type, event) => {
+                        if (type === 'EVENT' && dataStore.addEvent(event)) {
+                            viewState.addHistoryEventToTab(event, tabKey);
+                        }
+                    }, { persistent: true });
+                }
+
+                _updateChannelTabButton(name) {
+                    const btn = $('tab-channel');
+                    if (!btn) return;
+                    btn.textContent = name.length > 12 ? name.substring(0, 12) + '…' : name;
+                    btn.classList.remove('hidden');
+                }
+
+                /** 自分のチャンネルリスト（kind:10005）を取得し、名前を解決する */
+                fetchMyChannels() {
+                    const myPubkey = auth.pubkey;
+                    if (!myPubkey) return;
+
+                    const subId = 'my-channels-' + Date.now();
+                    relayManager.subscribe(subId, { kinds: [10005], authors: [myPubkey], limit: 1 }, async (type, event) => {
+                        if (type === 'EVENT' && event.kind === 10005) {
+                            const channelIds = event.tags.filter(t => t[0] === 'e' && t[1]).map(t => t[1]);
+                            if (channelIds.length === 0) {
+                                this._updateChannelDropdown([]);
+                                relayManager.unsubscribe(subId);
+                                return;
+                            }
+                            await this._resolveChannelNames(channelIds);
+                            relayManager.unsubscribe(subId);
+                        }
+                        if (type === 'EOSE') relayManager.unsubscribe(subId);
+                    });
+                }
+
+                /** kind:41 優先 → kind:40 で補完 */
+                _resolveChannelNames(channelIds) {
+                    return new Promise((resolve) => {
+                        const channels = [];
+                        const resolved = new Set();
+                        let finished = false;
+                        const subId41 = 'channel-meta-41-' + Date.now();
+
+                        const finish = () => {
+                            if (finished) return;
+                            finished = true;
+                            channelIds.forEach(id => {
+                                if (!resolved.has(id)) channels.push({ id, name: `Channel ${id.substring(0, 8)}...`, created_at: 0, source: 'default' });
+                            });
+                            localStorage.setItem('myChannels', JSON.stringify(channels));
+                            this._updateChannelDropdown(channels);
+                            resolve();
+                        };
+
+                        const fetchKind40Fallback = () => {
+                            const unresolved = channelIds.filter(id => !resolved.has(id));
+                            if (unresolved.length === 0) { finish(); return; }
+
+                            const subId40 = 'channel-meta-40-' + Date.now();
+                            relayManager.subscribe(subId40, { kinds: [40], ids: unresolved }, (type, event) => {
+                                if (type === 'EVENT' && unresolved.includes(event.id)) {
+                                    try {
+                                        const name = JSON.parse(event.content).name || `Channel ${event.id.substring(0, 8)}`;
+                                        channelNameMap.set(event.id, name);
+                                        channels.push({ id: event.id, name, created_at: event.created_at, source: '40' });
+                                        resolved.add(event.id);
+                                    } catch (err) { console.error('❌ kind:40 パース失敗:', err); }
+                                }
+                                if (type === 'EOSE') {
+                                    relayManager.unsubscribe(subId40);
+                                    finish();
+                                }
+                            });
+                        };
+
+                        relayManager.subscribe(subId41, { kinds: [41], '#e': channelIds }, (type, event) => {
+                            if (type === 'EVENT') {
+                                const channelId = event.tags.find(t => t[0] === 'e')?.[1];
+                                if (!channelId || !channelIds.includes(channelId)) return;
+                                try {
+                                    const name = JSON.parse(event.content).name || `Channel ${channelId.substring(0, 8)}`;
+                                    channelNameMap.set(channelId, name);
+                                    const existing = channels.find(c => c.id === channelId);
+                                    if (!existing) {
+                                        channels.push({ id: channelId, name, created_at: event.created_at, source: '41' });
+                                    } else if (event.created_at > existing.created_at) {
+                                        existing.name = name;
+                                        existing.created_at = event.created_at;
+                                    }
+                                    resolved.add(channelId);
+                                } catch (err) { console.error('❌ kind:41 パース失敗:', err); }
+                            }
+                            if (type === 'EOSE') {
+                                relayManager.unsubscribe(subId41);
+                                fetchKind40Fallback();
+                            }
+                        });
+
+                        setTimeout(finish, 5000);
+                    });
+                }
+
+                _updateChannelDropdown(channels) {
+                    this._myChannelsCache = channels || [];
+                    this._renderChannelDropdown();
+                }
+
+                /** 「自分のチャンネル」と「見つけたチャンネル（タブを開いて解決）」を optgroup で表示 */
+                _renderChannelDropdown() {
+                    const select = $('channel-list-selector');
+                    if (!select) return;
+
+                    const currentValue = select.value;
+                    const mine = this._myChannelsCache || [];
+                    const mineIds = new Set(mine.map(c => c.id));
+                    const discovered = Array.from(this.discoveredChannels.entries())
+                        .filter(([id]) => !mineIds.has(id))
+                        .map(([id, meta]) => ({ id, name: meta.name || `Channel ${id.substring(0, 8)}` }));
+
+                    select.innerHTML = '';
+                    const placeholder = document.createElement('option');
+                    placeholder.value = '';
+                    placeholder.textContent = '-- チャンネルを選択 --';
+                    select.appendChild(placeholder);
+
+                    if (mine.length === 0 && discovered.length === 0) {
+                        const opt = document.createElement('option');
+                        opt.value = '';
+                        opt.textContent = 'チャンネルが見つかりませんでした';
+                        opt.disabled = true;
+                        select.appendChild(opt);
+                        return;
+                    }
+
+                    const addGroup = (label, list) => {
+                        if (list.length === 0) return;
+                        const group = document.createElement('optgroup');
+                        group.label = label;
+                        [...list].sort((a, b) => a.name.localeCompare(b.name, 'ja')).forEach(c => {
+                            const opt = document.createElement('option');
+                            opt.value = c.id;
+                            opt.textContent = c.name;
+                            if (c.id === currentValue) opt.selected = true;
+                            group.appendChild(opt);
+                        });
+                        select.appendChild(group);
+                    };
+                    addGroup('自分のチャンネル', mine);
+                    addGroup('見つけたチャンネル', discovered);
+                }
+
+                /** 未解決チャンネルの kind:41 → kind:40 解決（チャンネルタブを開いた時のみ呼ばれる） */
+                ensureChannelResolved(channelId) {
+                    if (!channelId) return;
+                    if (channelNameMap.has(channelId)) return;
+                    if (this._pendingChannelResolutions.has(channelId)) return;
+
+                    this._pendingChannelResolutions.add(channelId);
+                    const TIMEOUT_MS = 5000;
+                    const uniq = `${channelId.substring(0, 8)}-${Date.now()}`;
+                    let best = null;
+
+                    const finish = () => {
+                        this._pendingChannelResolutions.delete(channelId);
+                        const name = best?.name || `Channel ${channelId.substring(0, 8)}`;
+                        channelNameMap.set(channelId, name);
+                        this.discoveredChannels.set(channelId, { name });
+                        this._renderChannelDropdown();
+                        timeline?.updateChannelBadge(channelId, name);
+                        if (this.activeChannelId === channelId) this._updateChannelTabButton(name);
+                    };
+
+                    const fetchKind40Fallback = () => {
+                        const subId40 = `channel-resolve-40-${uniq}`;
+                        const t40 = setTimeout(() => { relayManager.unsubscribe(subId40); finish(); }, TIMEOUT_MS);
+                        relayManager.subscribe(subId40, { kinds: [40], ids: [channelId] }, (type, event) => {
+                            if (type === 'EVENT' && event.id === channelId) {
+                                try {
+                                    best = { name: JSON.parse(event.content).name || `Channel ${channelId.substring(0, 8)}`, created_at: event.created_at };
+                                } catch (e) { console.error('❌ kind:40 パース失敗:', e); }
+                            } else if (type === 'EOSE') {
+                                clearTimeout(t40);
+                                relayManager.unsubscribe(subId40);
+                                finish();
+                            }
+                        });
+                    };
+
+                    const subId41 = `channel-resolve-41-${uniq}`;
+                    const t41 = setTimeout(() => { relayManager.unsubscribe(subId41); fetchKind40Fallback(); }, TIMEOUT_MS);
+                    relayManager.subscribe(subId41, { kinds: [41], '#e': [channelId] }, (type, event) => {
+                        if (type === 'EVENT') {
+                            try {
+                                if (!best || event.created_at > best.created_at) {
+                                    best = { name: JSON.parse(event.content).name || `Channel ${channelId.substring(0, 8)}`, created_at: event.created_at };
+                                }
+                            } catch (e) { console.error('❌ kind:41 パース失敗:', e); }
+                        } else if (type === 'EOSE') {
+                            clearTimeout(t41);
+                            relayManager.unsubscribe(subId41);
+                            if (best) finish(); else fetchKind40Fallback();
+                        }
+                    });
+                }
+            }
+
+            // ========================================
+            // 認証UI
+            // ========================================
+            function createAuthUI() {
+                const overlay = document.createElement('div');
+                overlay.id = 'auth-overlay';
+                overlay.innerHTML = `
+                <div id="auth-panel">
+                    <div id="auth-status"></div>
+                    <div id="auth-login">
+                        <button id="nip07-login" class="auth-pill" style="margin: 0 .5rem .5rem 0;">🔐 NIP-07でログイン</button>
+                        <button id="generate-trial-keypair" class="auth-pill" style="margin-bottom: .5rem; background-color: #f9c; color: #fff;">✨ 新規作成してはじめる</button>
+
+                        <div style="display: flex; align-items: center; gap: .5rem; margin-top: .5rem;">
+                            <form onsubmit="return false;" style="display: flex; gap: .5rem; flex-grow: 1; align-items: center;">
+                                <input type="text" name="username" autocomplete="username" style="display:none;">
+                                <input type="password" id="nsec-input" class="auth-input" autocomplete="current-password" placeholder="nsec1...">
+                                <button type="button" id="nsec-login" class="auth-pill">🔑 nsec</button>
+                            </form>
+                        </div>
+                        <small class="auth-note" style="margin-bottom: .5rem;">書き込み可能</small>
+
+                        <div style="display: flex; align-items: center; gap: .5rem;">
+                            <input type="text" id="npub-input" class="auth-input" placeholder="npub1... or name@domain.com">
+                            <button type="button" id="npub-login" class="auth-pill">👀 npub</button>
+                        </div>
+                        <small class="auth-note" style="margin-bottom: 0;">読み取り専用</small>
+                    </div>
+
+                    <div id="auth-info" style="display: none;">
+                        <p><span id="auth-mode" style="color: #999; font-size: .8rem;"></span><span> 公開鍵: <span id="auth-npub" style="font-family: monospace;"></span></span></p>
+                        <div id="copy-nsec-container"></div>
+                        <button id="logout-btn" class="auth-pill" style="background-color: #ffebee; color: #c62828; margin-top: 1rem;">サインアウト</button>
+                    </div>
+                    <button id="close-auth" class="auth-pill" style="margin-top: 1rem; background-color: #00796b; color: #fff; width: 100%;">とじる</button>
+                </div>`;
+                document.body.appendChild(overlay);
+
+                $('nip07-login').addEventListener('click', authHandlers.nip07Login);
+                $('nsec-login').addEventListener('click', authHandlers.nsecLogin);
+                $('npub-login').addEventListener('click', authHandlers.npubLogin);
+                $('generate-trial-keypair').addEventListener('click', authHandlers.generateTrial);
+                $('logout-btn').addEventListener('click', authHandlers.logout);
+                $('close-auth').addEventListener('click', authHandlers.closeAuth);
+
+                document.addEventListener('keydown', (e) => {
+                    if (e.key === 'Escape' && overlay.style.display === 'flex') authHandlers.closeAuth();
+                });
+
+                updateAuthUI();
+            }
+
+            const authHandlers = {
+                showLoading(msg) {
+                    const s = $('auth-status');
+                    s.textContent = msg;
+                    s.style.cssText = 'margin-bottom: .75rem; color: #00796b; font-size: .85rem;';
+                    $('auth-login').style.display = 'none';
+                    $('close-auth').style.display = 'none';
+                },
+
+                clearLoading() {
+                    const s = $('auth-status');
+                    s.textContent = '';
+                    s.style.cssText = '';
+                    $('close-auth').style.display = '';
+                },
+
+                /** ログイン成功後の共通処理（kind:3 取得などの完了を待ってからモーダルを閉じる） */
+                async onAuthSuccess(welcomeMsg) {
+                    if (!auth.pubkey) return;
+                    if (welcomeMsg) alert(welcomeMsg);
+
+                    updateAuthUI();
+                    app.updateLoginUI();
+                    authHandlers.showLoading('📡 フォロー情報を取得中...');
+                    try {
+                        await app.onAuthSuccessFromUI();
+                    } catch (e) {
+                        console.error('ログイン後処理エラー:', e);
+                    }
+                    viewState.renderNow();
+                    authHandlers.clearLoading();
+                    updateAuthUI();
+                    authHandlers.closeAuth();
+                },
+
+                async nip07Login() {
+                    try {
+                        await auth.loginWithExtension();
+                        await authHandlers.onAuthSuccess('いけた！');
+                    } catch (e) { authHandlers.clearLoading(); alert(e.message); }
+                },
+
+                async nsecLogin() {
+                    const nsec = $('nsec-input').value.trim();
+                    if (!nsec) return;
+                    try {
+                        auth.loginWithNsec(nsec);
+                        await authHandlers.onAuthSuccess('いけた！');
+                    } catch (e) { authHandlers.clearLoading(); alert(e.message); }
+                },
+
+                async npubLogin() {
+                    const npub = $('npub-input').value.trim();
+                    if (!npub) return;
+                    try {
+                        await auth.loginWithNpub(npub);
+                        await authHandlers.onAuthSuccess('welcome to nostr!');
+                    } catch (e) { authHandlers.clearLoading(); alert(e.message); }
+                },
+
+                async generateTrial() {
+                    if (!confirm('新しい鍵ペアを生成します。\n生成された秘密鍵（nsec）は失くすと見つからないので\n大事に持っておいてね。')) return;
+                    try {
+                        const sk = NT.generateSecretKey();
+                        auth.loginWithNsec(NT.nip19.nsecEncode(sk));
+                        await authHandlers.onAuthSuccess('welcome to nostr!');
+                    } catch (e) { authHandlers.clearLoading(); alert(e.message); }
+                },
+
+                logout() {
+                    auth.logout();
+                    alert('またきてね');
+                    updateAuthUI();
+                    app.updateLoginUI();
+                    showAuthUI();
+                },
+
+                closeAuth() {
+                    $('auth-overlay').style.display = 'none';
+                    $('nsec-input').value = '';
+                    $('npub-input').value = '';
+                }
+            };
+
+            function updateAuthUI() {
+                const isLogin = auth.isLoggedIn();
+                $('auth-login').style.display = isLogin ? 'none' : 'block';
+                $('auth-info').style.display = isLogin ? 'block' : 'none';
+                if (!isLogin) return;
+
+                const npub = NT.nip19.npubEncode(auth.pubkey);
+                $('auth-npub').textContent = `${npub.slice(0, 10)}...${npub.slice(-4)}`;
+
+                const modeSpan = $('auth-mode');
+                modeSpan.textContent = auth.readOnly ? 'ROM' : (auth.useNIP07 ? 'NIP-07' : 'nsec');
+                modeSpan.style.color = auth.readOnly ? '#999' : '#00796b';
+
+                const container = $('copy-nsec-container');
+                container.innerHTML = '';
+                if (auth.nsec && !auth.useNIP07) {
+                    const btn = document.createElement('button');
+                    btn.textContent = '秘密鍵をコピー';
+                    btn.style.cssText = 'width: 100%; margin: .5rem 0; padding: .25rem; border-radius: 999px; border: 1px solid #00796b; background: #fff; color: #00796b; cursor: pointer; font-size: .8rem;';
+                    btn.onclick = () => {
+                        navigator.clipboard.writeText(auth.nsec);
+                        alert('コピーしました！');
+                    };
+                    container.appendChild(btn);
+                }
+            }
+
+            function showAuthUI() {
+                updateAuthUI();
+                const overlay = $('auth-overlay');
+                if (!overlay) return;
+                overlay.style.display = 'flex';
+                setTimeout(() => $(auth.isLoggedIn() ? 'logout-btn' : 'nip07-login')?.focus(), 50);
+            }
+
+            // ========================================
+            // URLクリーナー（トラッキングパラメータ除去。通信なし）
+            // ========================================
+            function initUrlCleaner() {
+                const input = $('new-post-content');
+                const actionBtn = $('clean-url-action');
+                const result = $('clean-url-result');
+                const previewLink = $('clean-url-preview-link');
+                if (!input || !actionBtn || !result || !previewLink) return;
+
+                const PARAMS = new Set(['si', 'context', 'fbclid', 'gclid', 'dclid', 'msclkid', 'mc_cid', 'mc_eid', '_ga', '_gl',
+                    'igshid', 'ref_src', 'ref_url', 'yclid', 'mkt_tok', 'trk', 'trkCampaign', 'trkInfo']);
+                const shouldRemove = (name) => {
+                    const lower = name.toLowerCase();
+                    return lower.startsWith('utm_') || PARAMS.has(name) || PARAMS.has(lower);
+                };
+
+                function cleanUrl(urlString) {
+                    const url = new URL(urlString);
+                    const removed = [];
+                    for (const [key] of [...url.searchParams.entries()]) {
+                        if (shouldRemove(key)) { removed.push(key); url.searchParams.delete(key); }
+                    }
+                    return { url: url.toString(), removed };
+                }
+
+                function findCleanableUrls(text) {
+                    const out = [];
+                    for (const m of text.matchAll(/https?:\/\/[^\s<>"']+/gi)) {
+                        const normalized = m[0].replace(/[。、，．,.!?！？)）\]}」』]+$/g, '');
+                        try {
+                            const r = cleanUrl(normalized);
+                            if (r.removed.length > 0) out.push({ originalUrl: normalized, cleanedUrl: r.url, removed: r.removed, index: m.index });
+                        } catch (e) { /* 解析不可は無視 */ }
+                    }
+                    return out;
+                }
+
+                let current = null;
+
+                function update() {
+                    const list = findCleanableUrls(input.value);
+                    current = null;
+                    result.style.display = 'none';
+                    if (list.length === 0) { actionBtn.style.display = 'none'; return; }
+                    actionBtn.style.display = 'inline-block';
+                    actionBtn.textContent = '削ると？';
+                }
+
+                function apply() {
+                    if (!current) return;
+                    const text = input.value;
+                    const idx = text.indexOf(current.originalUrl);
+                    if (idx === -1) { update(); return; }
+
+                    input.value = text.slice(0, idx) + current.cleanedUrl + text.slice(idx + current.originalUrl.length);
+                    input.dispatchEvent(new Event('input', { bubbles: true }));
+                    result.style.display = 'none';
+                    current = null;
+                    update();
+                    input.focus();
+                }
+
+                actionBtn.addEventListener('click', () => {
+                    if (current) { apply(); return; }
+                    const list = findCleanableUrls(input.value);
+                    if (list.length === 0) { update(); return; }
+                    current = list[0];
+                    previewLink.href = current.cleanedUrl;
+                    previewLink.textContent = current.cleanedUrl;
+                    result.style.display = 'block';
+                    actionBtn.textContent = '削る';
+                });
+
+                input.addEventListener('input', update);
+                update();
+            }
+
+            // ========================================
+            // グローバルインスタンスと起動
+            // ========================================
+            const auth = new NostrAuth();
+            auth.load();
+            const relayManager = new RelayManager();
+            const dataStore = new DataStore();
+            const viewState = new ViewState();
+            const listManager = new ListManager();
+            const channelNameMap = new Map(); // channelId -> name
+            const actionMenu = new ActionMenu({
+                clientTag: CONFIG.CLIENT_TAG,
+                getRelayUrl: () => relayManager.url || CONFIG.DEFAULT_RELAY
+            });
+            const app = new FlowgazerApp();
+            let timeline = null;
+
+            document.addEventListener('DOMContentLoaded', async () => {
+                initImageModal();
+                createAuthUI();
+                initUrlCleaner();
+
+                timeline = new Timeline($('timeline'));
+                await app.init();
+            });
+
+            window.addEventListener('beforeunload', () => {
+                timeline?.destroy();
+                viewState.destroy();
+                relayManager.disconnect();
+            });
+        })();
+    </script>
+</body>
+
+</html>
