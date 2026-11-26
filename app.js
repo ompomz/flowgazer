@@ -326,8 +326,9 @@ class FlowgazerApp {
       }
     }
 
-    // 禁止ワード取得（全員共通）
-    await this.fetchForbiddenWords();
+    // 禁止ワードはキャッシュを即座に読み込み、最新取得は非ブロッキングで実行
+    this.loadCachedForbiddenWords();
+    void this.fetchForbiddenWords();
 
     // Baseline方式でタイムライン初期化（全員共通）
     await this.initializeTimelineBaseline();
@@ -936,7 +937,7 @@ class FlowgazerApp {
 
         console.log(`復帰: 離脱時間 ${idleTime}秒`);
 
-        if (idleTime > 30) {
+        if (idleTime > 90) {
           this.initializeTimelineBaseline();
         }
       } else {
@@ -1177,7 +1178,8 @@ class FlowgazerApp {
     // 2. 自分のふぁぼ取得
     window.relayManager.subscribe('my-likes', {
       kinds: [7],
-      authors: [myPubkey]
+      authors: [myPubkey],
+      limit: 50
     }, (type, event) => {
       if (type === 'EVENT') {
         const added = window.dataStore.addEvent(event);
@@ -1632,20 +1634,62 @@ class FlowgazerApp {
   /**
    * 禁止ワードリストを取得
    */
+  loadCachedForbiddenWords() {
+    const cacheKey = 'flowgazer_nglist_cache';
+    try {
+      const cached = localStorage.getItem(cacheKey);
+      if (!cached) {
+        this.forbiddenWords = [];
+        return;
+      }
+      const parsed = JSON.parse(cached);
+      if (Array.isArray(parsed)) {
+        this.forbiddenWords = parsed.filter(word => typeof word === 'string' && word.length > 0);
+        console.log('⚡ キャッシュから禁止ワードリストを復元:', this.forbiddenWords.length, '件');
+      } else {
+        this.forbiddenWords = [];
+      }
+    } catch (err) {
+      console.error('キャッシュからの禁止ワードリスト復元失敗:', err);
+      this.forbiddenWords = [];
+    }
+  }
+
   async fetchForbiddenWords() {
+    const cacheKey = 'flowgazer_nglist_cache';
     try {
       const response = await fetch('https://ompomz.github.io/flowgazer/nglist.xml');
+      if (!response.ok) {
+        throw new Error(`HTTP ${response.status}`);
+      }
       const xmlText = await response.text();
       const parser = new DOMParser();
       const xmlDoc = parser.parseFromString(xmlText, 'text/xml');
       const terms = xmlDoc.querySelectorAll('term');
 
-      this.forbiddenWords = Array.from(terms).map(node => node.textContent);
+      const nextWords = Array.from(terms)
+        .filter(node => node.children.length === 0)
+        .map(node => node.textContent.trim())
+        .filter(word => word.length > 0);
+
+      this.forbiddenWords = nextWords;
+
+      try {
+        localStorage.setItem(cacheKey, JSON.stringify(nextWords));
+      } catch (storageErr) {
+        console.warn('禁止ワードリストのキャッシュ保存に失敗:', storageErr);
+      }
+
       console.log('📋 禁止ワードリスト読み込み完了:', this.forbiddenWords.length, '件');
 
+      if (window.timeline && typeof window.timeline.refresh === 'function') {
+        window.timeline.refresh();
+      }
     } catch (err) {
       console.error('禁止ワードリスト読み込み失敗:', err);
-      this.forbiddenWords = [];
+      if (!Array.isArray(this.forbiddenWords)) {
+        this.forbiddenWords = [];
+      }
     }
   }
 

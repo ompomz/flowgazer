@@ -149,24 +149,84 @@ const MyNostrUtils = {
     /**
      * URLを判定して、画像/動画/リンクのHTML要素(または文字列)を返す
      */
-    parseUrl(url, options = { expandMedia: false }) {
+parseUrl(url, options = { expandMedia: false }) {
+        const escapeAttr = (str) => String(str ?? '')
+            .replace(/&/g, '&amp;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#39;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;');
+
+        const escapeHtml = (str) => String(str ?? '')
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;');
+
+        // http: / https: スキームのみ許可（XSS対策）
+        let isSafeHttpUrl = false;
+        try {
+            const parsed = new URL(String(url), window.location.href);
+            isSafeHttpUrl = parsed.protocol === 'http:' || parsed.protocol === 'https:';
+        } catch (_) {
+            isSafeHttpUrl = false;
+        }
+
+        if (!isSafeHttpUrl) {
+            return escapeHtml(url);
+        }
+
+        const safeUrlAttr = escapeAttr(url);
+        const safeUrlHtml = escapeHtml(url);
+
+        if (!window.__flowgazerModalLinkDelegated) {
+            window.__flowgazerModalLinkDelegated = true;
+            document.addEventListener('click', (event) => {
+                // 中クリック・修飾キー押下時はブラウザのデフォルト動作（新規タブ等）を尊重
+                if (
+                    event.defaultPrevented ||
+                    event.button !== 0 ||
+                    event.metaKey ||
+                    event.ctrlKey ||
+                    event.shiftKey ||
+                    event.altKey
+                ) {
+                    return;
+                }
+
+                const link = event.target.closest('a.nostr-ref[data-modal-url]');
+                if (!link) return;
+
+                const targetUrl = link.getAttribute('data-modal-url');
+                if (!targetUrl) return;
+
+                event.preventDefault();
+                if (typeof window.openModal === 'function') {
+                    window.openModal(targetUrl);
+                }
+            });
+        }
+
         const isImage = /\.(jpeg|jpg|gif|png|webp|avif|heic|svg)$/i.test(url);
         const isVideo = /\.(mp4|webm|ogv|mov)$/i.test(url);
 
         if (isImage || isVideo) {
             // オプションで「メディア展開」が有効な場合
             if (options.expandMedia) {
-                if (isImage) return `<img src="${url}" alt="image" class="post-image" style="max-width:100%; height:auto; display:block; margin:10px 0;">`;
-                if (isVideo) return `<video src="${url}" controls class="post-video" style="max-width:100%; height:auto; display:block; margin:10px 0;"></video>`;
+                if (isImage) {
+                    return `<img src="${safeUrlAttr}" alt="image" class="post-image" style="max-width:100%; height:auto; display:block; margin:10px 0;">`;
+                }
+                if (isVideo) {
+                    return `<video src="${safeUrlAttr}" controls class="post-video" style="max-width:100%; height:auto; display:block; margin:10px 0;"></video>`;
+                }
             }
 
-            // デフォルト（従来通り）：モーダル用のリンクを返す
+            // デフォルト（従来通り）：モーダル用のリンクを返す（hrefは実URL、通常クリックは委譲ハンドラでモーダル表示）
             const label = isImage ? '[画像を表示]' : '[動画を表示]';
-            return `<a href="#" class="nostr-ref" onclick="event.preventDefault(); if(window.openModal) window.openModal('${url}')">${label}</a>`;
+            return `<a href="${safeUrlAttr}" data-modal-url="${safeUrlAttr}" class="nostr-ref">${label}</a>`;
         }
 
         // 画像・動画以外
-        return `<a href="${url}" target="_blank" rel="noopener noreferrer" class="nostr-ref">${url}</a>`;
+        return `<a href="${safeUrlAttr}" target="_blank" rel="noopener noreferrer" class="nostr-ref">${safeUrlHtml}</a>`;
     },
 
     // linkify も options を受け取る
