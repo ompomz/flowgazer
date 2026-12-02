@@ -1348,7 +1348,7 @@
                         dataStore.markAsLikedByMe(ev.id);
                         document.querySelectorAll(`[data-id="${ev.id}"], #${CSS.escape(ev.id)}`)
                             .forEach(el => el.classList.add('event-liked'));
-                        alert('ふぁぼった!');
+                        alert(`${content}：ふぁぼった！`);
                     } catch (err) {
                         console.error('ふぁぼ失敗:', err);
                         alert('ふぁぼれませんでした: ' + err.message);

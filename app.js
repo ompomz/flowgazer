@@ -1619,7 +1619,7 @@ class FlowgazerApp {
       window.viewState.onEventReceived(signed);
       window.viewState.renderNow();
 
-      alert('ふぁぼった!');
+      alert(`${kind7Content}：ふぁぼった！`);
 
     } catch (err) {
       console.error('失敗:', err);

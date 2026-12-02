@@ -137,7 +137,7 @@
                 const signed = await this.signEvent(event);
                 await this.publish(signed);
                 this.onLiked(originalEvent.id, signed);
-                alert('ふぁぼった!');
+                alert(`${content}：ふぁぼった！`);
             } catch (err) {
                 console.error('ふぁぼ失敗:', err);
                 alert('ふぁぼれませんでした: ' + err.message);
