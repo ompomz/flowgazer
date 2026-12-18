@@ -171,8 +171,8 @@
         }
 
         .related-post-card {
-            background-color: #fff;
-            border: 1px solid #ddd;
+            background-color: #eee;
+            border: 0px solid #ddd;
             border-radius: 4px;
             padding: 0.25rem 0.5rem;
             margin: 0.25rem 0 0 0;
@@ -857,6 +857,22 @@
                 transform: rotate(360deg);
             }
         }
+        
+        .event-json-area {
+            margin: 0.5rem 0;
+        }
+
+        .event-json-header {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.8rem;
+            color: #999;
+        }
+
+        .event-json-header span {
+            flex: 1;
+        }
     </style>
 </head>
 
@@ -871,6 +887,14 @@
             <button id="auth-trigger-btn" class="auth-trigger-btn hidden" onclick="showAuthUI()">🔑</button>
         </div>
         <div id="main-event"></div>
+        <div id="event-json-area" class="event-json-area" style="display:none;">
+            <div class="event-json-header">
+                <span>JSON</span>
+                <button type="button" data-role="json-copy">コピー</button>
+                <button type="button" data-role="json-close">とじる</button>
+            </div>
+            <pre class="generic-event-json" data-role="json-body"></pre>
+        </div>
         <p id="status" class="hidden"></p>
 
         <div id="reactions-section" style="display: none;">

@@ -25,6 +25,7 @@
             this.favMarkKey = config.favMarkStorageKey || 'favMark';
             this.likedClassName = config.likedClassName || 'event-liked';
             this.clientTag = config.clientTag || null;
+            this.jsonAreaId = config.jsonAreaId || 'event-json-area';
 
             this.getRelayUrl = config.getRelayUrl
                 || (() => window.relayManager?.url || '');
@@ -211,6 +212,30 @@
             window.open(`https://lumilumi.app/${this.buildNevent(ev)}`, '_blank');
         }
 
+        // ---------- JSON表示（表示用 div がないページでは何もしない） ----------
+        showJson(ev) {
+            const area = document.getElementById(this.jsonAreaId);
+            if (!area || !ev) return;
+
+            const body = area.querySelector('[data-role="json-body"]');
+            if (body) body.textContent = JSON.stringify(ev, null, 2); // textContent なのでXSS安全
+
+            if (!area.dataset.bound) {
+                area.dataset.bound = 'true';
+                area.querySelector('[data-role="json-close"]')?.addEventListener('click', () => {
+                    area.style.display = 'none';
+                });
+                area.querySelector('[data-role="json-copy"]')?.addEventListener('click', async () => {
+                    try {
+                        await navigator.clipboard.writeText(body?.textContent || '');
+                        alert('JSONをコピーしました');
+                    } catch (e) { alert('コピーに失敗しました'); }
+                });
+            }
+            area.style.display = 'block';
+            area.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); // 下の返信カードから開いても見える位置へ
+        }
+
         // ---------- 引用/リプライ（eHagakiがあれば委譲、無ければフォールバック） ----------
         async quote(ev) {
             if (window.ehagakiManager?.open) {
@@ -252,6 +277,7 @@
                 case 'reply': return this.reply(ev);
                 case 'copy': return this.copyNevent(ev);
                 case 'lumilumi': return this.openLumilumi(ev);
+                case 'json': return this.showJson(ev);
             }
         }
 
@@ -303,6 +329,12 @@
                     pickItem.style.display = self._isPickItemAvailable() ? '' : 'none';
                 }
 
+                // JSON表示用 div があるページだけ項目を出す（円形メニューには項目自体がないので null で素通り）
+                const jsonItem = menu.querySelector('[data-action="json"]');
+                if (jsonItem) {
+                    jsonItem.style.display = document.getElementById(self.jsonAreaId) ? '' : 'none';
+                }
+
                 // 🆕 円形メニュー（circularクラス付き＝動的生成された4項目メニュー）かどうかで
                 // 配置ロジックと表示/非表示の切り替え方法を分ける。
                 // 静的HTML側で用意されたメニュー（index2.html等）はこのクラスを持たないため、
@@ -316,8 +348,7 @@
                 } else {
                     const menuWidth = menu.offsetWidth || 190;
                     const x = Math.min(Math.max(8, startPos.x), window.innerWidth - menuWidth - 8);
-                    // 🆕 高さを 260 から 300 に調整
-                    const y = Math.min(startPos.y - 20, window.innerHeight - 300);
+                    const y = Math.min(startPos.y - 20, window.innerHeight - 340);
                     menu.style.left = `${x}px`;
                     menu.style.top = `${Math.max(8, y)}px`;
                     menu.style.display = 'flex';
@@ -535,6 +566,7 @@
                     <div class="lp-item" data-action="reply"><span>↩️</span><span>リプライ</span></div>
                     <div class="lp-item" data-action="copy"><span>📋</span><span>neventをコピー</span></div>
                     <div class="lp-item" data-action="lumilumi"><span>🔗</span><span>lumilumiで開く</span></div>
+                    <div class="lp-item" data-action="json" style="display:none"><span>🧾</span><span>JSONを表示</span></div>
                     <!-- 🆕 7つ目：秘密鍵ログイン時のみ表示される -->
                     <div class="lp-item" data-action="likePick" style="display:none"><span>⭐</span><span>絵文字を選んでふぁぼ</span></div>
                 `;
