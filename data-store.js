@@ -23,6 +23,7 @@ class DataStore {
     this.reactionCounts = new Map(); // eventId -> { reposts: 0, reactions: 0 }
 
     this.eventsByChannel = new Map(); // channelId -> Set<eventId>
+    this.onEventAdded = null;
 
     console.log('✅ DataStore初期化完了');
   }
@@ -53,7 +54,7 @@ class DataStore {
 
     // カテゴリ分類
     this._categorizeEvent(event);
-
+    try { this.onEventAdded?.(event); } catch (e) { console.error('onEventAdded error:', e); }
     return true;
   }
 

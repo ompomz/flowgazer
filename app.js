@@ -211,6 +211,7 @@ class FlowgazerApp {
     this.flowgazerOnly = false;
     this.forbiddenWords = [];
     this.lastActiveTime = Date.now();
+    this._cusemoLoadedKey = null;
     this.activeChannelId = null; // 現在表示中のchannelId
 
     // kind:42（チャンネル投稿）の表示フラグ。
@@ -278,6 +279,7 @@ class FlowgazerApp {
 
     // SubscriptionBuilder を初期化（DataStore が確定してから）
     this.subscriptionBuilder = new SubscriptionBuilder(this, window.dataStore);
+    window.dataStore.onEventAdded = (ev) => window.referenceFetcher?.scan(ev);
 
     // ViewState に描画コールバックを注入する。
     // ViewState は timeline.js / app.js を直接知らないため、
@@ -338,9 +340,7 @@ class FlowgazerApp {
       await this.onLogin();
     }
 
-    if (window.customEmojiManager && window.nostrAuth.pubkey) {
-      window.customEmojiManager.fetchMyEmojis(window.nostrAuth.pubkey);
-    }
+    this._ensureCustomEmojisLoaded();
 
     console.log('✅ flowgazer起動完了');
   }
@@ -377,6 +377,8 @@ class FlowgazerApp {
     // 2回目以降（予期しない切断からの再接続）のみリカバリを実行する。
     window.eventBus.on(window.EVENTS.RELAY_CONNECTED, ({ url }) => {
       console.log('📨 [EventBus] relay:connected 受信', url);
+      this._ensureCustomEmojisLoaded();
+      window.referenceFetcher?.onRelayConnected(url);
 
       if (this._initialConnectionDone) {
         // 再接続検知 → Anchor Phase + Stream Phase を再起動してタイムラインを復元
@@ -460,6 +462,8 @@ class FlowgazerApp {
     }
 
     console.log('🔑 onAuthSuccessFromUI: ログイン後処理開始', myPubkey.substring(0, 8) + '...');
+
+    this._ensureCustomEmojisLoaded();
 
     // ---- kind:3 取得 → DataStore に反映 ----
     // auth-ui.js はこのメソッドが完了するまで await するため、
@@ -1721,6 +1725,8 @@ class FlowgazerApp {
     // サインアウト/閲覧専用ログインになったら破棄（再描画は必要時のみ）
     if (!auth.isLoggedIn() || auth.readOnly) {
       if (window.listManager?.clear()) window.viewState?.renderNow();
+      window.customEmojiManager?.emojis.clear();
+      this._cusemoLoadedKey = null;
     }
 
     // 2. ROMモード時の「書き込み用鍵」の状態表示
@@ -2269,6 +2275,20 @@ class FlowgazerApp {
   openChannelInEhagaki(channelId, relayHint = null) {
     if (!channelId) return;
     window.ehagakiManager?.openChannelContext?.(channelId, relayHint);
+  }
+  _ensureCustomEmojisLoaded() {
+    const mgr = window.customEmojiManager;   // index.html/index2.html は cusemo.js 未読込なので無害
+    const auth = window.nostrAuth;
+    if (!mgr || !auth?.pubkey || !auth.canWrite()) return;
+    if (!window.relayManager.isConnected()) return;
+
+    const key = `${auth.pubkey}@${window.relayManager.url}`;
+    if (this._cusemoLoadedKey === key) return;   // 同一ユーザー＋同一リレーなら再取得しない
+    if (this._cusemoLoadedKey && !this._cusemoLoadedKey.startsWith(`${auth.pubkey}@`)) {
+      mgr.emojis.clear();                        // 別ユーザーの絵文字を引き継がない
+    }
+    this._cusemoLoadedKey = key;
+    mgr.fetchMyEmojis(auth.pubkey);
   }
 }
 

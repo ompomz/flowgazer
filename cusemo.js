@@ -18,21 +18,32 @@ class CustomEmojiManager {
         this._bindPickerKeyboard();
     }
 
-
-    _query(subId, filters) {
+    _query(subId, filters, timeoutMs = 8000) {
         if (this.queryProvider) return this.queryProvider(filters);
 
         return new Promise((resolve) => {
+            // 固定ID だと同時呼び出しで購読が上書きされるため一意化
+            const uniqId = `${subId}-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
             const events = [];
-            const ok = window.relayManager?.subscribe(subId, filters, (type, event) => {
+            let done = false;
+
+            const finish = () => {
+                if (done) return;
+                done = true;
+                clearTimeout(timer);
+                window.relayManager?.unsubscribe(uniqId);
+                resolve(events);
+            };
+            const timer = setTimeout(finish, timeoutMs);
+
+            const ok = window.relayManager?.subscribe(uniqId, filters, (type, event) => {
                 if (type === 'EVENT') {
                     events.push(event);
                 } else if (type === 'EOSE') {
-                    window.relayManager.unsubscribe(subId);
-                    resolve(events);
+                    finish();
                 }
             });
-            if (!ok) resolve([]);
+            if (!ok) finish();
         });
     }
 
@@ -48,6 +59,7 @@ class CustomEmojiManager {
             return;
         }
         events.sort((a, b) => b.created_at - a.created_at);
+        this.emojis.clear();
         this.parseEmojiSet(events[0]);
         await this.fetchEmojiSets(this._pendingSetRefs);
     }
@@ -302,7 +314,7 @@ class CustomEmojiManager {
         list.innerHTML = '';
 
         const inputElem = document.getElementById('kind-7-content-input');
-        const favMark = (inputElem && inputElem.value) || localStorage.getItem('favMark') || '+';
+        const favMark = (inputElem && inputElem.value) || localStorage.getItem('favMark') || '⭐';
 
         // 🆕 先頭の「固定ふぁぼマーク」（初期状態で cusemo-selected を付与してフォーカス状態にする）
         const favMarkItem = document.createElement('div');

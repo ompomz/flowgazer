@@ -54,9 +54,13 @@ class ProfileFetcher {
     console.log(`👤 プロファイルをバッチ取得: ${pubkeys.length}件`);
 
     // リレー未接続なら接続
-    if (!window.relayManager.isConnected()) {
+    if (!window.relayManager?.isConnected()) {
       try {
-        await window.relayManager.connect(window.appConfig.mainRelay);
+        const relayUrl = window.relayManager?.url || localStorage.getItem('relayUrl');
+        if (!relayUrl) {
+          throw new Error('接続先リレーが未設定です');
+        }
+        await window.relayManager.connect(relayUrl);
       } catch (err) {
         console.error("❌ リレー接続失敗:", err);
         pubkeys.forEach(pk => this.inProgress.delete(pk));

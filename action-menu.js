@@ -16,6 +16,8 @@
 (function () {
     'use strict';
 
+    const DEFAULT_FAV_MARK = '⭐'; // HTML 側の入力欄の初期値と必ず揃える
+
     class NostrActionMenu {
         constructor(config = {}) {
             this.menuId = config.menuId || 'long-press-menu';
@@ -53,9 +55,13 @@
             this._ensureMenuDom();
         }
 
+        _getFavMark() {
+            return localStorage.getItem(this.favMarkKey) || DEFAULT_FAV_MARK;
+        }
+
         /**
          * 現在有効な kind:7 送信モードを返す。
-         * 
+         *
          * localStorage の 'kind7Mode' はページを跨いで共有される値のため、
          * 'picker'（カスタム絵文字選択）が保存されていても、
          * このページに customEmojiManager（cusemo.js）が読み込まれていなければ
@@ -125,7 +131,7 @@
                 } else if (selection?.type === 'manual') {
                     content = selection.content;
                 } else {
-                    content = localStorage.getItem(this.favMarkKey) || '+';
+                    content = this._getFavMark();
                 }
 
                 const event = {
@@ -287,7 +293,7 @@
                             </svg>
                         `;
                     } else {
-                        likeDisplay.textContent = localStorage.getItem(self.favMarkKey) || '⭐';
+                        likeDisplay.textContent = self._getFavMark();
                     }
                 }
 
