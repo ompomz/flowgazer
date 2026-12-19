@@ -13,9 +13,9 @@
     // 定数
     // ========================================
     const CONFIG = Object.freeze({
-        FALLBACK_RELAYS: ['wss://r.kojira.io/', 'wss://nos.lol'],
+        FALLBACK_RELAYS: ['wss://r.kojira.io/', 'wss://nos.lol/'],
         DEFAULT_PROFILE_IMAGE: 'https://ompomz.github.io/favicon.ico',
-        MAX_RELAYS_PER_QUERY: 6,
+        MAX_HINT_RELAYS: 3,
 
         // 本体(flowgazer)と同じclientタグ（NIP-89 アプリ参照）
         CLIENT_TAG: ['client', 'flowgazer', '31990:a19caaa8404721584746fb0e174cf971a94e0f51baaf4c4e8c6e54fa88985eaf:1755917022711', 'wss://relay.nostr.band/'],
@@ -56,6 +56,24 @@
                 }
                 throw err;
             });
+    }
+
+    // ========================================
+    // リレーURL（ヒント）の正規化
+    // ========================================
+
+    /**
+     * リレーURLを最小限だけ正規化する。ws:/wss: 以外・解析不能なら null。
+     * （ホスト小文字化・パス空なら "/"。それ以上の正規化はしない）
+     */
+    function normalizeRelayUrl(raw) {
+        try {
+            const u = new URL(String(raw || '').trim());
+            if (u.protocol !== 'wss:' && u.protocol !== 'ws:') return null;
+            return `${u.protocol}//${u.host}${u.pathname}${u.search}`;
+        } catch (e) {
+            return null;
+        }
     }
 
     // ========================================
@@ -209,6 +227,7 @@
     window.TweetUtils = {
         CONFIG,
         withTimeout,
+        normalizeRelayUrl,
         getPostTypeLabel,
         formatProfileDate,
         replaceCustomEmojis,

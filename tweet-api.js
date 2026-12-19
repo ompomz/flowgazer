@@ -10,14 +10,15 @@
 (function () {
     'use strict';
 
-    const { withTimeout, normalizeNip05, parseInput, CONFIG } = window.TweetUtils;
-    const { FALLBACK_RELAYS, MAX_RELAYS_PER_QUERY, DEFAULT_MAIN_RELAY } = CONFIG;
+    const { withTimeout, normalizeNip05, parseInput, normalizeRelayUrl, CONFIG } = window.TweetUtils;
+    const { FALLBACK_RELAYS, MAX_HINT_RELAYS, DEFAULT_MAIN_RELAY } = CONFIG;
 
     class TweetApi {
         constructor() {
             // nostr-tools v2: SimplePool は 'wss://relay/' のような複数リレーを
             // 横断してイベントを探す責務を持つ（単一接続専用のRelayManagerとは役割が異なる）
             this.pool = new NostrTools.SimplePool({ eoseSubTimeout: 6000 });
+            this.usedRelays = new Set(); // close() で閉じる対象
 
             // キャッシュ（同一セッション内での再取得を防ぐ）
             this.profileCache = new Map();     // pubkey -> profile object | null
@@ -29,11 +30,16 @@
         // リレー選択（リレー選択ロジックの唯一の関所）
         // ========================================
 
+        /**
+         * ヒントがあればヒントのみ（最大 MAX_HINT_RELAYS 本）、なければフォールバック。
+         * リレー選択ロジックの唯一の関所。
+         */
         getPriorityRelays(hintRelays) {
-            const cleaned = (hintRelays || []).filter(Boolean);
-            const combined = [...new Set([...cleaned, ...FALLBACK_RELAYS])];
-            const relays = combined.slice(0, MAX_RELAYS_PER_QUERY);
-            console.log('🔌 使用リレー:', relays);
+            const hints = [...new Set((hintRelays || []).map(normalizeRelayUrl).filter(Boolean))]
+                .slice(0, MAX_HINT_RELAYS);
+            const relays = hints.length > 0 ? hints : [...FALLBACK_RELAYS];
+            relays.forEach(r => this.usedRelays.add(r));
+            console.log(hints.length > 0 ? '🔌 ヒントのリレー:' : '🔌 フォールバックのリレー:', relays);
             return relays;
         }
 
@@ -59,7 +65,7 @@
         }
 
         close() {
-            try { this.pool.close(FALLBACK_RELAYS); } catch (e) { /* noop */ }
+            try { this.pool.close([...this.usedRelays]); } catch (e) { /* noop */ }
         }
 
         // ========================================
@@ -146,16 +152,17 @@
         async fetchEventById(id, hintRelays) {
             if (this.eventCache.has(id)) return this.eventCache.get(id);
             const relays = this.getPriorityRelays(hintRelays);
+            const usedHints = (hintRelays || []).length > 0;
             try {
                 const event = await withTimeout(
                     this.pool.get(relays, { ids: [id] }),
                     10000, 'イベント取得タイムアウト'
                 );
-                this.eventCache.set(id, event || null);
+                if (event || !usedHints) this.eventCache.set(id, event || null);
                 return event || null;
             } catch (e) {
                 console.warn('イベント取得失敗:', id.substring(0, 8), e.message);
-                this.eventCache.set(id, null);
+                if (!usedHints) this.eventCache.set(id, null);
                 return null;
             }
         }

@@ -7,7 +7,7 @@ class RelayManager {
   constructor() {
     this.ws = null;
     this.url = null;
-    // [変更] subId -> { filters: Array, handler: Function }
+    // [変更] subId -> { filters: Array, handler: Function, persistent: boolean }
     // 旧: subId -> handler のみでフィルタを保持していなかった
     this.subscriptions = new Map();
     this.reconnectAttempts = 0;
@@ -30,19 +30,37 @@ class RelayManager {
       return Promise.resolve();
     }
 
-    // 既存接続をクリーンアップ
+    // 同一URLの再接続: 購読は残してソケットだけ捨てる（resubscribeAll で復旧）
+    // 別URLへの切り替え: 従来どおり購読も全破棄
     if (this.ws) {
-      this.disconnect();
+      if (this.url === url) {
+        this._teardownSocket();
+      } else {
+        this.disconnect();
+      }
     }
 
     this.url = url;
     this.isConnecting = true;
 
     return new Promise((resolve, reject) => {
-      try {
-        this.ws = new WebSocket(url);
+      let timeoutId = null;
 
-        this.ws.onopen = () => {
+      const clearConnectTimeout = () => {
+        if (timeoutId !== null) {
+          clearTimeout(timeoutId);
+          timeoutId = null;
+        }
+      };
+
+      try {
+        const ws = new WebSocket(url);
+        this.ws = ws;
+
+        ws.onopen = () => {
+          clearConnectTimeout();
+          if (this.ws !== ws) return;
+
           console.log('✅ リレー接続成功:', url);
           this.isConnecting = false;
           this.reconnectAttempts = 0;
@@ -56,36 +74,68 @@ class RelayManager {
           resolve();
         };
 
-        this.ws.onmessage = (ev) => {
+        ws.onmessage = (ev) => {
+          if (this.ws !== ws) return;
           this.handleMessage(ev.data);
         };
 
-        this.ws.onerror = (err) => {
+        ws.onerror = (err) => {
+          clearConnectTimeout();
+          if (this.ws !== ws) return;
+
           console.error('❌ リレー接続エラー:', url, err);
           this.isConnecting = false;
           reject(err);
         };
 
-        this.ws.onclose = () => {
+        ws.onclose = () => {
+          clearConnectTimeout();
+          if (this.ws !== ws) return;
+
           console.warn('⚠️ リレー接続切断:', url);
           this.isConnecting = false;
           this.attemptReconnect();
         };
 
         // 接続タイムアウト（5秒）
-        setTimeout(() => {
-          if (this.ws?.readyState !== WebSocket.OPEN) {
-            this.ws?.close();
+        timeoutId = setTimeout(() => {
+          timeoutId = null;
+          if (this.ws !== ws) return;
+
+          if (ws.readyState !== WebSocket.OPEN) {
+            try {
+              ws.close();
+            } catch (_) {
+              /* noop */
+            }
             reject(new Error('接続タイムアウト'));
           }
         }, 5000);
 
       } catch (err) {
+        clearConnectTimeout();
         console.error('❌ WebSocket作成エラー:', err);
         this.isConnecting = false;
         reject(err);
       }
     });
+  }
+
+  /**
+   * ソケットだけを破棄する（購読・URLは保持）。同一URL再接続用。
+   */
+  _teardownSocket() {
+    if (!this.ws) return;
+    this.ws.onopen = null;
+    this.ws.onmessage = null;
+    this.ws.onerror = null;
+    this.ws.onclose = null;
+    try {
+      this.ws.close();
+    } catch (_) {
+      /* noop */
+    }
+    this.ws = null;
   }
 
   /**
