@@ -251,16 +251,18 @@
         /**
          * チャンネルのメッセージ(kind:42)を古い順で取得し、投稿者のプロフィールも先読みする。
          * 例外は呼び出し側に伝える。
+         * @param {string} channelId
+         * @param {string[]} [hintRelays] - 本体イベント取得時のリレーヒント（生のまま渡す）
          */
-        async fetchChannelMessages(channelId) {
-            const relays = this.getPriorityRelays();
+        async fetchChannelMessages(channelId, hintRelays) {
+            const relays = this.getPriorityRelays(hintRelays);
             const events = await withTimeout(
                 this.pool.querySync(relays, { kinds: [42], '#e': [channelId], limit: 50 }),
                 10000, 'メッセージ取得タイムアウト'
             );
             events.sort((a, b) => a.created_at - b.created_at);
             if (events.length > 0) {
-                await this.fetchProfilesBatch(events.map(e => e.pubkey));
+                await this.fetchProfilesBatch(events.map(e => e.pubkey), hintRelays);
             }
             return events;
         }
@@ -273,10 +275,12 @@
          * 指定イベントへの返信・リアクション・リポストを取得する。
          * 個々の取得失敗は空配列として扱い、全体は止めない。
          * 関連イベントの投稿者プロフィールも先読みする。
+         * @param {string} eventId
+         * @param {string[]} [hintRelays] - 本体イベント取得時のリレーヒント（生のまま渡す）
          * @returns {Promise<{replies:Object[], reactions:Object[], reposts:Object[]}>}
          */
-        async fetchRelated(eventId) {
-            const relays = this.getPriorityRelays();
+        async fetchRelated(eventId, hintRelays) {
+            const relays = this.getPriorityRelays(hintRelays);
             const query = (filter, label) =>
                 withTimeout(this.pool.querySync(relays, filter), 10000, `${label}タイムアウト`)
                     .catch(e => { console.warn(`${label}失敗:`, e.message); return []; });
@@ -296,7 +300,8 @@
             ).values()].filter(e => e.id !== eventId);
 
             await this.fetchProfilesBatch(
-                [...mergedReplies, ...reactions, ...reposts].map(e => e.pubkey)
+                [...mergedReplies, ...reactions, ...reposts].map(e => e.pubkey),
+                hintRelays
             );
 
             return { replies: mergedReplies, reactions, reposts };

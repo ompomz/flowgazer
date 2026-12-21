@@ -224,7 +224,7 @@ async function retryFetchWithRelay(parsed, originalId, relay) {
         }
 
         try {
-            await TweetView.renderEventByKind(event, originalId);
+            await TweetView.renderEventByKind(event, originalId, [relay]);
             showStatus('');
         } catch (renderErr) {
             showNotFound({ originalId, parsed, triedRelays: [relay], errorMessage: renderErr.message, rawEvent: event });
@@ -286,7 +286,7 @@ async function startWorkflow(originalId) {
         }
 
         try {
-            await TweetView.renderEventByKind(event, originalId);
+            await TweetView.renderEventByKind(event, originalId, parsed.relays);
             showStatus('');
         } catch (renderErr) {
             console.error('描画エラー:', renderErr);

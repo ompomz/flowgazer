@@ -269,7 +269,7 @@
     // メインイベント種別ごとのレンダリング
     // ========================================
 
-    async function renderStandardPost(event, originalId) {
+    async function renderStandardPost(event, originalId, hintRelays) {
         const profile = await fetchProfile(event.pubkey);
         const contentHtml = (event.kind === 30023 && window.marked)
             ? window.marked.parse(event.content || '')
@@ -299,10 +299,10 @@
         const ownPostEl = mainEventContainer.querySelector('.own-post');
         attachActionHandler(ownPostEl, event);
 
-        await loadRelatedData(event.id);
+        await loadRelatedData(event.id, hintRelays);
     }
 
-    async function renderRepost(event) {
+    async function renderRepost(event, hintRelays) {
         const profile = await fetchProfile(event.pubkey);
         const date = new Date(event.created_at * 1000).toLocaleString();
         const targetTag = event.tags.find(t => t[0] === 'e');
@@ -338,7 +338,7 @@
           <div class="post-info"><span>${new Date(targetEvent.created_at * 1000).toLocaleString()}</span></div>
         </div>`;
 
-        await loadRelatedData(event.id);
+        await loadRelatedData(event.id, hintRelays);
     }
 
     async function renderReactionEvent(event) {
@@ -384,12 +384,12 @@
         </div>`;
     }
 
-    async function renderChannelRoot(event) {
+    async function renderChannelRoot(event, hintRelays) {
         let metadata = {};
         try { metadata = JSON.parse(event.content); } catch (e) { /* noop */ }
 
         const channelId = event.kind === 40 ? event.id : ((event.tags.find(t => t[0] === 'e') || [])[1] || event.id);
-        const meta = await fetchChannelMeta(channelId);
+        const meta = await fetchChannelMeta(channelId, hintRelays);
         const name = metadata.name || meta.name;
         const about = metadata.about || meta.about || '説明はありません';
         const picture = metadata.picture || meta.picture || '';
@@ -411,15 +411,15 @@
         <div id="channel-messages"></div>`;
 
         showCopyButton();
-        document.getElementById('load-channel-messages')?.addEventListener('click', () => loadChannelMessages(channelId));
+        document.getElementById('load-channel-messages')?.addEventListener('click', () => loadChannelMessages(channelId, hintRelays));
     }
 
-    async function loadChannelMessages(channelId) {
+    async function loadChannelMessages(channelId, hintRelays) {
         const container = document.getElementById('channel-messages');
         container.innerHTML = `<p style="color:#888; padding:0.5rem;">メッセージを読み込み中...</p>`;
         try {
             // 取得・古い順ソート・投稿者プロフィールの先読みまで api 側で行う
-            const events = await tweetApi.fetchChannelMessages(channelId);
+            const events = await tweetApi.fetchChannelMessages(channelId, hintRelays);
 
             if (events.length === 0) {
                 container.innerHTML = `<p style="color:#888; padding:0.5rem;">メッセージが見つかりませんでした</p>`;
@@ -456,7 +456,7 @@
         </div>`;
     }
 
-    async function renderChannelMessage(event) {
+    async function renderChannelMessage(event, hintRelays) {
         const rootTag = event.tags.find(t => t[0] === 'e' && t[3] === 'root') || event.tags.find(t => t[0] === 'e');
         const channelId = rootTag ? rootTag[1] : null;
         const relayHint = (rootTag && rootTag[2]) ? [rootTag[2]] : [];
@@ -494,7 +494,7 @@
         const ownPostEl = mainEventContainer.querySelector('.own-post');
         attachActionHandler(ownPostEl, event);
 
-        await loadRelatedData(event.id);
+        await loadRelatedData(event.id, hintRelays);
     }
 
     function renderGenericEvent(event) {
@@ -508,24 +508,25 @@
 
     /**
      * kind に応じて描画関数を振り分ける。
+     * @param {string[]} [hintRelays] - 本体イベント取得時のリレーヒント（関連データ取得へ素通しする）
      * @returns {Promise<void>|void}
      */
-    function renderEventByKind(event, originalId) {
+    function renderEventByKind(event, originalId, hintRelays) {
         switch (event.kind) {
             case 1:
             case 1111:
             case 30023:
-                return renderStandardPost(event, originalId);
+                return renderStandardPost(event, originalId, hintRelays);
             case 6:
             case 16:
-                return renderRepost(event);
+                return renderRepost(event, hintRelays);
             case 7:
                 return renderReactionEvent(event);
             case 40:
             case 41:
-                return renderChannelRoot(event);
+                return renderChannelRoot(event, hintRelays);
             case 42:
-                return renderChannelMessage(event);
+                return renderChannelMessage(event, hintRelays);
             default:
                 return renderGenericEvent(event);
         }
@@ -535,21 +536,33 @@
     // 関連データ（リプライ・リアクション・リポスト）
     // ========================================
 
-    async function loadRelatedData(eventId) {
+    async function loadRelatedData(eventId, hintRelays) {
         try {
             // 取得・重複排除・自分自身の除外・プロフィール先読みまで api 側で行う
-            const { replies, reactions, reposts } = await tweetApi.fetchRelated(eventId);
+            const { replies, reactions, reposts } = await tweetApi.fetchRelated(eventId, hintRelays);
 
-            if (reactions.length > 0) renderReactionsList(reactions);
-            if (replies.length > 0 || reposts.length > 0) {
-                await renderRelatedList(replies, reposts);
+            // kind:6（RT）はふぁぼと同じアイコンスタック表示にし、カード表示は
+            // 本文のある kind:16（引用リポスト）だけにする
+            const plainReposts = reposts.filter(e => e.kind === 6);
+            const quoteReposts = reposts.filter(e => e.kind !== 6);
+
+            if (reactions.length > 0 || plainReposts.length > 0) {
+                renderReactionsList(reactions, plainReposts);
+            }
+            if (replies.length > 0 || quoteReposts.length > 0) {
+                await renderRelatedList(replies, quoteReposts);
             }
         } catch (e) {
             console.error('関連データ取得失敗:', e);
         }
     }
 
-    function renderReactionsList(reactions) {
+    /**
+     * ふぁぼ（kind:7）を絵文字ごとに、RT（kind:6）を 🔁 の行に、
+     * それぞれアイコンのスタックとして表示する。数は数字では出さない。
+     * 🔁 の行は絵文字グループの後ろに置く。
+     */
+    function renderReactionsList(reactions, plainReposts = []) {
         const groups = new Map();
         reactions.forEach(r => {
             const emoji = (r.content || '+').trim() || '+';
@@ -566,13 +579,7 @@
                 ? `<img src="${emojiMap.get(displayEmoji)}" class="custom-emoji" alt="${displayEmoji}">`
                 : MyNostrUtils.escapeHtml(displayEmoji);
 
-            const avatars = Array.from(group.pubkeys).map(pk => {
-                const profile = tweetApi.getCachedProfile(pk);
-                const pic = (profile && profile.picture) ? profile.picture : DEFAULT_PROFILE_IMAGE;
-                const npub = NostrTools.nip19.npubEncode(pk);
-                const name = MyNostrUtils.getDisplayName(profile, pk);
-                return `<a href="?id=${npub}"><img src="${pic}" class="reaction-avatar" title="${MyNostrUtils.escapeHtml(name)}" onerror="this.src='${DEFAULT_PROFILE_IMAGE}'"></a>`;
-            }).join('');
+            const avatars = buildAvatarStackHtml(group.pubkeys);
 
             html += `
           <div class="reaction-group">
@@ -580,8 +587,32 @@
             <div class="reaction-avatars">${avatars}</div>
           </div>`;
         }
+        // RT（kind:6）は絵文字グループの後ろに 🔁 の行として置く。
+        // 同じ人の複数回RTは1アイコンにまとめる（ふぁぼと同じ扱い）。
+        if (plainReposts.length > 0) {
+            const pubkeys = new Set(
+                [...plainReposts].sort((a, b) => a.created_at - b.created_at).map(e => e.pubkey)
+            );
+            html += `
+          <div class="reaction-group">
+            <span class="reaction-emoji"><svg width="1.1em" height="1.1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="vertical-align: -0.15em;"><polyline points="17 1 21 5 17 9"></polyline><path d="M3 11V9a4 4 0 0 1 4-4h14"></path><polyline points="7 23 3 19 7 15"></polyline><path d="M21 13v2a4 4 0 0 1-4 4H3"></path></svg></span>
+            <div class="reaction-avatars">${buildAvatarStackHtml(pubkeys)}</div>
+          </div>`;
+        }
+
         reactionsList.innerHTML = html;
         reactionsSection.style.display = 'block';
+    }
+
+    /** pubkey の集合を、プロフィールへのリンク付きアイコンの並びにする */
+    function buildAvatarStackHtml(pubkeys) {
+        return Array.from(pubkeys).map(pk => {
+            const profile = tweetApi.getCachedProfile(pk);
+            const pic = (profile && profile.picture) ? profile.picture : DEFAULT_PROFILE_IMAGE;
+            const npub = NostrTools.nip19.npubEncode(pk);
+            const name = MyNostrUtils.getDisplayName(profile, pk);
+            return `<a href="?id=${npub}"><img src="${pic}" class="reaction-avatar" title="${MyNostrUtils.escapeHtml(name)}" onerror="this.src='${DEFAULT_PROFILE_IMAGE}'"></a>`;
+        }).join('');
     }
 
     async function renderRelatedList(replies, reposts) {
