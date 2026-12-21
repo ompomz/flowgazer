@@ -47,21 +47,96 @@ class CustomEmojiManager {
         });
     }
 
+    // ==========================
+    // キャッシュ（リレーへのクエリを減らすため）
+    // kind:10030 が変わらず、保存から24時間以内なら kind:30030 を再取得しない。
+    // セット作者が kind:30030 を更新した場合も、24時間経てば追いつく。
+    // ==========================
+    _cacheKey(pubkey) {
+        return `cusemoCache:v1:${pubkey}`;
+    }
+
+    _loadCache(pubkey) {
+        try {
+            const raw = localStorage.getItem(this._cacheKey(pubkey));
+            if (!raw) return null;
+            const cache = JSON.parse(raw);
+            if (cache?.v !== 1 || cache.pubkey !== pubkey || !Array.isArray(cache.emojis)) return null;
+            return cache;
+        } catch (e) {
+            return null;
+        }
+    }
+
+    _saveCache(pubkey, listCreatedAt) {
+        try {
+            // 直近1ユーザー分だけ保持する（容量と、端末共有時のプライバシーのため）
+            for (let i = localStorage.length - 1; i >= 0; i--) {
+                const key = localStorage.key(i);
+                if (key?.startsWith('cusemoCache:v1:') && key !== this._cacheKey(pubkey)) {
+                    localStorage.removeItem(key);
+                }
+            }
+            const cache = {
+                v: 1,
+                pubkey,
+                listCreatedAt,
+                savedAt: Date.now(),
+                // 順序を保持するため配列で保存する（ピッカーの並びが安定する）
+                emojis: Array.from(this.emojis.entries())
+                    .map(([shortcode, data]) => [shortcode, data.url, data.source]),
+            };
+            localStorage.setItem(this._cacheKey(pubkey), JSON.stringify(cache));
+        } catch (e) {
+            // 保存できなくても通常動作には影響させない
+            console.warn('カスタム絵文字キャッシュの保存に失敗:', e);
+        }
+    }
+
     async fetchMyEmojis(pubkey) {
         if (!pubkey) return;
-        console.log('🔍 カスタム絵文字(kind:10030)を取得中...');
 
+        // キャッシュがあれば即復元してピッカーを使える状態にし、確認は裏で走らせる
+        const cache = this._loadCache(pubkey);
+        if (cache) {
+            this.emojis.clear();
+            for (const [shortcode, url, source] of cache.emojis) {
+                if (shortcode && url) this.emojis.set(shortcode, { url, source: source || null });
+            }
+            console.log(`📦 キャッシュからカスタム絵文字を ${this.emojis.size} 件復元しました`);
+            this._finishLoading();
+        }
+
+        console.log('🔍 カスタム絵文字(kind:10030)を取得中...');
         const events = (await this._query('fetch-emojis', [{ kinds: [10030], authors: [pubkey] }]))
             .filter(ev => ev?.kind === 10030);
 
         if (events.length === 0) {
-            this._finishLoading();
+            // 取得できない回はキャッシュ表示のまま（消さない）
+            if (!cache) this._finishLoading();
             return;
         }
         events.sort((a, b) => b.created_at - a.created_at);
+        const listEvent = events[0];
+
+        const TTL_MS = 24 * 60 * 60 * 1000;
+        if (cache && cache.listCreatedAt === listEvent.created_at
+                && Date.now() - cache.savedAt < TTL_MS) {
+            console.log('📦 kind:10030 に変更なし・TTL内のため、外部セットの再取得を省略します');
+            return;
+        }
+
         this.emojis.clear();
-        this.parseEmojiSet(events[0]);
-        await this.fetchEmojiSets(this._pendingSetRefs);
+        this.parseEmojiSet(listEvent);
+        const complete = await this.fetchEmojiSets(this._pendingSetRefs);
+
+        // 全セット揃った回だけキャッシュを更新する。
+        // タイムアウト等で一部しか返らなかった部分集合で、良いキャッシュを上書きしない
+        if (complete) {
+            this._saveCache(pubkey, listEvent.created_at);
+        } else {
+            console.log('📦 外部セットが揃わなかったため、キャッシュは更新しません');
+        }
     }
 
     parseEmojiSet(event) {
@@ -91,18 +166,25 @@ class CustomEmojiManager {
     }
 
     // 🆕 aタグで参照された kind:30030 をまとめて取得
+    // 戻り値: 参照した全セットが揃ったら true（一部欠けたら false）
     async fetchEmojiSets(refs) {
         if (!refs || refs.length === 0) {
             this._finishLoading();
-            return;
+            return true;
         }
         const filters = refs.map(r => ({
             kinds: [30030], authors: [r.pubkey], '#d': [r.dTag], limit: 1
         }));
 
         const events = await this._query('fetch-emoji-sets', filters);
-        events.filter(ev => ev?.kind === 30030).forEach(ev => this._mergeEmojiSet(ev));
+        const received = new Set();
+        events.filter(ev => ev?.kind === 30030).forEach(ev => {
+            const dTag = ev.tags.find(t => t[0] === 'd')?.[1] || '';
+            received.add(`30030:${ev.pubkey}:${dTag}`);
+            this._mergeEmojiSet(ev);
+        });
         this._finishLoading();
+        return refs.every(r => received.has(r.address));
     }
 
     _mergeEmojiSet(event) {
