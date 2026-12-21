@@ -202,6 +202,20 @@ class Timeline {
     }
 
     createExpandableContent(event) {
+        // kind:40/41（チャンネル作成/メタデータ更新）の content は本文ではなく
+        // JSONメタデータなので、生JSONを出さずチャンネル名だけ表示する
+        if (event.kind === 40 || event.kind === 41) {
+            const span = document.createElement('span');
+            const label = event.kind === 40 ? 'Channel Create' : 'Channel Data';
+            try {
+                const parsed = JSON.parse(event.content || '{}');
+                span.textContent = `[${label}: ${parsed.name || 'Untitled'}]`;
+            } catch (e) {
+                span.textContent = '[Channel Event]';
+            }
+            return span;
+        }
+
         const fullContent = event.content || '';
         const lineCount = (fullContent.match(/\n/g) || []).length;
 
@@ -877,10 +891,11 @@ class Timeline {
             const content = document.createElement('span');
 
             let rawText = originalEvent.content || '';
-            if (originalEvent.kind === 40) {
+            if (originalEvent.kind === 40 || originalEvent.kind === 41) {
                 try {
                     const parsed = JSON.parse(rawText);
-                    rawText = `[Channel Create: ${parsed.name || 'Untitled'}]`;
+                    const label = originalEvent.kind === 40 ? 'Channel Create' : 'Channel Data';
+                    rawText = `[${label}: ${parsed.name || 'Untitled'}]`;
                 } catch (e) {
                     rawText = '[Channel Event]';
                 }
