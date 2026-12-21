@@ -429,6 +429,30 @@
          * @param {Object[]} filters
          * @returns {Promise<Object[]>}
          */
+        /**
+         * 投票（kind:1068）への回答（kind:1018）を取得する。
+         * 投票イベントの relay タグは「回答が集まるリレー」の指定なので、
+         * ヒントよりもそちらを優先して問い合わせる。
+         * @param {string} pollId
+         * @param {string[]} [relayTags] - 投票イベントの relay タグ
+         * @param {string[]} [hintRelays]
+         * @returns {Promise<Object[]>}
+         */
+        async fetchPollResponses(pollId, relayTags, hintRelays) {
+            const designated = [...new Set((relayTags || []).map(normalizeRelayUrl).filter(Boolean))];
+            const relays = designated.length > 0 ? designated : this.getPriorityRelays(hintRelays);
+            relays.forEach(r => this.usedRelays.add(r));
+            try {
+                return await withTimeout(
+                    this.pool.querySync(relays, { kinds: [1018], '#e': [pollId] }),
+                    10000, '投票結果取得タイムアウト'
+                );
+            } catch (e) {
+                console.warn('投票結果の取得に失敗:', e);
+                return [];
+            }
+        }
+
         async queryEmojiEvents(filters) {
             const relays = this.getPriorityRelays([this.getMainRelayUrl()]);
             const results = await Promise.all(filters.map(f =>

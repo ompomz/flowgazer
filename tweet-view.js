@@ -497,6 +497,111 @@
         await loadRelatedData(event.id, hintRelays);
     }
 
+    /**
+     * 投票（kind:1068）。質問文と選択肢を表示し、回答（kind:1018）を集計する。
+     * 投票は結果が見えてこそなので、ここは数字（票数・％）で出す。
+     */
+    async function renderPoll(event, originalId, hintRelays) {
+        const profile = await fetchProfile(event.pubkey);
+        const contentHtml = window.marked
+            ? window.marked.parse(event.content || '')
+            : await formatPostContent(event.content, event.tags);
+        const date = new Date(event.created_at * 1000).toLocaleString();
+        const client = (event.tags.find(t => t[0] === 'client') || [])[1] || '';
+
+        const options = event.tags
+            .filter(t => t[0] === 'option' && t[1])
+            .map(t => ({ id: t[1], label: t[2] || t[1] }));
+        const pollType = (event.tags.find(t => t[0] === 'polltype') || [])[1] || 'singlechoice';
+        const endsAt = parseInt((event.tags.find(t => t[0] === 'endsAt') || [])[1], 10);
+        const ended = Number.isFinite(endsAt) && endsAt * 1000 < Date.now();
+
+        const optionsHtml = options.map(o => `
+            <div class="poll-option" data-option-id="${MyNostrUtils.escapeHtml(o.id)}">
+                <div class="poll-option-bar"></div>
+                <span class="poll-option-label">${MyNostrUtils.escapeHtml(o.label)}</span>
+                <span class="poll-option-result"></span>
+                <div class="poll-option-voters" style="display:none;"></div>
+            </div>`).join('');
+
+        mainEventContainer.innerHTML = `
+        <div class="own-post">
+            ${createProfileHtml(event.pubkey, profile)}
+            <div class="post-content">${contentHtml}</div>
+            <div class="poll-options">${optionsHtml}</div>
+            <a href="#" class="poll-toggle-icons">アイコンを表示</a>
+            <div class="post-info">
+                <span>${date}</span>
+                ${client ? `<span>via ${MyNostrUtils.escapeHtml(client)}</span>` : ''}
+                <span>${pollType === 'multiplechoice' ? '複数選択' : '単一選択'}</span>
+                ${Number.isFinite(endsAt)
+                    ? `<span>${ended ? '投票は終了しました' : `${new Date(endsAt * 1000).toLocaleString()} まで`}</span>`
+                    : ''}
+                <span class="poll-total">結果を読み込み中...</span>
+            </div>
+        </div>`;
+
+        showCopyButton();
+        attachActionHandler(mainEventContainer.querySelector('.own-post'), event);
+
+        // 回答を集計する。同じ人の複数回答は最新のものだけを数える
+        const relayTags = event.tags.filter(t => t[0] === 'relay' && t[1]).map(t => t[1]);
+        const responses = await tweetApi.fetchPollResponses(event.id, relayTags, hintRelays);
+        const latestByPubkey = new Map();
+        for (const res of responses) {
+            if (res.kind !== 1018) continue;
+            const prev = latestByPubkey.get(res.pubkey);
+            if (!prev || res.created_at > prev.created_at) latestByPubkey.set(res.pubkey, res);
+        }
+        const counts = new Map(options.map(o => [o.id, 0]));
+        const voters = new Map(options.map(o => [o.id, []]));
+        for (const res of latestByPubkey.values()) {
+            const chosen = new Set(
+                res.tags.filter(t => t[0] === 'response' && counts.has(t[1])).map(t => t[1])
+            );
+            // 単一選択なのに複数入っている回答は、最初の1つだけを数える
+            const ids = pollType === 'multiplechoice' ? [...chosen] : [...chosen].slice(0, 1);
+            ids.forEach(id => {
+                counts.set(id, counts.get(id) + 1);
+                voters.get(id).push(res.pubkey);
+            });
+        }
+        const total = latestByPubkey.size;
+
+        mainEventContainer.querySelectorAll('.poll-option').forEach(el => {
+            const count = counts.get(el.dataset.optionId) || 0;
+            const pct = total > 0 ? Math.round(count / total * 100) : 0;
+            el.querySelector('.poll-option-bar').style.width = `${pct}%`;
+            el.querySelector('.poll-option-result').textContent = `${pct}%（${count}票）`;
+        });
+        const totalEl = mainEventContainer.querySelector('.poll-total');
+        if (totalEl) totalEl.textContent = `${total}票`;
+
+        // 「アイコンを表示」で、選択肢ごとに投票した人のアイコンを並べる。
+        // プロフィール取得は押されたときだけ（リレーにやさしく）
+        const toggleEl = mainEventContainer.querySelector('.poll-toggle-icons');
+        let iconsShown = false;
+        toggleEl?.addEventListener('click', async (e) => {
+            e.preventDefault();
+            iconsShown = !iconsShown;
+            toggleEl.textContent = iconsShown ? 'アイコンを隠す' : 'アイコンを表示';
+            if (iconsShown) {
+                await tweetApi.fetchProfilesBatch([...latestByPubkey.keys()], hintRelays);
+                mainEventContainer.querySelectorAll('.poll-option').forEach(el => {
+                    const list = voters.get(el.dataset.optionId) || [];
+                    const box = el.querySelector('.poll-option-voters');
+                    box.innerHTML = list.length > 0 ? buildAvatarStackHtml(new Set(list)) : '';
+                    box.style.display = list.length > 0 ? 'flex' : 'none';
+                });
+            } else {
+                mainEventContainer.querySelectorAll('.poll-option-voters')
+                    .forEach(box => { box.style.display = 'none'; });
+            }
+        });
+
+        await loadRelatedData(event.id, hintRelays);
+    }
+
     function renderGenericEvent(event) {
         mainEventContainer.innerHTML = `
         <div class="generic-event-card">
@@ -507,29 +612,31 @@
     }
 
     /**
+     * kind ごとの描画関数の表。
+     * 新しい kind に対応するときは、描画関数を書いてここに1行足す。
+     * 描画関数は (event, originalId, hintRelays) を受け取る。
+     */
+    const KIND_RENDERERS = {
+        1: renderStandardPost,
+        1111: renderStandardPost,
+        30023: renderStandardPost,
+        6: renderRepost,
+        16: renderRepost,
+        7: renderReactionEvent,
+        40: renderChannelRoot,
+        41: renderChannelRoot,
+        42: renderChannelMessage,
+        1068: renderPoll,
+    };
+
+    /**
      * kind に応じて描画関数を振り分ける。
      * @param {string[]} [hintRelays] - 本体イベント取得時のリレーヒント（関連データ取得へ素通しする）
      * @returns {Promise<void>|void}
      */
     function renderEventByKind(event, originalId, hintRelays) {
-        switch (event.kind) {
-            case 1:
-            case 1111:
-            case 30023:
-                return renderStandardPost(event, originalId, hintRelays);
-            case 6:
-            case 16:
-                return renderRepost(event, hintRelays);
-            case 7:
-                return renderReactionEvent(event);
-            case 40:
-            case 41:
-                return renderChannelRoot(event, hintRelays);
-            case 42:
-                return renderChannelMessage(event, hintRelays);
-            default:
-                return renderGenericEvent(event);
-        }
+        const renderer = KIND_RENDERERS[event.kind] || renderGenericEvent;
+        return renderer(event, originalId, hintRelays);
     }
 
     // ========================================

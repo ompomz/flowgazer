@@ -386,6 +386,65 @@
             list-style-position: inside;
         }
 
+        /* --- 投票(kind 1068) --- */
+        .poll-options {
+            display: flex;
+            flex-direction: column;
+            gap: 0.4rem;
+            margin: 0.5rem 0 0 0;
+        }
+
+        .poll-option {
+            position: relative;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            padding: 0.45rem 0.7rem;
+            overflow: hidden;
+            display: flex;
+            justify-content: space-between;
+            gap: 0rem;
+        }
+
+        .poll-option-bar {
+            position: absolute;
+            inset: 0 auto 0 0;
+            width: 0;
+            background: rgba(124, 111, 224, 0.15);
+            transition: width 0.4s ease;
+        }
+
+        .poll-option-label,
+        .poll-option-result {
+            position: relative;
+        }
+
+        .poll-option-result {
+            color: #666;
+            font-size: 0.85rem;
+            white-space: nowrap;
+        }
+
+        .poll-option {
+            flex-wrap: wrap;
+        }
+
+        .poll-option-voters {
+            position: relative;
+            flex-basis: 100%;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.15rem;
+            margin-top: 0.3rem;
+        }
+
+        .poll-toggle-icons {
+            display: block;
+            font-size: 0.8rem;
+            color: #999;
+            text-decoration: none;
+            margin: 0.25rem 0;
+        }
+
         /* --- チャンネル(kind 40/41) --- */
         .channel-card {
             background: #fff;
