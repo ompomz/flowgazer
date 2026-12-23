@@ -1928,9 +1928,10 @@
                     author.textContent = dataStore.getDisplayName(original.pubkey);
 
                     let raw = original.content || '';
-                    if (original.kind === 40) {
-                        try { raw = `[Channel Create: ${JSON.parse(raw).name || 'Untitled'}]`; }
-                        catch (e) { raw = '[Channel Event]'; }
+                    if (original.kind === 0 || original.kind === 40 || original.kind === 41) {
+                        const label = original.kind === 0 ? 'Profile' : (original.kind === 40 ? 'Channel Create' : 'Channel Data');
+                        try { const parsed = JSON.parse(raw); raw = original.kind === 0 ? `[Profile: ${parsed.display_name || ''}@${parsed.name || 'noname'} bio:${parsed.about || 'none'} web:${parsed.website || 'none'}]`.replace(/\n/g, ' ') : `[${label}: ${parsed.name || 'Untitled'}]`; }
+                        catch (e) { raw = original.kind === 0 ? '[Profile]' : '[Channel Event]'; }
                     }
                     const content = document.createElement('span');
                     content.textContent = ': ' + (raw.length > 150 ? raw.substring(0, 150) + '...' : raw);
