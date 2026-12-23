@@ -49,7 +49,7 @@ window.app = {
 window.tweetActionMenu = new NostrActionMenu({
     clientTag: CLIENT_TAG,
     getRelayUrl: getMainRelayUrl,
-    publish: publishToMainRelay,
+    publish: (event) => tweetApi.publishToMainAndDisplayRelays(event),
     // 通常の「ふぁぼ」は常に固定マーク。絵文字は7つ目の専用項目(likePick)から選ぶ
     getKind7Mode: () => 'fixed'
 });

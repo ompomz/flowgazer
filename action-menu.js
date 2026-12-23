@@ -348,7 +348,9 @@
                 } else {
                     const menuWidth = menu.offsetWidth || 190;
                     const x = Math.min(Math.max(8, startPos.x), window.innerWidth - menuWidth - 8);
-                    const y = Math.min(startPos.y - 20, window.innerHeight - 340);
+                    // 本体の十字メニューと同じ考え方で、指の位置から下にずらして出す。
+                    // 長押ししたテキストの選択ハンドルと重ならないようにするため。
+                    const y = Math.min(startPos.y + 64, window.innerHeight - 340);
                     menu.style.left = `${x}px`;
                     menu.style.top = `${Math.max(8, y)}px`;
                     menu.style.display = 'flex';
@@ -513,8 +515,6 @@
                 .lp-menu.circular .lp-item[data-action="copy"] { top: 0; left: 3rem; color: #666666; }
                 .lp-menu.circular .lp-item[data-action="lumilumi"] { top: 3rem; left: 0; color: #66b3ff; }
                 .lp-menu.circular .lp-item.selected { background: #fff; transform: scale(1.06); }
-                .long-pressable { cursor: default; transition: background-color 0.15s ease; }
-                .long-pressable:active { background-color: rgba(124,111,224,0.08); }
                 .event-liked, .is-favored { border-right: 5px solid #ffeb3b; }
             `;
             document.head.appendChild(style);
