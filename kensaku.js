@@ -39,6 +39,7 @@
 
     /* ---------- 共通アクションメニュー ---------- */
     window.kensakuActionMenu = new NostrActionMenu({
+      menuStyle: 'circular',
         getRelayUrl: () => window.relayManager.url,
         publish: async (event) => window.relayManager.publish(event)
     });

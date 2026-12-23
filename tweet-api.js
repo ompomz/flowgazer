@@ -19,6 +19,7 @@
             // 横断してイベントを探す責務を持つ（単一接続専用のRelayManagerとは役割が異なる）
             this.pool = new NostrTools.SimplePool({ eoseSubTimeout: 6000 });
             this.usedRelays = new Set(); // close() で閉じる対象
+            this.displayRelays = []; // 表示に使ったヒントリレー（fav/RTの送信先に足す）
 
             // キャッシュ（同一セッション内での再取得を防ぐ）
             this.profileCache = new Map();     // pubkey -> profile object | null
@@ -38,6 +39,7 @@
             const hints = [...new Set((hintRelays || []).map(normalizeRelayUrl).filter(Boolean))]
                 .slice(0, MAX_HINT_RELAYS);
             const relays = hints.length > 0 ? hints : [...FALLBACK_RELAYS];
+            if (hints.length > 0) this.displayRelays = hints;
             relays.forEach(r => this.usedRelays.add(r));
             console.log(hints.length > 0 ? '🔌 ヒントのリレー:' : '🔌 フォールバックのリレー:', relays);
             return relays;
@@ -58,10 +60,29 @@
          * 1件でも成功すればOKとする（Promise.any）。
          */
         async publishToMainRelay(signedEvent) {
-            const relay = this.getMainRelayUrl();
-            const results = this.pool.publish([relay], signedEvent);
+            return this.publishToRelays(signedEvent, [this.getMainRelayUrl()]);
+        }
+
+        /**
+         * 署名済みイベントを指定リレーへpublishする。
+         * 1件でも成功すればOKとする（Promise.any）。
+         * @returns {Promise<string[]>} 送信先リレー（正規化・重複除去済み）
+         */
+        async publishToRelays(signedEvent, relayUrls) {
+            const relays = [...new Set((relayUrls || []).map(normalizeRelayUrl).filter(Boolean))];
+            if (relays.length === 0) throw new Error('送信先リレーがありません');
+            relays.forEach(r => this.usedRelays.add(r));
+            const results = this.pool.publish(relays, signedEvent);
             await withTimeout(Promise.any(results), 8000, 'リレーへの送信がタイムアウトしました');
-            return relay;
+            return relays;
+        }
+
+        /**
+         * fav/RT用：メインリレー＋表示に使ったヒントリレーへpublishする。
+         * ヒントは表示取得時に最大 MAX_HINT_RELAYS 本までに絞られている。
+         */
+        async publishToMainAndDisplayRelays(signedEvent) {
+            return this.publishToRelays(signedEvent, [this.getMainRelayUrl(), ...this.displayRelays]);
         }
 
         close() {

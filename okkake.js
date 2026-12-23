@@ -42,6 +42,7 @@
 
   /* ---------- 共通アクションメニュー ---------- */
   window.okkakeActionMenu = new NostrActionMenu({
+    menuStyle: 'circular',
     getRelayUrl: () => relayManager.url,
     publish: async (event) => await relayManager.publish(event)
   });

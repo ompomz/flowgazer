@@ -533,6 +533,7 @@
             ${createProfileHtml(event.pubkey, profile)}
             <div class="post-content">${contentHtml}</div>
             <div class="poll-options">${optionsHtml}</div>
+            <div class="poll-vote-area"></div>
             <a href="#" class="poll-toggle-icons">アイコンを表示</a>
             <div class="post-info">
                 <span>${date}</span>
@@ -557,29 +558,115 @@
             const prev = latestByPubkey.get(res.pubkey);
             if (!prev || res.created_at > prev.created_at) latestByPubkey.set(res.pubkey, res);
         }
-        const counts = new Map(options.map(o => [o.id, 0]));
-        const voters = new Map(options.map(o => [o.id, []]));
-        for (const res of latestByPubkey.values()) {
-            const chosen = new Set(
-                res.tags.filter(t => t[0] === 'response' && counts.has(t[1])).map(t => t[1])
-            );
-            // 単一選択なのに複数入っている回答は、最初の1つだけを数える
-            const ids = pollType === 'multiplechoice' ? [...chosen] : [...chosen].slice(0, 1);
-            ids.forEach(id => {
-                counts.set(id, counts.get(id) + 1);
-                voters.get(id).push(res.pubkey);
+
+        const myPubkey = window.nostrAuth?.pubkey || null;
+        const canVote = !ended && !!window.nostrAuth?.canWrite?.();
+        const selected = new Set();
+        let counts = new Map();
+        let voters = new Map();
+
+        const recount = () => {
+            counts = new Map(options.map(o => [o.id, 0]));
+            voters = new Map(options.map(o => [o.id, []]));
+            for (const res of latestByPubkey.values()) {
+                const chosen = new Set(
+                    res.tags.filter(t => t[0] === 'response' && counts.has(t[1])).map(t => t[1])
+                );
+                // 単一選択なのに複数入っている回答は、最初の1つだけを数える
+                const ids = pollType === 'multiplechoice' ? [...chosen] : [...chosen].slice(0, 1);
+                ids.forEach(id => {
+                    counts.set(id, counts.get(id) + 1);
+                    voters.get(id).push(res.pubkey);
+                });
+            }
+            const total = latestByPubkey.size;
+            const myResponse = myPubkey ? latestByPubkey.get(myPubkey) : null;
+            const myIds = new Set(myResponse
+                ? myResponse.tags.filter(t => t[0] === 'response').map(t => t[1])
+                : []);
+            mainEventContainer.querySelectorAll('.poll-option').forEach(el => {
+                const count = counts.get(el.dataset.optionId) || 0;
+                const pct = total > 0 ? Math.round(count / total * 100) : 0;
+                el.querySelector('.poll-option-bar').style.width = `${pct}%`;
+                el.querySelector('.poll-option-result').textContent = `${pct}%（${count}票）`;
+                el.classList.toggle('poll-option-mine', myIds.has(el.dataset.optionId));
+                el.classList.toggle('poll-option-selected', selected.has(el.dataset.optionId));
+                el.classList.toggle('poll-option-votable', canVote);
+            });
+            const totalEl = mainEventContainer.querySelector('.poll-total');
+            if (totalEl) totalEl.textContent = `${total}票`;
+        };
+        recount();
+
+        const submitVote = async (ids) => {
+            const unsigned = {
+                kind: 1018,
+                created_at: Math.floor(Date.now() / 1000),
+                tags: [
+                    ['e', event.id],
+                    ...ids.map(id => ['response', id]),
+                    ...(window.TweetUtils?.CONFIG?.CLIENT_TAG ? [window.TweetUtils.CONFIG.CLIENT_TAG] : []),
+                ],
+                content: '',
+            };
+            const signed = await window.nostrAuth.signEvent(unsigned);
+            // 回答は投票イベントの relay タグ（回答が集まるリレー）へ送る。
+            // 指定がなければメイン＋表示ヒントリレーへ。
+            if (relayTags.length > 0) {
+                await tweetApi.publishToRelays(signed, relayTags);
+            } else {
+                await tweetApi.publishToMainAndDisplayRelays(signed);
+            }
+            latestByPubkey.set(signed.pubkey, signed);
+            selected.clear();
+            recount();
+        };
+
+        if (canVote) {
+            const voteArea = mainEventContainer.querySelector('.poll-vote-area');
+            let voteBtn = null;
+            if (pollType === 'multiplechoice' && voteArea) {
+                voteBtn = document.createElement('button');
+                voteBtn.className = 'poll-vote-btn';
+                voteBtn.textContent = '投票する';
+                voteBtn.disabled = true;
+                voteBtn.addEventListener('click', async () => {
+                    if (selected.size === 0) return;
+                    const labels = options.filter(o => selected.has(o.id)).map(o => o.label).join('、');
+                    if (!confirm(`「${labels}」に投票しますか？`)) return;
+                    voteBtn.disabled = true;
+                    try {
+                        await submitVote([...selected]);
+                    } catch (e) {
+                        console.warn('投票に失敗:', e);
+                        alert('投票に失敗しました');
+                    } finally {
+                        voteBtn.disabled = selected.size === 0;
+                    }
+                });
+                voteArea.appendChild(voteBtn);
+            }
+
+            mainEventContainer.querySelectorAll('.poll-option').forEach(el => {
+                el.addEventListener('click', async () => {
+                    const id = el.dataset.optionId;
+                    if (pollType === 'multiplechoice') {
+                        if (selected.has(id)) selected.delete(id); else selected.add(id);
+                        recount();
+                        if (voteBtn) voteBtn.disabled = selected.size === 0;
+                        return;
+                    }
+                    const label = (options.find(o => o.id === id) || {}).label || id;
+                    if (!confirm(`「${label}」に投票しますか？`)) return;
+                    try {
+                        await submitVote([id]);
+                    } catch (e) {
+                        console.warn('投票に失敗:', e);
+                        alert('投票に失敗しました');
+                    }
+                });
             });
         }
-        const total = latestByPubkey.size;
-
-        mainEventContainer.querySelectorAll('.poll-option').forEach(el => {
-            const count = counts.get(el.dataset.optionId) || 0;
-            const pct = total > 0 ? Math.round(count / total * 100) : 0;
-            el.querySelector('.poll-option-bar').style.width = `${pct}%`;
-            el.querySelector('.poll-option-result').textContent = `${pct}%（${count}票）`;
-        });
-        const totalEl = mainEventContainer.querySelector('.poll-total');
-        if (totalEl) totalEl.textContent = `${total}票`;
 
         // 「アイコンを表示」で、選択肢ごとに投票した人のアイコンを並べる。
         // プロフィール取得は押されたときだけ（リレーにやさしく）

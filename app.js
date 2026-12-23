@@ -268,6 +268,7 @@ class FlowgazerApp {
     console.log('🚀 flowgazer起動中...');
 
     window.actionMenu = new NostrActionMenu({
+      menuStyle: 'circular',
       clientTag: ['client', 'flowgazer', '31990:a19caaa8404721584746fb0e174cf971a94e0f51baaf4c4e8c6e54fa88985eaf:1755917022711', 'wss://relay.nostr.band/'],
       getRelayUrl: () => {
         return window.relayManager?.url || 'wss://r.kojira.io/';
@@ -729,7 +730,7 @@ class FlowgazerApp {
             this.switchTab('global');
           }
         } else {
-          // 🆕 ログイン中は「チャンネル」タブを隠し、「フォロー」タブへ切り替える。
+          // ログイン中は「チャンネル」タブを隠し、「フォロー」タブへ切り替える。
           document.getElementById('tab-channel')?.classList.add('hidden');
           this.switchTab('following');
         }
@@ -1392,7 +1393,7 @@ class FlowgazerApp {
     this._applyPreWrapClass(enabled);
     console.log(`📝 改行表示(pre-wrap): ${enabled ? 'ON' : 'OFF'}`);
 
-    // 🆕 既存表示にも即座に反映させる
+    // 既存表示にも即座に反映させる
     window.timeline?.refresh(true);
   }
 
@@ -2193,7 +2194,7 @@ class FlowgazerApp {
         picture: best?.picture || null
       });
 
-      // 🆕 プルダウンに即座に反映する
+      // プルダウンに即座に反映する
       this._renderChannelDropdown();
 
       // すでにDOMに存在するバッジがあれば全体再描画せずテキストだけ更新

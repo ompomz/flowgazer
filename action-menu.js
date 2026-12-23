@@ -4,14 +4,14 @@
  * tweet.js / timeline.js / sendfav.js に散らばっていた同種ロジックの統合版。
  * ページごとの違いは constructor の config だけで吸収する。
  *
- * 🆕 長押しメニューのDOMを動的生成する場合（HTML側に #long-press-menu が無いページ、
- *    例: tweet.html / okkake.html）に限り、コンポーザーの有無で項目数・見た目を切り替える。
- *      - hasComposer() === false（例: okkake.html。引用/リプライを出せない）
- *          → 4項目・十字型の円形メニュー（ふぁぼ/RT/neventコピー/lumilumiで開く）
- *      - hasComposer() === true（例: tweet.html。引用/リプライをeHagakiに委譲できる）
- *          → 6項目の縦長リスト（ふぁぼ/RT/引用/リプライ/neventコピー/lumilumiで開く）
- *    HTML側に #long-press-menu が既にある場合は
- *    そのページ自身の静的マークアップ・CSSがそのまま使われるため、この分岐の影響を受けない。
+ * 長押しメニューのDOMはこのファイルが動的生成する。
+ * 形は config.menuStyle で決まる。
+ *   - 'circular'（十字型4項目）: index / index2 / lite / kit-ten / okkake / kensaku
+ *       項目は ehagaki-manager の有無で変わる。
+ *         あり → ふぁぼ/RT/引用/リプライ
+ *         なし → ふぁぼ/RT/neventコピー/lumilumiで開く
+ *   - 'list'（縦長リスト）: tweet.html（ふぁぼ/RT/引用/リプライ/neventコピー/lumilumiで開く）
+ * menuStyle 未指定の場合は、コンポーザー（ehagaki）の有無で自動判定する。
  */
 (function () {
     'use strict';
@@ -47,6 +47,10 @@
             // eHagakiが使えるページかどうか（quote/reply項目の出し分けと、
             // 長押しメニューを円形/リストどちらで生成するかの判定に使用）
             this.hasComposer = config.hasComposer ?? (() => !!window.ehagakiManager?.open);
+
+            // メニューの形。'circular'（十字型）/ 'list'（縦長リスト）。
+            // 未指定なら、コンポーザーがあるページは list、ないページは circular（従来どおり）。
+            this.menuStyle = config.menuStyle || null;
 
             this.getKind7ModeOverride = config.getKind7Mode || null;
             this.canPickEmoji = config.canPickEmoji
@@ -88,7 +92,7 @@
         async sendLike(originalEvent) {
             if (!this.requireWriteAccess()) return;
 
-            const mode = this._getKind7Mode(); // 🆕 直接localStorageを見ない
+            const mode = this._getKind7Mode(); // 直接localStorageを見ない
 
             if (mode === 'picker' && window.customEmojiManager) {
                 window.customEmojiManager.openPicker((selection) => {
@@ -100,7 +104,7 @@
             await this._publishLike(originalEvent, null);
         }
 
-        // 🆕 「絵文字を選んでふぁぼ」専用。kind7Mode に関係なく常にピッカーを開く
+        // 「絵文字を選んでふぁぼ」専用。kind7Mode に関係なく常にピッカーを開く
         async sendLikeWithPicker(originalEvent) {
             if (!this.requireWriteAccess()) return;
 
@@ -113,12 +117,12 @@
             mgr.openPicker((selection) => this._publishLike(originalEvent, selection));
         }
 
-        // 🆕 7つ目の項目を出してよいか（書き込み可能 かつ ピッカーあり）
+        // 7つ目の項目を出してよいか（書き込み可能 かつ ピッカーあり）
         _isPickItemAvailable() {
             return !!(this.canPickEmoji() && window.nostrAuth?.canWrite?.());
         }
 
-        // 🆕 実際の送信処理を切り出し
+        // 実際の送信処理を切り出し
         async _publishLike(originalEvent, selection) {
             try {
                 let content;
@@ -271,7 +275,7 @@
         async execute(action, ev) {
             switch (action) {
                 case 'like': return this.sendLike(ev);
-                case 'likePick': return this.sendLikeWithPicker(ev); // 🆕 追加
+                case 'likePick': return this.sendLikeWithPicker(ev); // 追加
                 case 'repost': return this.sendRepost(ev);
                 case 'quote': return this.quote(ev);
                 case 'reply': return this.reply(ev);
@@ -309,7 +313,7 @@
                 if (likeDisplay) {
                     const mode = self._getKind7Mode();
                     if (mode === 'picker') {
-                        // 🆕 ニコちゃんマークのSVG（必要に応じてパスやサイズ感を調整してね）
+                        // ニコちゃんマークのSVG（必要に応じてパスやサイズ感を調整してね）
                         likeDisplay.innerHTML = `
                             <svg viewBox="0 0 24 24" width="1.2em" height="1.2em" fill="currentColor" style="vertical-align: middle;">
                                 <circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2"/>
@@ -323,7 +327,7 @@
                     }
                 }
 
-                // 🆕 ここを追加：動的に7つ目の項目の表示/非表示を切り替える
+                // ここを追加：動的に7つ目の項目の表示/非表示を切り替える
                 const pickItem = menu.querySelector('[data-action="likePick"]');
                 if (pickItem) {
                     pickItem.style.display = self._isPickItemAvailable() ? '' : 'none';
@@ -335,7 +339,7 @@
                     jsonItem.style.display = document.getElementById(self.jsonAreaId) ? '' : 'none';
                 }
 
-                // 🆕 円形メニュー（circularクラス付き＝動的生成された4項目メニュー）かどうかで
+                // 円形メニュー（circularクラス付き＝動的生成された4項目メニュー）かどうかで
                 // 配置ロジックと表示/非表示の切り替え方法を分ける。
                 // 静的HTML側で用意されたメニュー（index2.html等）はこのクラスを持たないため、
                 // 従来どおりのリスト用ロジック（クランプ配置 + display切替）がそのまま適用される。
@@ -348,7 +352,9 @@
                 } else {
                     const menuWidth = menu.offsetWidth || 190;
                     const x = Math.min(Math.max(8, startPos.x), window.innerWidth - menuWidth - 8);
-                    const y = Math.min(startPos.y - 20, window.innerHeight - 340);
+                    // 本体の十字メニューと同じ考え方で、指の位置から下にずらして出す。
+                    // 長押ししたテキストの選択ハンドルと重ならないようにするため。
+                    const y = Math.min(startPos.y + 32, window.innerHeight - 340);
                     menu.style.left = `${x}px`;
                     menu.style.top = `${Math.max(8, y)}px`;
                     menu.style.display = 'flex';
@@ -457,7 +463,7 @@
             if (document.getElementById(this.menuId)) return; // 既にHTML側にあればそれを使う
 
             const showComposer = this.hasComposer();
-            const isCircular = !showComposer; // コンポーザー無し＝4項目＝円形
+            const isCircular = this.menuStyle ? this.menuStyle === 'circular' : !showComposer;
 
             const style = document.createElement('style');
             style.id = 'nostr-action-menu-style';
@@ -512,9 +518,9 @@
                 .lp-menu.circular .lp-item[data-action="repost"] { top: 0; left: -3rem; color: #66b3ff; }
                 .lp-menu.circular .lp-item[data-action="copy"] { top: 0; left: 3rem; color: #666666; }
                 .lp-menu.circular .lp-item[data-action="lumilumi"] { top: 3rem; left: 0; color: #66b3ff; }
+                .lp-menu.circular .lp-item[data-action="quote"] { top: 0; left: 3rem; color: #666666; }
+                .lp-menu.circular .lp-item[data-action="reply"] { top: 3rem; left: 0; color: #66b3ff; }
                 .lp-menu.circular .lp-item.selected { background: #fff; transform: scale(1.06); }
-                .long-pressable { cursor: default; transition: background-color 0.15s ease; }
-                .long-pressable:active { background-color: rgba(124,111,224,0.08); }
                 .event-liked, .is-favored { border-right: 5px solid #ffeb3b; }
             `;
             document.head.appendChild(style);
@@ -539,6 +545,20 @@
                         </svg>
                     </div>
 
+                    ${showComposer ? `
+                    <div class="lp-item" data-action="quote" title="引用">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
+                            stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M3 21c3 0 7-1 7-8V5H4v8h4c0 2-1 4-4 4v4zm13 0c3 0 7-1 7-8V5h-6v8h4c0 2-1 4-4 4v4z"></path>
+                        </svg>
+                    </div>
+
+                    <div class="lp-item" data-action="reply" title="リプライ">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
+                            stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+                        </svg>
+                    </div>` : `
                     <div class="lp-item" data-action="copy" title="neventコピー">
                         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
                             stroke-linecap="round" stroke-linejoin="round">
@@ -553,7 +573,7 @@
                             <polyline points="15 3 21 3 21 9"></polyline>
                             <line x1="10" y1="14" x2="21" y2="3"></line>
                         </svg>
-                    </div>
+                    </div>`}
                 `;
             } else {
                 // ---- 縦長リスト（6項目: ふぁぼ/RT/引用/リプライ/neventコピー/lumilumiで開く） ----
@@ -567,7 +587,7 @@
                     <div class="lp-item" data-action="copy"><span>📋</span><span>neventをコピー</span></div>
                     <div class="lp-item" data-action="lumilumi"><span>🔗</span><span>lumilumiで開く</span></div>
                     <div class="lp-item" data-action="json" style="display:none"><span>🧾</span><span>JSONを表示</span></div>
-                    <!-- 🆕 7つ目：秘密鍵ログイン時のみ表示される -->
+                    <!-- 7つ目：秘密鍵ログイン時のみ表示される -->
                     <div class="lp-item" data-action="likePick" style="display:none"><span>⭐</span><span>絵文字を選んでふぁぼ</span></div>
                 `;
             }
