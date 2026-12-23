@@ -261,7 +261,15 @@
 
         localStorage.setItem(LS_SEARCH_RELAY, searchRelay);
 
-        const filter = { kinds: SEARCH_KINDS, search: keyword, limit: SEARCH_LIMIT };
+        const kindValue = document.getElementById('kind-select')?.value ?? '1,42';
+        const filter = { search: keyword, limit: SEARCH_LIMIT };
+        if (kindValue && kindValue !== 'client') filter.kinds = kindValue.split(',').map(Number);
+        const authorRaw = document.getElementById('author')?.value.trim();
+        if (authorRaw) {
+            try { filter.authors = [authorRaw.startsWith('npub') ? NostrTools.nip19.decode(authorRaw).data : authorRaw]; } catch (_) {}
+        }
+        const hashtag = document.getElementById('hashtag')?.value.trim().replace(/^#/, '');
+        if (hashtag) filter['#t'] = [hashtag];
         if (since !== null) filter.since = since;
         if (until !== null) filter.until = until;
 
@@ -284,6 +292,9 @@
             if (isAppend) {
                 const existingIds = new Set(currentEvents.map(ev => ev.id));
                 addedEvents = events.filter(ev => !existingIds.has(ev.id));
+                if (kindValue === 'client') addedEvents = addedEvents.filter(ev => (ev.tags||[]).some(t => t[0]==='client' && (t[1]||'').toLowerCase().includes(keyword.toLowerCase())));
+                const imageFilter = document.getElementById('image-filter')?.value;
+                if (imageFilter) addedEvents = addedEvents.filter(ev => { const has = /\.(png|jpe?g|gif|webp)(\?|$)/i.test(ev.content||''); return imageFilter==='with' ? has : !has; });
                 currentEvents = currentEvents.concat(addedEvents);
             } else {
                 currentEvents = events;
@@ -478,7 +489,11 @@
             || localStorage.getItem('relayUrl')
             || DEFAULT_NORMAL_RELAY;
 
+        const params = new URLSearchParams(location.search);
+        if (params.get('q')) keywordInput.value = params.get('q');
+        if (params.get('tag')) { const h=document.getElementById('hashtag'); if(h) h.value=params.get('tag'); }
         searchBtn?.addEventListener('click', startNewSearch);
+        if (params.get('q') || params.get('tag')) startNewSearch();
         keywordInput?.addEventListener('keydown', (e) => {
             if (e.key === 'Enter' && !e.isComposing && e.keyCode !== 229) startNewSearch();
         });

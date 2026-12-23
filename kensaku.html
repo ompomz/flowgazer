@@ -330,6 +330,54 @@
                 </datalist>
             </div>
 
+            <details class="row">
+                <summary>オプション</summary>
+                <div class="row">
+                    <label for="author">author</label>
+                    <input type="text" id="author" placeholder="npub / hex">
+                </div>
+                <div class="row">
+                    <label for="kind-select">kind</label>
+                    <select id="kind-select">
+                        <option value="1,42" selected>デフォルト（1,42）</option>
+                        <option value="1,42,1111">コメント含む（1,42,1111）</option>
+                        <option value="client">クライアント</option>
+                        <option value="">空欄（全部）</option>
+                        <option value="0">0</option>
+                        <option value="1">1</option>
+                        <option value="3">3</option>
+                        <option value="3,30000">3&amp;30000</option>
+                        <option value="6">6</option>
+                        <option value="7">7</option>
+                        <option value="16">16</option>
+                        <option value="40,41">40&amp;41</option>
+                        <option value="42">42</option>
+                        <option value="54">54</option>
+                        <option value="1018">1018</option>
+                        <option value="1068">1068</option>
+                        <option value="1111">1111のみ</option>
+                        <option value="9735">9735</option>
+                        <option value="10002">10002</option>
+                        <option value="10030">10030</option>
+                        <option value="30000">30000</option>
+                        <option value="30023">30023</option>
+                        <option value="30030">30030</option>
+                        <option value="31990">31990</option>
+                    </select>
+                </div>
+                <div class="row">
+                    <label for="hashtag">ハッシュタグ</label>
+                    <input type="text" id="hashtag" placeholder="#なしで">
+                </div>
+                <div class="row">
+                    <label for="image-filter">画像</label>
+                    <select id="image-filter">
+                        <option value="">指定なし</option>
+                        <option value="with">画像あり</option>
+                        <option value="without">画像なし</option>
+                    </select>
+                </div>
+            </details>
             <div class="button-row">
                 <button id="search-btn">検索</button>
                 <button type="button" id="clear-btn" style="display: none;">クリア</button>
