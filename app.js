@@ -730,7 +730,7 @@ class FlowgazerApp {
             this.switchTab('global');
           }
         } else {
-          // 🆕 ログイン中は「チャンネル」タブを隠し、「フォロー」タブへ切り替える。
+          // ログイン中は「チャンネル」タブを隠し、「フォロー」タブへ切り替える。
           document.getElementById('tab-channel')?.classList.add('hidden');
           this.switchTab('following');
         }
@@ -1393,7 +1393,7 @@ class FlowgazerApp {
     this._applyPreWrapClass(enabled);
     console.log(`📝 改行表示(pre-wrap): ${enabled ? 'ON' : 'OFF'}`);
 
-    // 🆕 既存表示にも即座に反映させる
+    // 既存表示にも即座に反映させる
     window.timeline?.refresh(true);
   }
 
@@ -2194,7 +2194,7 @@ class FlowgazerApp {
         picture: best?.picture || null
       });
 
-      // 🆕 プルダウンに即座に反映する
+      // プルダウンに即座に反映する
       this._renderChannelDropdown();
 
       // すでにDOMに存在するバッジがあれば全体再描画せずテキストだけ更新

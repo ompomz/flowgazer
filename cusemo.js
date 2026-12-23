@@ -10,11 +10,11 @@ class CustomEmojiManager {
         // ピッカーからの選択結果を受け取るコールバック
         this._pickerCallback = null;
 
-        // 🆕 取得経路の差し替え口。(filters: Object[]) => Promise<event[]>
+        // 取得経路の差し替え口。(filters: Object[]) => Promise<event[]>
         // 未設定なら relayManager（okkake / kit-ten / lite 等）を使う
         this.queryProvider = null;
 
-        // 🆕 ピッカー用のキーボード操作ハンドラを登録
+        // ピッカー用のキーボード操作ハンドラを登録
         this._bindPickerKeyboard();
     }
 
@@ -156,7 +156,7 @@ class CustomEmojiManager {
                         pubkey: parts[1],
                         dTag: parts.slice(2).join(':'), // dにコロンが含まれる可能性を考慮
                         address: tag[1],
-                        relayHint: tag[2] || null // 🆕 現状未使用（下記メモ参照）
+                        relayHint: tag[2] || null // 現状未使用（下記メモ参照）
                     });
                 }
             }
@@ -165,7 +165,7 @@ class CustomEmojiManager {
         console.log(`📦 直接指定の絵文字: ${this.emojis.size}件 / 外部セット参照: ${this._pendingSetRefs.length}件`);
     }
 
-    // 🆕 aタグで参照された kind:30030 をまとめて取得
+    // aタグで参照された kind:30030 をまとめて取得
     // 戻り値: 参照した全セットが揃ったら true（一部欠けたら false）
     async fetchEmojiSets(refs) {
         if (!refs || refs.length === 0) {
@@ -224,14 +224,14 @@ class CustomEmojiManager {
     }
 
     // ==========================
-    // 🆕 ピッカーUI制御
+    // ピッカーUI制御
     // ==========================
 
     _ensurePickerDom() {
         // すでにHTML側にあればそれを使う
         if (document.getElementById('emoji-picker-modal')) return;
 
-        // 🆕 アプリのダークモード変数（--panel, --txt, --border等）に完全連動するスタイル
+        // アプリのダークモード変数（--panel, --txt, --border等）に完全連動するスタイル
         const style = document.createElement('style');
         style.id = 'cusemo-picker-style';
         style.textContent = `
@@ -367,7 +367,7 @@ class CustomEmojiManager {
         });
     }
 
-    // 🆕 手動入力欄のリセット（出口が複数あるため、開く時・閉じる時の両方で呼ぶ）
+    // 手動入力欄のリセット（出口が複数あるため、開く時・閉じる時の両方で呼ぶ）
     _resetManualInput() {
         const input = document.getElementById('cusemo-manual-char');
         if (input) input.value = '';
@@ -377,7 +377,7 @@ class CustomEmojiManager {
         this._ensurePickerDom();
         this._bindManualInput();
         this._pickerCallback = onSelect;
-        this._resetManualInput(); // 🆕
+        this._resetManualInput();
         this.renderPicker();
         const modal = document.getElementById('emoji-picker-modal');
         if (modal) modal.style.display = 'flex';
@@ -387,7 +387,7 @@ class CustomEmojiManager {
         const modal = document.getElementById('emoji-picker-modal');
         if (modal) modal.style.display = 'none';
         this._pickerCallback = null;
-        this._resetManualInput(); // 🆕
+        this._resetManualInput();
     }
 
     renderPicker() {
@@ -398,7 +398,7 @@ class CustomEmojiManager {
         const inputElem = document.getElementById('kind-7-content-input');
         const favMark = (inputElem && inputElem.value) || localStorage.getItem('favMark') || '⭐';
 
-        // 🆕 先頭の「固定ふぁぼマーク」（初期状態で cusemo-selected を付与してフォーカス状態にする）
+        // 先頭の「固定ふぁぼマーク」（初期状態で cusemo-selected を付与してフォーカス状態にする）
         const favMarkItem = document.createElement('div');
         favMarkItem.className = 'cusemo-picker-item cusemo-selected';
         favMarkItem.textContent = favMark;

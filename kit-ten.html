@@ -508,7 +508,7 @@
             await window.app.init();
 
             // eHagakiモーダルの開閉ボタン配線は ehagaki-manager.js の init() に委譲する。
-            // ehagaki-manager.js を読み込まないページ（index.html / index2.html）でも
+            // ehagaki-manager.js を読み込まないページでも
             // 安全に動くよう、呼び出し側は必ずオプショナルチェイニングを使うこと。
             window.ehagakiManager?.init?.();
         });

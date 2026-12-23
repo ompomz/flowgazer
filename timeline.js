@@ -18,7 +18,7 @@ class Timeline {
             showKind42: window.app?.showKind42 || false
         };
 
-        // 🆕 タイムスタンプ表示形式のカスタマイズ用フック。
+        // タイムスタンプ表示形式のカスタマイズ用フック。
         // 未指定時は従来通り HH:MM:SS 固定（メインタイムライン向け）。
         // プロフィール投稿一覧のように長期間の投稿が並ぶページでは、
         // 呼び出し側から日付付きフォーマッタを渡せるようにする。
@@ -339,7 +339,7 @@ class Timeline {
             li.classList.add('event-liked');
         }
 
-        // 🆕 共通アクションメニューの紐付け
+        // 共通アクションメニューの紐付け
         if (window.actionMenu) {
             window.actionMenu.attach(li, event);
         }
@@ -452,7 +452,7 @@ class Timeline {
             li.classList.add('event-liked');
         }
 
-        // 🆕 共通アクションメニューの紐付け
+        // 共通アクションメニューの紐付け
         if (window.actionMenu) {
             window.actionMenu.attach(li, event);
         }
@@ -549,7 +549,7 @@ class Timeline {
         const li = document.createElement('li');
         li.className = 'event event-repost';
 
-        // 🆕 共通アクションメニューの紐付け
+        // 共通アクションメニューの紐付け
         if (window.actionMenu) {
             window.actionMenu.attach(li, event);
         }
@@ -608,7 +608,7 @@ class Timeline {
             li.classList.add('event-liked');
         }
 
-        // 🆕 共通アクションメニューの紐付け
+        // 共通アクションメニューの紐付け
         if (window.actionMenu) {
             window.actionMenu.attach(li, event);
         }
@@ -701,14 +701,14 @@ class Timeline {
     createTimestamp(event) {
         const date = new Date(event.created_at * 1000);
 
-        // 🆕 timestampFormatter が渡されていればそちらを優先
+        // timestampFormatter が渡されていればそちらを優先
         const timeStr = this.timestampFormatter
             ? this.timestampFormatter(date, event)
             : String(date.getHours()).padStart(2, '0') + ':' +
             String(date.getMinutes()).padStart(2, '0') + ':' +
             String(date.getSeconds()).padStart(2, '0');
 
-        // 🆕 relayManager が存在しないページ（tweet.htmlなど）でも落ちないようにする
+        // relayManager が存在しないページ（tweet.htmlなど）でも落ちないようにする
         const nevent = window.NostrTools.nip19.neventEncode({
             id: event.id,
             relays: window.relayManager?.url ? [window.relayManager.url] : []
@@ -863,7 +863,7 @@ class Timeline {
     createEventLink(eventId) {
         const nevent = window.NostrTools.nip19.neventEncode({
             id: eventId,
-            // 🆕 同上
+            // 同上
             relays: window.relayManager?.url ? [window.relayManager.url] : []
         });
 

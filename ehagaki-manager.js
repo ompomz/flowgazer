@@ -55,11 +55,11 @@
         NS: 'ehagaki.embed',
         VERSION: 1,
 
-        // 🆕 チャンネル投稿モードで開いている場合の channelId を保持する。
+        // チャンネル投稿モードで開いている場合の channelId を保持する。
         // post.success 受信時にタイムラインの該当チャンネルタブを自動で開くために使う。
         _activeChannelId: null,
 
-        // 🆕 preloadedEvents付きcomposer.setContextの送信予約。
+        // preloadedEvents付きcomposer.setContextの送信予約。
         // open()でURLクエリ起動した直後は iframe がまだ ready を送っていないため、
         // ready受信後に送るためにここへ一時保持する。
         _pendingPreload: null,
@@ -83,7 +83,7 @@
         },
 
         /**
-         * 🆕 originalEvent配列から preloadedEvents 辞書を組み立てる。
+         * originalEvent配列から preloadedEvents 辞書を組み立てる。
          * composer.setContext の payload.preloadedEvents は
          * { [eventId]: { id, pubkey, created_at, kind, tags, content, sig } } の形式。
          * 署名フィールド(sig)が無いイベント（未検証・未取得）は対象外にする。
@@ -110,7 +110,7 @@
         },
 
         /**
-         * 🆕 open()で予約したpreloadedEvents付きcomposer.setContextを送信する。
+         * open()で予約したpreloadedEvents付きcomposer.setContextを送信する。
          * iframeの'ready'受信後に呼ぶ想定。
          */
         flushPendingPreload() {
@@ -129,8 +129,8 @@
          * @param {Object|null} payload
          * @param {string} [payload.reply] - リプライ先nevent/note
          * @param {string[]} [payload.quotes] - 引用先nevent/note配列
-         * @param {Object} [payload.replyEvent] - 🆕 リプライ対象のoriginalEvent（preloadedEvents用）
-         * @param {Object[]} [payload.quoteEvents] - 🆕 引用対象のoriginalEvent配列（preloadedEvents用）
+         * @param {Object} [payload.replyEvent] - リプライ対象のoriginalEvent（preloadedEvents用）
+         * @param {Object[]} [payload.quoteEvents] - 引用対象のoriginalEvent配列（preloadedEvents用）
          * @param {string} [payload.content]
          * @param {Object} [payload.channel]
          */
@@ -143,7 +143,7 @@
             if (payload) {
                 if (payload.reply) {
                     url.searchParams.set('reply', payload.reply);
-                    // 🆕 リプライ時、継承pタグの通知もいったん強制ONにする
+                    // リプライ時、継承pタグの通知もいったん強制ONにする
                     url.searchParams.set('embedReplyNotification', 'true');
                 }
                 if (payload.quotes) {
@@ -169,7 +169,7 @@
             console.log('🔍 eHagakiへ渡すURL:', url.toString());
             console.log('📦 受け取ったpayload:', payload);
 
-            // 🆕 replyEvent / quoteEvents（親アプリがすでに保持しているoriginalEvent）から
+            // replyEvent / quoteEvents（親アプリがすでに保持しているoriginalEvent）から
             // preloadedEventsを組み立て、ready受信後に送るpatchとして予約する。
             // URLクエリには preloadedEvents を含められないため、
             // reply/quotes/channelも一緒に再送する（composer.setContextはpatchなので
@@ -194,9 +194,9 @@
 
         close() {
             this.modal.style.display = 'none';
-            // 🆕 モーダルを閉じたらチャンネルコンテキストの記憶もクリア
+            // モーダルを閉じたらチャンネルコンテキストの記憶もクリア
             this._activeChannelId = null;
-            // 🆕 未送信のpreload予約が残っていればクリア（次回openで作り直すため）
+            // 未送信のpreload予約が残っていればクリア（次回openで作り直すため）
             this._pendingPreload = null;
         },
 
@@ -252,7 +252,7 @@
         },
 
         /**
-         * 🆕 channelId から eHagaki へ渡す channel payload を組み立てる共通ヘルパー。
+         * channelId から eHagaki へ渡す channel payload を組み立てる共通ヘルパー。
          * openChannelContext / openReplyToChannel の両方から使う。
          * @param {string} channelId
          * @param {string|null} relayHint
@@ -291,7 +291,7 @@
         openChannelContext(channelId, relayHint = null) {
             if (!channelId) return;
 
-            // 🆕 post.success時にどのチャンネルタブを開くべきか判定するために保存
+            // post.success時にどのチャンネルタブを開くべきか判定するために保存
             this._activeChannelId = channelId;
 
             const channel = this._buildChannelPayload(channelId, relayHint);
@@ -310,14 +310,14 @@
         },
 
         /**
-         * 🆕 kind:42（チャンネルメッセージ）へのリプライ用エントリポイント。
+         * kind:42（チャンネルメッセージ）へのリプライ用エントリポイント。
          * リプライ対象がチャンネルメッセージの場合、reply nevent と同時に
          * channel context も渡すことで、eHagaki側がkind:42として送信できるようにする。
          *
          * @param {string} replyNevent - リプライ対象のnevent
          * @param {string|null} channelId - リプライ対象が属するチャンネルの hex event id（root eタグの値）
          * @param {string|null} relayHint - eタグ3番目の要素
-         * @param {Object|null} replyEvent - 🆕 リプライ対象のoriginalEvent（preloadedEvents用）
+         * @param {Object|null} replyEvent - リプライ対象のoriginalEvent（preloadedEvents用）
          */
         openReplyToChannel(replyNevent, channelId, relayHint = null, replyEvent = null) {
             if (!channelId) {
@@ -336,7 +336,7 @@
             const isOpen = this.modal.style.display === 'flex';
 
             if (isOpen) {
-                // 🆕 モーダルが開いている場合は composer.setContext に直接 preloadedEvents を含める
+                // モーダルが開いている場合は composer.setContext に直接 preloadedEvents を含める
                 const preloadedEvents = this._buildPreloadedEvents([replyEvent]);
                 this.post('composer.setContext', {
                     requestId: this._generateRequestId('reply-channel'),
@@ -357,7 +357,7 @@
          * モーダルが開いていない場合は何もしない（reload不要のため）。
          */
         closeChannelContext() {
-            // 🆕 モーダルの開閉に関わらず、パブリックチャットモード解除時は記憶をクリア
+            // モーダルの開閉に関わらず、パブリックチャットモード解除時は記憶をクリア
             this._activeChannelId = null;
 
             if (this.modal.style.display !== 'flex') return;
@@ -389,7 +389,7 @@
     };
 
     // =========================
-    // 🆕 storage委譲ハンドラ
+    // storage委譲ハンドラ
     // =========================
     const STORAGE_PREFIX = 'ehagaki.embed.storage.v1:';
 
@@ -526,13 +526,13 @@
         const data = event.data;
         if (data?.namespace !== mgr.NS) return;
 
-        // 🆕 ここでstorageを先に処理（重要）
+        // ここでstorageを先に処理（重要）
         if (data.type?.startsWith('storage.')) {
             handleStorage(data);
             return;
         }
 
-        // 🆕 idb.* の処理を追加
+        // idb.* の処理を追加
         if (data.type?.startsWith('idb.')) {
             handleIdb(data);
             return;
@@ -543,7 +543,7 @@
                 if (auth.pubkey) {
                     mgr.post('auth.login', { payload: { pubkeyHex: auth.pubkey } });
                 }
-                // 🆕 open()で予約されたpreloadedEvents付きsetContextがあれば送る
+                // open()で予約されたpreloadedEvents付きsetContextがあれば送る
                 mgr.flushPendingPreload();
                 break;
 
@@ -579,16 +579,16 @@
             case 'post.success':
                 console.log('投稿成功:', data.payload);
 
-                // 🆕 チャンネル投稿モードだった場合、そのチャンネルタブを自動で開く
+                // チャンネル投稿モードだった場合、そのチャンネルタブを自動で開く
                 if (mgr._activeChannelId) {
                     window.app?.switchToChannelTab?.(mgr._activeChannelId);
                 }
 
-                // 🆕 投稿成功したら自動でモーダルを閉じる（close()内で_activeChannelIdもリセットされる）
+                // 投稿成功したら自動でモーダルを閉じる（close()内で_activeChannelIdもリセットされる）
                 window.ehagakiManager.close();
                 break;
 
-            // 🆕 composer.setContext の適用成功通知
+            // composer.setContext の適用成功通知
             case 'composer.contextApplied':
                 if (data.requestId?.startsWith('channel-switch-') || data.requestId?.startsWith('reply-channel-')) {
                     console.log('✅ チャンネル切り替え・リプライ設定成功:', data.requestId, data.payload);
@@ -601,7 +601,7 @@
                 }
                 break;
 
-            // 🆕 composer.setContext の適用失敗通知
+            // composer.setContext の適用失敗通知
             case 'composer.contextError':
                 if (data.requestId?.startsWith('channel-switch-') || data.requestId?.startsWith('reply-channel-') || data.requestId?.startsWith('channel-close-')) {
                     console.error('❌ チャンネル関連のコンテキスト設定失敗:', data.payload);
@@ -612,7 +612,7 @@
                 }
                 break;
 
-            // 🆕 iframe内でユーザーが手動でcomposer contextを変更した場合の通知
+            // iframe内でユーザーが手動でcomposer contextを変更した場合の通知
             case 'composer.contextUpdated':
                 console.log('🔄 iframe側でコンテキスト変更:', data.payload);
                 break;
