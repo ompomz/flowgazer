@@ -268,6 +268,7 @@ class FlowgazerApp {
     console.log('🚀 flowgazer起動中...');
 
     window.actionMenu = new NostrActionMenu({
+      menuStyle: 'circular',
       clientTag: ['client', 'flowgazer', '31990:a19caaa8404721584746fb0e174cf971a94e0f51baaf4c4e8c6e54fa88985eaf:1755917022711', 'wss://relay.nostr.band/'],
       getRelayUrl: () => {
         return window.relayManager?.url || 'wss://r.kojira.io/';
