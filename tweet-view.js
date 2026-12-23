@@ -702,6 +702,67 @@
         showCopyButton();
     }
 
+
+    /**
+     * ポッドキャスト（kind:54）。本文は kind:30023 と同じシンプルな描画で、
+     * 音声プレイヤーを埋め込み、本文中のチャプター（mm:ss）をクリックすると
+     * その時間から再生する。
+     */
+    async function renderPodcast(event, originalId, hintRelays) {
+        const profile = await fetchProfile(event.pubkey);
+        const tag = (name) => (event.tags.find(t => t[0] === name) || [])[1] || '';
+        const unwrap = (v) => { const m = String(v).match(/\((https?:[^)]+)\)/); return m ? m[1] : v; };
+        const audioUrl = unwrap(tag('audio'));
+        const imageUrl = unwrap(tag('image'));
+        const title = tag('title');
+        const duration = parseInt(tag('duration'), 10);
+        const date = new Date(event.created_at * 1000).toLocaleString();
+        const client = tag('client');
+
+        // チャプター行（例: 03:42 タイトル）を拾う
+        const chapters = [];
+        for (const line of (event.content || '').split('\n')) {
+            const m = line.trim().match(/^(?:(\d+):)?(\d{1,2}):(\d{2})\s+(.+)$/);
+            if (m) chapters.push({ sec: (+(m[1]||0))*3600 + (+m[2])*60 + (+m[3]), label: line.trim() });
+        }
+        const chaptersHtml = chapters.map(c =>
+            `<a href="#" class="podcast-chapter" data-sec="${c.sec}">${MyNostrUtils.escapeHtml(c.label)}</a>`).join('');
+
+        const contentHtml = window.marked
+            ? window.marked.parse(event.content || '')
+            : await formatPostContent(event.content, event.tags);
+
+        mainEventContainer.innerHTML = `
+        <div class="own-post">
+            ${createProfileHtml(event.pubkey, profile)}
+            ${title ? `<div class="podcast-title">${MyNostrUtils.escapeHtml(title)}</div>` : ''}
+            ${imageUrl ? `<img class="podcast-image" src="${MyNostrUtils.escapeHtml(imageUrl)}" alt="">` : ''}
+            ${audioUrl ? `<audio class="podcast-player" controls preload="none" src="${MyNostrUtils.escapeHtml(audioUrl)}"></audio>` : ''}
+            ${chapters.length ? `<div class="podcast-chapters">${chaptersHtml}</div>` : ''}
+            <div class="post-content">${contentHtml}</div>
+            <div class="post-info">
+                <span>${date}</span>
+                ${client ? `<span>via ${MyNostrUtils.escapeHtml(client)}</span>` : ''}
+                ${Number.isFinite(duration) ? `<span>${Math.floor(duration/60)}分${duration%60 ? (duration%60)+'秒' : ''}</span>` : ''}
+            </div>
+        </div>`;
+
+        showCopyButton();
+        attachActionHandler(mainEventContainer.querySelector('.own-post'), event);
+
+        const player = mainEventContainer.querySelector('.podcast-player');
+        mainEventContainer.querySelectorAll('.podcast-chapter').forEach(el => {
+            el.addEventListener('click', (e) => {
+                e.preventDefault();
+                if (!player) return;
+                player.currentTime = Number(el.dataset.sec) || 0;
+                player.play();
+            });
+        });
+
+        await loadRelatedData(event.id, hintRelays);
+    }
+
     /**
      * kind ごとの描画関数の表。
      * 新しい kind に対応するときは、描画関数を書いてここに1行足す。
@@ -718,6 +779,7 @@
         41: renderChannelRoot,
         42: renderChannelMessage,
         1068: renderPoll,
+        54: renderPodcast,
     };
 
     /**
