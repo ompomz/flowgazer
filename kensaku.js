@@ -426,22 +426,18 @@
             if (error) msg += `（途中で終了: ${error.message}）`;
             setStatus(msg);
 
-            const normalOk = await normalReady;
-            if (seq !== searchSeq) return;
-
-            if (!normalOk) {
-                setStatus(msg + ' ／ 通常リレーに接続できないため、プロフィール取得・ふぁぼ・RTは使えません');
-                return;
-            }
-
-            ensureCustomEmojisLoaded();
-            if (normalizeUrl(normalRelay) === normalizeUrl(searchRelay)) {
-                console.warn('⚠️ 通常リレーと検索用リレーが同じURLです');
-            }
-
-            addedEvents.forEach(ev => profileFetcher.request(ev.pubkey));
-            profileFetcher.flushNow();
-            fetchMyLikes(addedEvents);
+            // 通常リレーの接続待ちでボタンを止めない（接続できたら後からプロフィール等を取る）
+            normalReady.then(normalOk => {
+                if (seq !== searchSeq) return;
+                if (!normalOk) {
+                    setStatus(msg + ' ／ 通常リレーに接続できないため、プロフィール取得・ふぁぼ・RTは使えません');
+                    return;
+                }
+                ensureCustomEmojisLoaded();
+                addedEvents.forEach(ev => profileFetcher.request(ev.pubkey));
+                profileFetcher.flushNow();
+                fetchMyLikes(addedEvents);
+            });
         } catch (err) {
             if (seq !== searchSeq) return;
             console.error('❌ 検索失敗:', err);
@@ -653,9 +649,12 @@
         searchBtn?.addEventListener('click', startNewSearch);
         document.getElementById('share-btn')?.addEventListener('click', shareSearch);
         if (params.get('q') || params.get('tag') || params.get('author')) startNewSearch();
-        keywordInput?.addEventListener('keydown', (e) => {
+        const onEnterSearch = (e) => {
             if (e.key === 'Enter' && !e.isComposing && e.keyCode !== 229) startNewSearch();
-        });
+        };
+        keywordInput?.addEventListener('keydown', onEnterSearch);
+        document.getElementById('hashtag')?.addEventListener('keydown', onEnterSearch);
+        document.getElementById('author')?.addEventListener('keydown', onEnterSearch);
         clearBtn?.addEventListener('click', clearSearch);
 
         loadMoreBtn?.addEventListener('click', () => {
