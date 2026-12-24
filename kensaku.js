@@ -116,16 +116,28 @@
     };
 
     /* ---------- 通常リレー接続 ---------- */
+    let normalRelayConnecting = null; // { url, promise }
     async function connectNormalRelay(url) {
         if (!isValidRelayUrl(url)) return false;
-        try {
-            await relayManager.connect(url);
-            localStorage.setItem(LS_NORMAL_RELAY, url);
-            return true;
-        } catch (e) {
-            console.warn('⚠️ 通常リレー接続失敗:', url, e);
-            return false;
+        // 接続済み・接続中の同じURLへ再接続しない（ソケット破棄で購読が落ちるため）
+        if (relayManager.isConnected() && normalizeUrl(relayManager.url) === normalizeUrl(url)) return true;
+        if (normalRelayConnecting && normalizeUrl(normalRelayConnecting.url) === normalizeUrl(url)) {
+            return normalRelayConnecting.promise;
         }
+        const promise = (async () => {
+            try {
+                await relayManager.connect(url);
+                localStorage.setItem(LS_NORMAL_RELAY, url);
+                return true;
+            } catch (e) {
+                console.warn('⚠️ 通常リレー接続失敗:', url, e);
+                return false;
+            } finally {
+                if (normalRelayConnecting?.promise === promise) normalRelayConnecting = null;
+            }
+        })();
+        normalRelayConnecting = { url, promise };
+        return promise;
     }
 
     let searchSocket = null;
