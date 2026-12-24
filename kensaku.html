@@ -103,7 +103,12 @@
         .search-form label {
             margin-left: 0.5rem;
             font-size: 0.8rem;
-            min-width: 4rem;
+            width: 4rem;
+            text-align: right;
+        }
+
+        .search-form span {
+            font-size: 0.8rem;
         }
 
         .search-form input[type="text"] {
@@ -161,17 +166,11 @@
             display: none;
             flex-direction: column;
             gap: 0.25rem;
-            padding-left: 0.75rem;
         }
 
         /* details が開いているときだけ詳細エリアを表示 */
         .search-form:has(details[open]) .options-panel {
             display: flex;
-        }
-
-        /* details 内の label は 3.25rem */
-        .options-panel .row label {
-            min-width: 3.25rem;
         }
 
         #kind-hint {
@@ -424,7 +423,7 @@
         <div class="search-form">
             <div class="row">
                 <label for="keyword">検索ワード</label>
-                <input type="text" id="keyword" placeholder="例: おいしい">
+                <input type="text" id="keyword" placeholder="例：おいしい">
             </div>
 
             <div class="row">
@@ -441,16 +440,7 @@
             <!-- オプションが開いているときだけ表示される詳細 -->
             <div class="options-panel" id="options-panel">
                 <div class="row">
-                    <label for="since">いつから</label>
-                    <input type="datetime-local" id="since">
-                </div>
-                <div class="row">
-                    <label for="until">いつまで</label>
-                    <input type="datetime-local" id="until">
-                </div>
-                <div class="row">
-                    <label for="author">author</label>
-                    <input type="text" id="author" placeholder="npub / hex / NIP-05">
+                    <span id="kind-hint"></span>
                 </div>
                 <div class="row">
                     <label for="kind-select">kind</label>
@@ -482,16 +472,10 @@
                     </select>
                 </div>
                 <div class="row">
-                    <span id="kind-hint"></span>
-                </div>
-                <div class="row">
-                    <label for="hashtag">#</label>
-                    <input type="text" id="hashtag" placeholder="">
-                </div>
-                <div class="row">
-                    <label for="exclude-url">URL除外</label>
-                    <input type="checkbox" id="exclude-url">
-                    <label for="exclude-url" style="min-width: 0;">検索対象にURLを含まない</label>
+                    <label for="author">author</label>
+                    <input type="text" id="author" placeholder="npub / hex / NIP-05">
+                    <label for="hashtag" style="max-width: 1rem;">#</label>
+                    <input type="text" id="hashtag" placeholder="例：ふつおた">
                 </div>
                 <div class="row">
                     <label for="image-filter">メディア</label>
@@ -500,6 +484,18 @@
                         <option value="with">添付あり</option>
                         <option value="without">添付なし</option>
                     </select>
+                    <label for="url-filter" style="max-width: 2rem;">URL</label>
+                    <select id="url-filter">
+                        <option value="">指定なし</option>
+                        <option value="with">URLあり</option>
+                        <option value="without">URLなし</option>
+                    </select>
+                </div>
+                <div class="row">
+                    <input type="datetime-local" id="since">
+                    <span for="since">から</span>
+                    <input type="datetime-local" id="until">
+                    <span for="until">まで</span>
                 </div>
             </div>
 

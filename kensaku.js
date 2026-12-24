@@ -277,15 +277,15 @@
         let text = '';
         if (kindValue === 'client') {
             text = 'クライアント名を検索ワードに入れてください（clientタグで絞ります）';
-            if (keywordInput) keywordInput.placeholder = '例: flowgazer';
+            if (keywordInput) keywordInput.placeholder = '例：flowgazer';
         } else if (kindValue === '') {
             text = '全kindを本文検索します。検索ワードが必須です';
-            if (keywordInput) keywordInput.placeholder = '例: おいしい';
+            if (keywordInput) keywordInput.placeholder = '例：おいしい';
         } else {
             const kinds = kindValue.split(',').map(Number);
             if (kinds.every(k => SEARCHABLE_KINDS.includes(k))) {
-                text = '本文検索できます。検索ワードか # か author のどれかを入れてください';
-                if (keywordInput) keywordInput.placeholder = '例: おいしい';
+                text = '本文検索できます。検索ワードか author か # のどれかを入れてください';
+                if (keywordInput) keywordInput.placeholder = '例：おいしい';
             } else if (kinds.includes(3)) {
                 text = '本文検索は使わず通常フィルターで取ります。author（その人のフォローリスト）か、検索ワードにnpub/hex/NIP-05（その人をフォローしている人）を入れてください';
                 if (keywordInput) keywordInput.placeholder = 'npub / hex / NIP-05（フォロワー検索）';
@@ -346,7 +346,7 @@
             allowedKinds = kinds;
             if (kinds.every(k => SEARCHABLE_KINDS.includes(k))) {
                 if (!keyword && !hashtag && !author) {
-                    promptFor('keyword', '検索ワードか # か author のどれかを入れてください');
+                    promptFor('keyword', '検索ワードか author か # のどれかを入れてください');
                     return;
                 }
                 if (keyword) filter.search = keyword;
@@ -388,13 +388,8 @@
 
             let addedEvents = events;
             if (kindValue === 'client') addedEvents = addedEvents.filter(ev => (ev.tags||[]).some(t => t[0]==='client' && (t[1]||'').toLowerCase().includes(keyword.toLowerCase())));
-            if (document.getElementById('exclude-url')?.checked && filter.search) {
-                const tokens = keyword.toLowerCase().split(/\s+/).filter(Boolean);
-                addedEvents = addedEvents.filter(ev => {
-                    const text = (ev.content || '').replace(/https?:\/\/\S+/gi, ' ').toLowerCase();
-                    return tokens.every(t => text.includes(t));
-                });
-            }
+            const urlFilter = document.getElementById('url-filter')?.value;
+            if (urlFilter) addedEvents = addedEvents.filter(ev => { const has = /https?:\/\//i.test(ev.content || ''); return urlFilter === 'with' ? has : !has; });
             const imageFilter = document.getElementById('image-filter')?.value;
             if (imageFilter) addedEvents = addedEvents.filter(ev => { const has = /\.(png|jpe?g|gif|webp)(\?|$)/i.test(ev.content||''); return imageFilter==='with' ? has : !has; });
             if (isAppend) {
