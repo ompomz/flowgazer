@@ -140,9 +140,11 @@
 
     function setClearButtonVisible(visible) {
         const clearBtn = document.getElementById('clear-btn');
+        const shareBtn = document.getElementById('share-btn');
         const searchBtn = document.getElementById('search-btn');
         const shown = Boolean(visible);
         if (clearBtn) clearBtn.style.display = shown ? '' : 'none';
+        if (shareBtn) shareBtn.style.display = shown ? '' : 'none';
         if (searchBtn) searchBtn.textContent = shown ? '再検索' : '検索';
     }
 
