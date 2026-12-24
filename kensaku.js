@@ -242,6 +242,24 @@
         render();
     }
 
+    // NIP-05（name@domain / domainのみは _@domain）→ pubkey解決
+    async function resolveNip05(raw) {
+        const m = raw.match(/^(?:([\w.+-]+)@)?([\w-]+(?:\.[\w-]+)+)$/);
+        if (!m) return null;
+        const name = m[1] || '_';
+        try {
+            const res = await fetch(`https://${m[2]}/.well-known/nostr.json?name=${encodeURIComponent(name)}`);
+            if (!res.ok) return null;
+            const json = await res.json();
+            const pk = json?.names?.[name];
+            return /^[0-9a-f]{64}$/i.test(pk || '') ? pk.toLowerCase() : null;
+        } catch (_) { return null; }
+    }
+
+    async function parsePubkeyOrNip05(raw) {
+        return parsePubkey(raw) || await resolveNip05(raw);
+    }
+
     function parsePubkey(raw) {
         if (!raw) return null;
         try {
@@ -269,15 +287,15 @@
                 text = '本文検索できます。検索ワードか # か author のどれかを入れてください';
                 if (keywordInput) keywordInput.placeholder = '例: おいしい';
             } else if (kinds.includes(3)) {
-                text = '本文検索は使わず通常フィルターで取ります。author（その人のフォローリスト）か、検索ワードにnpub/hex（その人をフォローしている人）を入れてください';
-                if (keywordInput) keywordInput.placeholder = 'npub / hex（フォロワー検索）';
+                text = '本文検索は使わず通常フィルターで取ります。author（その人のフォローリスト）か、検索ワードにnpub/hex/NIP-05（その人をフォローしている人）を入れてください';
+                if (keywordInput) keywordInput.placeholder = 'npub / hex / NIP-05（フォロワー検索）';
             } else {
                 text = '本文検索は使わず通常フィルターで取ります。author か # のどちらかが必須です';
                 if (keywordInput) keywordInput.placeholder = '（このkindでは使いません）';
             }
         }
         if (hint) hint.textContent = text;
-        if (authorInput) authorInput.placeholder = 'npub / hex';
+        if (authorInput) authorInput.placeholder = 'npub / hex / NIP-05';
     }
 
     function promptFor(id, msg) {
@@ -307,8 +325,8 @@
 
         const kindValue = document.getElementById('kind-select')?.value ?? '1,42';
         const authorRaw = document.getElementById('author')?.value.trim();
-        const author = parsePubkey(authorRaw);
-        if (authorRaw && !author) { promptFor('author', 'authorは npub か64桁hexで入力してください'); return; }
+        const author = authorRaw ? await parsePubkeyOrNip05(authorRaw) : null;
+        if (authorRaw && !author) { promptFor('author', 'authorは npub / hex / NIP-05（name@domain）で入力してください'); return; }
         const hashtag = document.getElementById('hashtag')?.value.trim().replace(/^#/, '');
 
         const filter = { limit: SEARCH_LIMIT };
@@ -334,11 +352,11 @@
                 if (keyword) filter.search = keyword;
             } else {
                 // 本文検索が効かないkind: searchは付けない。絞り込み条件を必須にする
-                const keywordPubkey = kinds.includes(3) ? parsePubkey(keyword) : null;
+                const keywordPubkey = (kinds.includes(3) && keyword) ? await parsePubkeyOrNip05(keyword) : null;
                 if (keywordPubkey) filter['#p'] = [keywordPubkey];
                 if (!author && !hashtag && !keywordPubkey) {
                     if (kinds.includes(3)) {
-                        promptFor('author', 'authorか、検索ワードにnpub/hex（フォロワー検索）を入れてください');
+                        promptFor('author', 'authorか、検索ワードにnpub/hex/NIP-05（フォロワー検索）を入れてください');
                     } else {
                         promptFor('author', 'このkindは author か # のどちらかが必須です');
                     }
