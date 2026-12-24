@@ -16,7 +16,7 @@
     const DEFAULT_NORMAL_RELAY = 'wss://r.kojira.io/';
     // 本文検索（NIP-50 search）が意味を持つkind。これ以外は search を付けず、
     // author / タグなどの通常フィルターで取る（リレーに無理な依頼をしない）
-    const SEARCHABLE_KINDS = [1, 42, 1111, 30023];
+    const SEARCHABLE_KINDS = [0, 1, 40, 41, 42, 54, 1018, 1111, 30023, 31990];
     const SEARCH_LIMIT = 100;
     const SEARCH_TIMEOUT_MS = 15000;
     const SCROLL_TOP_THRESHOLD = 200;
@@ -116,16 +116,28 @@
     };
 
     /* ---------- 通常リレー接続 ---------- */
+    let normalRelayConnecting = null; // { url, promise }
     async function connectNormalRelay(url) {
         if (!isValidRelayUrl(url)) return false;
-        try {
-            await relayManager.connect(url);
-            localStorage.setItem(LS_NORMAL_RELAY, url);
-            return true;
-        } catch (e) {
-            console.warn('⚠️ 通常リレー接続失敗:', url, e);
-            return false;
+        // 接続済み・接続中の同じURLへ再接続しない（ソケット破棄で購読が落ちるため）
+        if (relayManager.isConnected() && normalizeUrl(relayManager.url) === normalizeUrl(url)) return true;
+        if (normalRelayConnecting && normalizeUrl(normalRelayConnecting.url) === normalizeUrl(url)) {
+            return normalRelayConnecting.promise;
         }
+        const promise = (async () => {
+            try {
+                await relayManager.connect(url);
+                localStorage.setItem(LS_NORMAL_RELAY, url);
+                return true;
+            } catch (e) {
+                console.warn('⚠️ 通常リレー接続失敗:', url, e);
+                return false;
+            } finally {
+                if (normalRelayConnecting?.promise === promise) normalRelayConnecting = null;
+            }
+        })();
+        normalRelayConnecting = { url, promise };
+        return promise;
     }
 
     let searchSocket = null;
@@ -140,9 +152,11 @@
 
     function setClearButtonVisible(visible) {
         const clearBtn = document.getElementById('clear-btn');
+        const shareBtn = document.getElementById('share-btn');
         const searchBtn = document.getElementById('search-btn');
         const shown = Boolean(visible);
         if (clearBtn) clearBtn.style.display = shown ? '' : 'none';
+        if (shareBtn) shareBtn.style.display = shown ? '' : 'none';
         if (searchBtn) searchBtn.textContent = shown ? '再検索' : '検索';
     }
 
@@ -221,10 +235,18 @@
         searchSeq += 1;
         closeSearchSocket();
 
-        ['keyword', 'since', 'until'].forEach((id) => {
+        ['keyword', 'since', 'until', 'author', 'hashtag'].forEach((id) => {
             const el = document.getElementById(id);
             if (el) el.value = '';
         });
+        const kindSelect = document.getElementById('kind-select');
+        if (kindSelect) kindSelect.value = '1,42';
+        ['image-filter', 'url-filter'].forEach((id) => {
+            const el = document.getElementById(id);
+            if (el) el.value = '';
+        });
+        updateKindHint();
+        setClearButtonVisible(false);
 
         const searchBtn = document.getElementById('search-btn');
         const moreBtn = document.getElementById('load-more-btn');
@@ -276,16 +298,16 @@
         const authorInput = document.getElementById('author');
         let text = '';
         if (kindValue === 'client') {
-            text = 'クライアント名を検索ワードに入れてください（clientタグで絞ります）';
-            if (keywordInput) keywordInput.placeholder = '例: flowgazer';
+            text = 'クライアント名を検索ワードに入れてください（最新分からclientタグで絞ります。authorと併用すると確実です）';
+            if (keywordInput) keywordInput.placeholder = '例：flowgazer';
         } else if (kindValue === '') {
             text = '全kindを本文検索します。検索ワードが必須です';
-            if (keywordInput) keywordInput.placeholder = '例: おいしい';
+            if (keywordInput) keywordInput.placeholder = '例：おいしい';
         } else {
             const kinds = kindValue.split(',').map(Number);
             if (kinds.every(k => SEARCHABLE_KINDS.includes(k))) {
-                text = '本文検索できます。検索ワードか # か author のどれかを入れてください';
-                if (keywordInput) keywordInput.placeholder = '例: おいしい';
+                text = '本文検索できます。検索ワードか author か # のどれかを入れてください';
+                if (keywordInput) keywordInput.placeholder = '例：おいしい';
             } else if (kinds.includes(3)) {
                 text = '本文検索は使わず通常フィルターで取ります。author（その人のフォローリスト）か、検索ワードにnpub/hex/NIP-05（その人をフォローしている人）を入れてください';
                 if (keywordInput) keywordInput.placeholder = 'npub / hex / NIP-05（フォロワー検索）';
@@ -334,8 +356,11 @@
 
         if (kindValue === 'client') {
             if (!keyword) { promptFor('keyword', 'クライアント名を検索ワードに入れてください'); return; }
+            // clientタグは本文検索では引けない（contentにクライアント名が無い投稿が大半）。
+            // searchは付けず、最新分を受け取ってclientタグで絞る。authorと併用すると確実
             filter.kinds = [1, 42, 1111];
-            filter.search = keyword;
+            // author無しでも何かしら出るよう、このときだけ取得件数を増やす
+            if (!author) filter.limit = 500;
             allowedKinds = filter.kinds;
         } else if (kindValue === '') {
             if (!keyword) { promptFor('keyword', '全kind検索では検索ワードが必須です'); return; }
@@ -346,7 +371,7 @@
             allowedKinds = kinds;
             if (kinds.every(k => SEARCHABLE_KINDS.includes(k))) {
                 if (!keyword && !hashtag && !author) {
-                    promptFor('keyword', '検索ワードか # か author のどれかを入れてください');
+                    promptFor('keyword', '検索ワードか author か # のどれかを入れてください');
                     return;
                 }
                 if (keyword) filter.search = keyword;
@@ -388,13 +413,8 @@
 
             let addedEvents = events;
             if (kindValue === 'client') addedEvents = addedEvents.filter(ev => (ev.tags||[]).some(t => t[0]==='client' && (t[1]||'').toLowerCase().includes(keyword.toLowerCase())));
-            if (document.getElementById('exclude-url')?.checked && filter.search) {
-                const tokens = keyword.toLowerCase().split(/\s+/).filter(Boolean);
-                addedEvents = addedEvents.filter(ev => {
-                    const text = (ev.content || '').replace(/https?:\/\/\S+/gi, ' ').toLowerCase();
-                    return tokens.every(t => text.includes(t));
-                });
-            }
+            const urlFilter = document.getElementById('url-filter')?.value;
+            if (urlFilter) addedEvents = addedEvents.filter(ev => { const has = /https?:\/\//i.test(ev.content || ''); return urlFilter === 'with' ? has : !has; });
             const imageFilter = document.getElementById('image-filter')?.value;
             if (imageFilter) addedEvents = addedEvents.filter(ev => { const has = /\.(png|jpe?g|gif|webp)(\?|$)/i.test(ev.content||''); return imageFilter==='with' ? has : !has; });
             if (isAppend) {
@@ -418,22 +438,18 @@
             if (error) msg += `（途中で終了: ${error.message}）`;
             setStatus(msg);
 
-            const normalOk = await normalReady;
-            if (seq !== searchSeq) return;
-
-            if (!normalOk) {
-                setStatus(msg + ' ／ 通常リレーに接続できないため、プロフィール取得・ふぁぼ・RTは使えません');
-                return;
-            }
-
-            ensureCustomEmojisLoaded();
-            if (normalizeUrl(normalRelay) === normalizeUrl(searchRelay)) {
-                console.warn('⚠️ 通常リレーと検索用リレーが同じURLです');
-            }
-
-            addedEvents.forEach(ev => profileFetcher.request(ev.pubkey));
-            profileFetcher.flushNow();
-            fetchMyLikes(addedEvents);
+            // 通常リレーの接続待ちでボタンを止めない（接続できたら後からプロフィール等を取る）
+            normalReady.then(normalOk => {
+                if (seq !== searchSeq) return;
+                if (!normalOk) {
+                    setStatus(msg + ' ／ 通常リレーに接続できないため、プロフィール取得・ふぁぼ・RTは使えません');
+                    return;
+                }
+                ensureCustomEmojisLoaded();
+                addedEvents.forEach(ev => profileFetcher.request(ev.pubkey));
+                profileFetcher.flushNow();
+                fetchMyLikes(addedEvents);
+            });
         } catch (err) {
             if (seq !== searchSeq) return;
             console.error('❌ 検索失敗:', err);
@@ -536,7 +552,12 @@
 
             const contentSpan = document.createElement('span');
             contentSpan.className = 'post-content';
-            contentSpan.innerHTML = MyNostrUtils.linkify(MyNostrUtils.escapeHtml(ev.content));
+            const summary = MyNostrUtils.summarizeJsonContent(ev);
+            if (summary !== null) {
+                contentSpan.textContent = summary;
+            } else {
+                contentSpan.innerHTML = MyNostrUtils.linkify(MyNostrUtils.escapeHtml(ev.content));
+            }
 
             li.appendChild(timeSpan);
             li.appendChild(document.createTextNode(' '));
@@ -552,7 +573,39 @@
         if (moreWrapper) moreWrapper.style.display = currentEvents.length > 0 ? '' : 'none';
     }
 
-    window.kensaku = { render, doSearch, clearSearch };
+    // 今の検索条件をクエリにしたシェアリンクを作る（ふぁぼりつ先リレーは含めない）
+    async function shareSearch() {
+        const params = new URLSearchParams();
+        const put = (key, id) => {
+            const v = document.getElementById(id)?.value.trim();
+            if (v) params.set(key, v);
+        };
+        put('q', 'keyword');
+        put('tag', 'hashtag');
+        put('author', 'author');
+        put('since', 'since');
+        put('until', 'until');
+        put('relay', 'search-relay');
+        const kindValue = document.getElementById('kind-select')?.value;
+        if (kindValue !== undefined && kindValue !== '1,42') params.set('kind', kindValue);
+        put('media', 'image-filter');
+        put('url', 'url-filter');
+        const url = location.origin + location.pathname + (params.toString() ? '?' + params.toString() : '');
+        try {
+            await navigator.clipboard.writeText(url);
+            const btn = document.getElementById('share-btn');
+            if (btn) {
+                const originalText = btn.textContent;
+                btn.textContent = 'copied!';
+                setTimeout(() => { btn.textContent = originalText; }, 2000);
+            }
+        } catch (err) {
+            console.error('Share error:', err);
+            alert('リンクの生成に失敗しました。');
+        }
+    }
+
+    window.kensaku = { render, doSearch, clearSearch, shareSearch };
 
     /* ---------- EventBus ---------- */
     window.eventBus.on(window.EVENTS.AUTH_LOGIN_COMPLETED, ({ pubkey, onComplete }) => {
@@ -595,15 +648,30 @@
             || DEFAULT_NORMAL_RELAY;
 
         const params = new URLSearchParams(location.search);
-        if (params.get('q')) keywordInput.value = params.get('q');
-        if (params.get('tag')) { const h=document.getElementById('hashtag'); if(h) h.value=params.get('tag'); }
+        const setVal = (id, key) => { const el = document.getElementById(id); if (el && params.get(key)) el.value = params.get(key); };
+        setVal('keyword', 'q');
+        setVal('hashtag', 'tag');
+        setVal('author', 'author');
+        setVal('since', 'since');
+        setVal('until', 'until');
+        setVal('search-relay', 'relay');
+        setVal('image-filter', 'media');
+        setVal('url-filter', 'url');
+        if (params.has('kind')) {
+            const kindSelect = document.getElementById('kind-select');
+            if (kindSelect) kindSelect.value = params.get('kind');
+        }
         document.getElementById('kind-select')?.addEventListener('change', updateKindHint);
         updateKindHint();
         searchBtn?.addEventListener('click', startNewSearch);
-        if (params.get('q') || params.get('tag')) startNewSearch();
-        keywordInput?.addEventListener('keydown', (e) => {
+        document.getElementById('share-btn')?.addEventListener('click', shareSearch);
+        if (params.get('q') || params.get('tag') || params.get('author')) startNewSearch();
+        const onEnterSearch = (e) => {
             if (e.key === 'Enter' && !e.isComposing && e.keyCode !== 229) startNewSearch();
-        });
+        };
+        keywordInput?.addEventListener('keydown', onEnterSearch);
+        document.getElementById('hashtag')?.addEventListener('keydown', onEnterSearch);
+        document.getElementById('author')?.addEventListener('keydown', onEnterSearch);
         clearBtn?.addEventListener('click', clearSearch);
 
         loadMoreBtn?.addEventListener('click', () => {
