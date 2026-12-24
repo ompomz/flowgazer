@@ -78,7 +78,7 @@
             font-size: 0.9rem;
             font-weight: 700;
             cursor: pointer;
-            margin: 0.25rem 0rem 0.25rem 0rem;
+            margin: 0.25rem 0;
         }
 
         button:disabled {
@@ -103,7 +103,7 @@
         .search-form label {
             margin-left: 0.5rem;
             font-size: 0.8rem;
-            min-width: 5rem;
+            min-width: 4rem;
         }
 
         .search-form input[type="text"] {
@@ -116,10 +116,77 @@
             min-width: 10rem;
         }
 
+        /* 検索ボタンと「▶ オプション」を横並びにする */
+        .search-actions {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+
+        .search-actions details {
+            margin: 0;
+        }
+
+        /* 標準マーカーを消して自前アイコンを使う */
+        .search-actions summary {
+            list-style: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.25rem;
+            cursor: pointer;
+            user-select: none;
+            margin-left: 1rem;
+        }
+
+        .search-actions summary::-webkit-details-marker {
+            display: none;
+        }
+
+        /* 閉じているとき：右向き（▶） */
+        .search-actions summary::before {
+            content: "▶";
+            font-size: 0.75em;
+            display: inline-block;
+            transition: transform 0.2s;
+        }
+
+        /* 開いているとき：上向き（▲）に回転 */
+        .search-actions details[open] summary::before {
+            transform: rotate(-90deg);
+        }
+
+        /* 展開される詳細エリア（検索先の行と検索ボタン行の間に配置） */
+        .options-panel {
+            display: none;
+            flex-direction: column;
+            gap: 0.25rem;
+            padding-left: 0.75rem;
+        }
+
+        /* details が開いているときだけ詳細エリアを表示 */
+        .search-form:has(details[open]) .options-panel {
+            display: flex;
+        }
+
+        /* details 内の label は 3.25rem */
+        .options-panel .row label {
+            min-width: 3.25rem;
+        }
+
+        #kind-hint {
+            font-size: 0.8rem;
+            margin-left: 0.5rem;
+        }
+
         #status {
             margin: 0.5rem 0.25rem;
             font-size: 0.85rem;
             min-height: 1.2em;
+        }
+
+        #timeline {
+            list-style: none;
         }
 
         .event {
@@ -146,6 +213,19 @@
             color: var(--txt);
         }
 
+        .event,
+        .post-content,
+        ul,
+        li {
+            font-size: 0.9rem;
+        }
+
+        #more-wrapper {
+            margin: 16px 0;
+            text-align: center;
+        }
+
+        /* ---- スイッチ ---- */
         .switch {
             position: relative;
             display: inline-block;
@@ -193,6 +273,7 @@
             content: "";
         }
 
+        /* ---- フローティングボタン ---- */
         .floating-btn-container {
             position: fixed;
             bottom: 4rem;
@@ -227,6 +308,7 @@
             opacity: 1;
         }
 
+        /* ---- 設定モーダル ---- */
         #settings-modal {
             position: fixed;
             top: 0;
@@ -240,24 +322,83 @@
             z-index: 200;
         }
 
-        #settings-modal .settings-body {
+        .settings-body {
             background: var(--panel);
             color: var(--txt);
-            padding: 0.75rem 1.5rem 1.5rem 1.5rem;
+            padding: 0.75rem 1.5rem 1.5rem;
             border-radius: 0.5rem;
             width: 90%;
             max-width: 400px;
+            display: flex;
+            flex-direction: column;
+            row-gap: 0rem;
         }
 
-        #settings-modal .close-btn {
-            padding: 0.5rem 1rem;
-            background-color: var(--accent);
-            color: #fff;
-            display: inline;
+        .settings-body .button-row,
+        .settings-body .row {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin: 0.25rem 0;
+            height: 2rem;
+        }
+
+        .settings-body .row-space-between {
+            justify-content: space-between;
+        }
+
+        .settings-body span,
+        .settings-body label {
+            font-size: 0.9rem;
+            line-height: 1.3;
+        }
+
+        .settings-body .row label,
+        .settings-body .settings-label {
+            min-width: 5rem;
+            flex-shrink: 0;
+        }
+
+        .settings-body .row input {
+            flex: 1;
+            min-width: 0;
+            margin: 0;
+        }
+
+        .settings-title {
+            font-weight: bold;
+        }
+
+        #close-settings {
+            background-color: transparent;
+            color: #ccc;
+            font-size: 2rem;
+            padding: 0;
         }
 
         #settings-modal a {
             color: var(--accent);
+        }
+
+        #kind-7-content-input {
+            width: 2.5rem;
+            height: 1.5rem;
+            text-align: center;
+            font-size: 0.9rem;
+            vertical-align: middle;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            display: inline-block;
+        }
+
+        .switch-container {
+            display: inline;
+        }
+
+        #open-auth {
+            background-color: var(--border);
+            min-width: 4rem;
+            min-height: 2rem;
         }
 
         @media (max-width: 600px) {
@@ -275,37 +416,17 @@
                 font-size: 0.9rem;
             }
         }
-
-        .button-row {
-            display: flex;
-            gap: 0.5rem;
-        }
-
-        .event,
-        .post-content,
-        ul,
-        li {
-            font-size: 0.9rem;
-        }
     </style>
 </head>
 
 <body>
     <div class="container">
-
         <div class="search-form">
             <div class="row">
                 <label for="keyword">検索ワード</label>
                 <input type="text" id="keyword" placeholder="例: おいしい">
             </div>
-            <div class="row">
-                <label for="since">いつから</label>
-                <input type="datetime-local" id="since">
-            </div>
-            <div class="row">
-                <label for="until">いつまで</label>
-                <input type="datetime-local" id="until">
-            </div>
+
             <div class="row">
                 <label for="search-relay">検索先</label>
                 <input type="text" id="search-relay" list="search-relay-suggestions"
@@ -316,6 +437,114 @@
                     <option value="wss://x.kojira.io/">
                 </datalist>
             </div>
+
+            <!-- オプションが開いているときだけ表示される詳細 -->
+            <div class="options-panel" id="options-panel">
+                <div class="row">
+                    <label for="since">いつから</label>
+                    <input type="datetime-local" id="since">
+                </div>
+                <div class="row">
+                    <label for="until">いつまで</label>
+                    <input type="datetime-local" id="until">
+                </div>
+                <div class="row">
+                    <label for="author">author</label>
+                    <input type="text" id="author" placeholder="npub / hex / NIP-05">
+                </div>
+                <div class="row">
+                    <label for="kind-select">kind</label>
+                    <select id="kind-select">
+                        <option value="1,42" selected>デフォルト（1,42）</option>
+                        <option value="1,42,1111">コメント含む（1,42,1111）</option>
+                        <option value="client">クライアント</option>
+                        <option value="">空欄（全部）</option>
+                        <option value="0">0</option>
+                        <option value="1">1</option>
+                        <option value="3">3</option>
+                        <option value="3,30000">3&amp;30000</option>
+                        <option value="6">6</option>
+                        <option value="7">7</option>
+                        <option value="16">16</option>
+                        <option value="40,41">40&amp;41</option>
+                        <option value="42">42</option>
+                        <option value="54">54</option>
+                        <option value="1018">1018</option>
+                        <option value="1068">1068</option>
+                        <option value="1111">1111</option>
+                        <option value="9735">9735</option>
+                        <option value="10002">10002</option>
+                        <option value="10030">10030</option>
+                        <option value="30000">30000</option>
+                        <option value="30023">30023</option>
+                        <option value="30030">30030</option>
+                        <option value="31990">31990</option>
+                    </select>
+                </div>
+                <div class="row">
+                    <span id="kind-hint"></span>
+                </div>
+                <div class="row">
+                    <label for="hashtag">#</label>
+                    <input type="text" id="hashtag" placeholder="">
+                </div>
+                <div class="row">
+                    <label for="exclude-url">URL除外</label>
+                    <input type="checkbox" id="exclude-url">
+                    <label for="exclude-url" style="min-width: 0;">検索対象にURLを含まない</label>
+                </div>
+                <div class="row">
+                    <label for="image-filter">メディア</label>
+                    <select id="image-filter">
+                        <option value="">指定なし</option>
+                        <option value="with">添付あり</option>
+                        <option value="without">添付なし</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- 検索ボタンの右隣に「▶ オプション」を配置 -->
+            <div class="button-row search-actions">
+                <button id="search-btn">検索</button>
+                <button type="button" id="clear-btn" style="display: none;">クリア</button>
+                <details id="options-toggle">
+                    <summary>オプション</summary>
+                </details>
+            </div>
+        </div>
+
+        <div id="status"></div>
+        <ul id="timeline"></ul>
+        <div id="more-wrapper" style="display: none;">
+            <button type="button" id="load-more-btn">さらに古い投稿を読み込む</button>
+        </div>
+    </div>
+
+    <div class="floating-btn-container">
+        <button type="button" id="scroll-top-btn" class="floating-btn" style="display: none;">⏫</button>
+        <button id="open-settings" class="floating-btn settings-btn">⚙️</button>
+    </div>
+
+    <div id="settings-modal" style="display: none;">
+        <div class="settings-body">
+            <div class="button-row row-space-between">
+                <span class="settings-title">settings</span>
+                <button id="close-settings" class="close-btn">×</button>
+            </div>
+
+            <div class="button-row">
+                <span class="settings-label">ふぁぼ固定</span>
+                <label class="switch">
+                    <input type="checkbox" id="kind-7-fixed-toggle" checked>
+                    <span class="slider"></span>
+                </label>
+            </div>
+
+            <div id="kind-7-content-wrapper" class="button-row">
+                <span class="settings-label">ふぁぼマーク </span>
+                <input id="kind-7-content-input" type="text" maxlength="10" value="⭐">
+            </div>
+
             <div class="row">
                 <label for="normal-relay">ふぁぼりつ先</label>
                 <input type="text" id="normal-relay" list="relay-suggestions" placeholder="wss://...">
@@ -331,50 +560,8 @@
             </div>
 
             <div class="button-row">
-                <button id="search-btn">検索</button>
-                <button type="button" id="clear-btn" style="display: none;">クリア</button>
-            </div>
-        </div>
-
-        <div id="status"></div>
-        <ul id="timeline" style="list-style: none;"></ul>
-        <div id="more-wrapper" style="display: none; margin: 16px 0; text-align: center;">
-            <button type="button" id="load-more-btn">さらに古い投稿を読み込む</button>
-        </div>
-    </div>
-
-    <div class="floating-btn-container">
-        <button type="button" id="scroll-top-btn" class="floating-btn" style="display: none;">⏫</button>
-        <button id="open-settings" class="floating-btn settings-btn">⚙️</button>
-    </div>
-
-    <div id="settings-modal" style="display: none;">
-        <div class="settings-body">
-            <div class="button-row" style="align-items: start; justify-content: space-between;">
-                <span style="font-weight: bold; margin-top: 0.75rem;">settings</span>
-                <button id="close-settings"
-                    style="background-color: transparent; color: #ccc; font-size: 2rem; padding: 0;"
-                    class="close-btn">×</button>
-            </div>
-
-            <div class="button-row" style="align-items: center; margin:0.25rem 0rem 0.25rem 0rem;">
-                <span>ふぁぼ固定</span>
-                <label class="switch">
-                    <input type="checkbox" id="kind-7-fixed-toggle" checked>
-                    <span class="slider"></span>
-                </label>
-            </div>
-
-            <div id="kind-7-content-wrapper" class="button-row"
-                style="align-items: center; margin:0.25rem 0rem 0.25rem 0rem;">
-                <span>ふぁぼマーク </span>
-                <input id="kind-7-content-input" type="text" maxlength="10" value="⭐"
-                    style="width: 2.5rem; height: 1.5rem; text-align: center; font-size: 0.9rem; vertical-align: middle; border: 1px solid #ccc; border-radius: 4px; display: inline-block;">
-            </div>
-
-            <div class="button-row" style="align-items: center; margin:0.25rem 0rem 0.25rem 0rem;">
-                <span>ダークモード</span>
-                <div class="switch-container" style="display: inline;">
+                <span class="settings-label">ダークモード</span>
+                <div class="switch-container">
                     <label class="switch">
                         <input type="checkbox" id="theme-toggle">
                         <span class="slider"></span>
@@ -382,12 +569,10 @@
                 </div>
             </div>
 
-            <div class="button-row" style="align-items: center; justify-content: space-between; margin-top: 0.25rem;">
-                <span style="padding-top: 0.5rem;"><a
-                        href="https://ompomz.github.io/flowgazer/kensaku.html">kensaku</a></span>
+            <div class="button-row row-space-between">
+                <span><a href="https://ompomz.github.io/flowgazer/kensaku.html">kensaku</a></span>
                 <!-- okkake.html にはログイン導線が無いため、kensaku では設定内に🔑を置く -->
-                <button id="open-auth"
-                    style="background-color: var(--border); min-width: 4rem; min-height: 2rem;">🔑</button>
+                <button id="open-auth">🔑</button>
             </div>
         </div>
     </div>

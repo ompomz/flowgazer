@@ -14,7 +14,9 @@
 
     const DEFAULT_SEARCH_RELAY = 'wss://search.nos.today';
     const DEFAULT_NORMAL_RELAY = 'wss://r.kojira.io/';
-    const SEARCH_KINDS = [1, 1111];
+    // 本文検索（NIP-50 search）が意味を持つkind。これ以外は search を付けず、
+    // author / タグなどの通常フィルターで取る（リレーに無理な依頼をしない）
+    const SEARCHABLE_KINDS = [1, 42, 1111, 30023];
     const SEARCH_LIMIT = 100;
     const SEARCH_TIMEOUT_MS = 15000;
     const SCROLL_TOP_THRESHOLD = 200;
@@ -162,7 +164,7 @@
     }
 
     /* ---------- 検索（NIP-50） ---------- */
-    function querySearchRelay(url, filter) {
+    function querySearchRelay(url, filter, allowedKinds = null) {
         return new Promise((resolve, reject) => {
             const subId = 'kensaku_' + Math.random().toString(36).slice(2, 9);
             const events = new Map();
@@ -201,7 +203,7 @@
 
                 if (msg[0] === 'EVENT') {
                     const ev = msg[2];
-                    if (!ev || !SEARCH_KINDS.includes(ev.kind) || events.has(ev.id)) return;
+                    if (!ev || (allowedKinds && !allowedKinds.includes(ev.kind)) || events.has(ev.id)) return;
                     if (!window.NostrTools.verifyEvent(ev)) return;
                     events.set(ev.id, ev);
                 } else if (msg[0] === 'EOSE') {
@@ -240,6 +242,69 @@
         render();
     }
 
+    // NIP-05（name@domain / domainのみは _@domain）→ pubkey解決
+    async function resolveNip05(raw) {
+        const m = raw.match(/^(?:([\w.+-]+)@)?([\w-]+(?:\.[\w-]+)+)$/);
+        if (!m) return null;
+        const name = m[1] || '_';
+        try {
+            const res = await fetch(`https://${m[2]}/.well-known/nostr.json?name=${encodeURIComponent(name)}`);
+            if (!res.ok) return null;
+            const json = await res.json();
+            const pk = json?.names?.[name];
+            return /^[0-9a-f]{64}$/i.test(pk || '') ? pk.toLowerCase() : null;
+        } catch (_) { return null; }
+    }
+
+    async function parsePubkeyOrNip05(raw) {
+        return parsePubkey(raw) || await resolveNip05(raw);
+    }
+
+    function parsePubkey(raw) {
+        if (!raw) return null;
+        try {
+            if (raw.startsWith('npub')) return NostrTools.nip19.decode(raw).data;
+        } catch (_) { return null; }
+        return /^[0-9a-f]{64}$/i.test(raw) ? raw.toLowerCase() : null;
+    }
+
+    // kind選択に応じた促し文。検索ワード欄・author欄の placeholder も切り替える
+    function updateKindHint() {
+        const kindValue = document.getElementById('kind-select')?.value ?? '1,42';
+        const hint = document.getElementById('kind-hint');
+        const keywordInput = document.getElementById('keyword');
+        const authorInput = document.getElementById('author');
+        let text = '';
+        if (kindValue === 'client') {
+            text = 'クライアント名を検索ワードに入れてください（clientタグで絞ります）';
+            if (keywordInput) keywordInput.placeholder = '例: flowgazer';
+        } else if (kindValue === '') {
+            text = '全kindを本文検索します。検索ワードが必須です';
+            if (keywordInput) keywordInput.placeholder = '例: おいしい';
+        } else {
+            const kinds = kindValue.split(',').map(Number);
+            if (kinds.every(k => SEARCHABLE_KINDS.includes(k))) {
+                text = '本文検索できます。検索ワードか # か author のどれかを入れてください';
+                if (keywordInput) keywordInput.placeholder = '例: おいしい';
+            } else if (kinds.includes(3)) {
+                text = '本文検索は使わず通常フィルターで取ります。author（その人のフォローリスト）か、検索ワードにnpub/hex/NIP-05（その人をフォローしている人）を入れてください';
+                if (keywordInput) keywordInput.placeholder = 'npub / hex / NIP-05（フォロワー検索）';
+            } else {
+                text = '本文検索は使わず通常フィルターで取ります。author か # のどちらかが必須です';
+                if (keywordInput) keywordInput.placeholder = '（このkindでは使いません）';
+            }
+        }
+        if (hint) hint.textContent = text;
+        if (authorInput) authorInput.placeholder = 'npub / hex / NIP-05';
+    }
+
+    function promptFor(id, msg) {
+        const details = document.getElementById('options-toggle');
+        if (details) details.open = true;
+        setStatus(msg);
+        document.getElementById(id)?.focus();
+    }
+
     async function doSearch(append = false) {
         const isAppend = Boolean(append);
         const keyword = document.getElementById('keyword').value.trim();
@@ -248,7 +313,6 @@
         const btn = document.getElementById('search-btn');
         const moreBtn = document.getElementById('load-more-btn');
 
-        if (!keyword) { alert('検索ワードを入力してください'); return; }
         if (!isValidRelayUrl(searchRelay)) { alert('検索用リレーURL（wss://...）を入力してください'); return; }
         if (!isValidRelayUrl(normalRelay)) { alert('通常リレーURL（wss://...）を入力してください'); return; }
 
@@ -259,11 +323,53 @@
             return;
         }
 
-        localStorage.setItem(LS_SEARCH_RELAY, searchRelay);
+        const kindValue = document.getElementById('kind-select')?.value ?? '1,42';
+        const authorRaw = document.getElementById('author')?.value.trim();
+        const author = authorRaw ? await parsePubkeyOrNip05(authorRaw) : null;
+        if (authorRaw && !author) { promptFor('author', 'authorは npub / hex / NIP-05（name@domain）で入力してください'); return; }
+        const hashtag = document.getElementById('hashtag')?.value.trim().replace(/^#/, '');
 
-        const filter = { kinds: SEARCH_KINDS, search: keyword, limit: SEARCH_LIMIT };
+        const filter = { limit: SEARCH_LIMIT };
+        let allowedKinds = null;
+
+        if (kindValue === 'client') {
+            if (!keyword) { promptFor('keyword', 'クライアント名を検索ワードに入れてください'); return; }
+            filter.kinds = [1, 42, 1111];
+            filter.search = keyword;
+            allowedKinds = filter.kinds;
+        } else if (kindValue === '') {
+            if (!keyword) { promptFor('keyword', '全kind検索では検索ワードが必須です'); return; }
+            filter.search = keyword;
+        } else {
+            const kinds = kindValue.split(',').map(Number);
+            filter.kinds = kinds;
+            allowedKinds = kinds;
+            if (kinds.every(k => SEARCHABLE_KINDS.includes(k))) {
+                if (!keyword && !hashtag && !author) {
+                    promptFor('keyword', '検索ワードか # か author のどれかを入れてください');
+                    return;
+                }
+                if (keyword) filter.search = keyword;
+            } else {
+                // 本文検索が効かないkind: searchは付けない。絞り込み条件を必須にする
+                const keywordPubkey = (kinds.includes(3) && keyword) ? await parsePubkeyOrNip05(keyword) : null;
+                if (keywordPubkey) filter['#p'] = [keywordPubkey];
+                if (!author && !hashtag && !keywordPubkey) {
+                    if (kinds.includes(3)) {
+                        promptFor('author', 'authorか、検索ワードにnpub/hex/NIP-05（フォロワー検索）を入れてください');
+                    } else {
+                        promptFor('author', 'このkindは author か # のどちらかが必須です');
+                    }
+                    return;
+                }
+            }
+        }
+        if (author) filter.authors = [author];
+        if (hashtag) filter['#t'] = [hashtag];
         if (since !== null) filter.since = since;
         if (until !== null) filter.until = until;
+
+        localStorage.setItem(LS_SEARCH_RELAY, searchRelay);
 
         const seq = ++searchSeq;
         closeSearchSocket();
@@ -275,18 +381,28 @@
         const normalReady = connectNormalRelay(normalRelay);
 
         try {
-            const { events, error } = await querySearchRelay(searchRelay, filter);
+            const { events, error } = await querySearchRelay(searchRelay, filter, allowedKinds);
             if (seq !== searchSeq) return;
 
             events.sort((a, b) => b.created_at - a.created_at);
 
             let addedEvents = events;
+            if (kindValue === 'client') addedEvents = addedEvents.filter(ev => (ev.tags||[]).some(t => t[0]==='client' && (t[1]||'').toLowerCase().includes(keyword.toLowerCase())));
+            if (document.getElementById('exclude-url')?.checked && filter.search) {
+                const tokens = keyword.toLowerCase().split(/\s+/).filter(Boolean);
+                addedEvents = addedEvents.filter(ev => {
+                    const text = (ev.content || '').replace(/https?:\/\/\S+/gi, ' ').toLowerCase();
+                    return tokens.every(t => text.includes(t));
+                });
+            }
+            const imageFilter = document.getElementById('image-filter')?.value;
+            if (imageFilter) addedEvents = addedEvents.filter(ev => { const has = /\.(png|jpe?g|gif|webp)(\?|$)/i.test(ev.content||''); return imageFilter==='with' ? has : !has; });
             if (isAppend) {
                 const existingIds = new Set(currentEvents.map(ev => ev.id));
-                addedEvents = events.filter(ev => !existingIds.has(ev.id));
+                addedEvents = addedEvents.filter(ev => !existingIds.has(ev.id));
                 currentEvents = currentEvents.concat(addedEvents);
             } else {
-                currentEvents = events;
+                currentEvents = addedEvents;
                 dataStore.events.clear();
                 dataStore.likedByMeIds.clear();
             }
@@ -478,7 +594,13 @@
             || localStorage.getItem('relayUrl')
             || DEFAULT_NORMAL_RELAY;
 
+        const params = new URLSearchParams(location.search);
+        if (params.get('q')) keywordInput.value = params.get('q');
+        if (params.get('tag')) { const h=document.getElementById('hashtag'); if(h) h.value=params.get('tag'); }
+        document.getElementById('kind-select')?.addEventListener('change', updateKindHint);
+        updateKindHint();
         searchBtn?.addEventListener('click', startNewSearch);
+        if (params.get('q') || params.get('tag')) startNewSearch();
         keywordInput?.addEventListener('keydown', (e) => {
             if (e.key === 'Enter' && !e.isComposing && e.keyCode !== 229) startNewSearch();
         });

@@ -120,7 +120,7 @@
         let result = html;
         customEmojiMap.forEach((url, shortcode) => {
             const escaped = shortcode.replace(/[-\/\\^$*+?.()|[\]{}]/g, '\\$&');
-            const regex = new RegExp(`(?<=\\s|^|>)${escaped}(?=\\s|$|<)`, 'g');
+            const regex = new RegExp(escaped, 'g');
             result = result.replace(regex, `<img src="${url}" alt="${shortcode}" title="${shortcode}" class="custom-emoji custom-emoji-hover">`);
         });
         return result;

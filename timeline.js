@@ -270,6 +270,16 @@ class Timeline {
             }
         }
 
+        // shortcode（:xxx:）の途中で切れる場合は、終わりの : まで延ばす
+        const beforeCut = fullContent.substring(0, shortEnd);
+        const openColon = beforeCut.lastIndexOf(':');
+        if (openColon > beforeCut.lastIndexOf(' ') && openColon > beforeCut.lastIndexOf('\n')) {
+            const closeColon = fullContent.indexOf(':', shortEnd);
+            if (closeColon !== -1 && /^:[a-zA-Z0-9_+-]+:$/.test(fullContent.substring(openColon, closeColon + 1))) {
+                shortEnd = closeColon + 1;
+            }
+        }
+
         let shortText = fullContent;
         if (fullContent.length > shortEnd) {
             shortText = fullContent.substring(0, shortEnd).trim();
