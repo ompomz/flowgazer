@@ -123,6 +123,27 @@ const MyNostrUtils = {
     // --- 4. テキスト処理・セキュリティ系 ---
 
     /**
+     * contentがJSONメタデータのkindを1行表示用に要約する。
+     * 対象外のkindでは null を返す（呼び出し側で通常表示する）
+     */
+    summarizeJsonContent(event) {
+        const labels = { 0: 'Profile', 40: 'Channel Create', 41: 'Channel Data', 31990: 'App', 30030: 'Emoji Set' };
+        const label = labels[event.kind];
+        if (!label) return null;
+        try {
+            const parsed = JSON.parse(event.content || '{}');
+            if (event.kind === 0) {
+                return `[Profile: ${parsed.display_name || ''}@${parsed.name || 'noname'} bio:${parsed.about || 'none'} web:${parsed.website || 'none'}]`.replace(/\n/g, ' ');
+            }
+            const name = parsed.name || parsed.title || 'Untitled';
+            const about = parsed.about ? ` ${String(parsed.about).replace(/\n/g, ' ')}` : '';
+            return `[${label}: ${name}]${about}`;
+        } catch (e) {
+            return `[${label}]`;
+        }
+    },
+
+    /**
      * HTMLエスケープ処理
      */
     escapeHtml(str) {

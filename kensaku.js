@@ -552,7 +552,12 @@
 
             const contentSpan = document.createElement('span');
             contentSpan.className = 'post-content';
-            contentSpan.innerHTML = MyNostrUtils.linkify(MyNostrUtils.escapeHtml(ev.content));
+            const summary = MyNostrUtils.summarizeJsonContent(ev);
+            if (summary !== null) {
+                contentSpan.textContent = summary;
+            } else {
+                contentSpan.innerHTML = MyNostrUtils.linkify(MyNostrUtils.escapeHtml(ev.content));
+            }
 
             li.appendChild(timeSpan);
             li.appendChild(document.createTextNode(' '));
