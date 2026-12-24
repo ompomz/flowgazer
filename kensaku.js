@@ -388,6 +388,13 @@
 
             let addedEvents = events;
             if (kindValue === 'client') addedEvents = addedEvents.filter(ev => (ev.tags||[]).some(t => t[0]==='client' && (t[1]||'').toLowerCase().includes(keyword.toLowerCase())));
+            if (document.getElementById('exclude-url')?.checked && filter.search) {
+                const tokens = keyword.toLowerCase().split(/\s+/).filter(Boolean);
+                addedEvents = addedEvents.filter(ev => {
+                    const text = (ev.content || '').replace(/https?:\/\/\S+/gi, ' ').toLowerCase();
+                    return tokens.every(t => text.includes(t));
+                });
+            }
             const imageFilter = document.getElementById('image-filter')?.value;
             if (imageFilter) addedEvents = addedEvents.filter(ev => { const has = /\.(png|jpe?g|gif|webp)(\?|$)/i.test(ev.content||''); return imageFilter==='with' ? has : !has; });
             if (isAppend) {
