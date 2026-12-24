@@ -577,13 +577,17 @@
         put('url', 'url-filter');
         const url = location.origin + location.pathname + (params.toString() ? '?' + params.toString() : '');
         try {
-            if (navigator.share) {
-                await navigator.share({ title: 'kensaku', url });
-            } else {
-                await navigator.clipboard.writeText(url);
-                setStatus('シェアリンクをコピーしました');
+            await navigator.clipboard.writeText(url);
+            const btn = document.getElementById('share-btn');
+            if (btn) {
+                const originalText = btn.textContent;
+                btn.textContent = 'copied!';
+                setTimeout(() => { btn.textContent = originalText; }, 2000);
             }
-        } catch (_) { /* キャンセル時は何もしない */ }
+        } catch (err) {
+            console.error('Share error:', err);
+            alert('リンクの生成に失敗しました。');
+        }
     }
 
     window.kensaku = { render, doSearch, clearSearch, shareSearch };
