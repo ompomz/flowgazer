@@ -337,6 +337,8 @@
             // clientタグは本文検索では引けない（contentにクライアント名が無い投稿が大半）。
             // searchは付けず、最新分を受け取ってclientタグで絞る。authorと併用すると確実
             filter.kinds = [1, 42, 1111];
+            // author無しでも何かしら出るよう、このときだけ取得件数を増やす
+            if (!author) filter.limit = 500;
             allowedKinds = filter.kinds;
         } else if (kindValue === '') {
             if (!keyword) { promptFor('keyword', '全kind検索では検索ワードが必須です'); return; }
