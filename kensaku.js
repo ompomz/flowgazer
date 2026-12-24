@@ -276,7 +276,7 @@
         const authorInput = document.getElementById('author');
         let text = '';
         if (kindValue === 'client') {
-            text = 'クライアント名を検索ワードに入れてください（clientタグで絞ります）';
+            text = 'クライアント名を検索ワードに入れてください（最新分からclientタグで絞ります。authorと併用すると確実です）';
             if (keywordInput) keywordInput.placeholder = '例：flowgazer';
         } else if (kindValue === '') {
             text = '全kindを本文検索します。検索ワードが必須です';
@@ -334,8 +334,9 @@
 
         if (kindValue === 'client') {
             if (!keyword) { promptFor('keyword', 'クライアント名を検索ワードに入れてください'); return; }
+            // clientタグは本文検索では引けない（contentにクライアント名が無い投稿が大半）。
+            // searchは付けず、最新分を受け取ってclientタグで絞る。authorと併用すると確実
             filter.kinds = [1, 42, 1111];
-            filter.search = keyword;
             allowedKinds = filter.kinds;
         } else if (kindValue === '') {
             if (!keyword) { promptFor('keyword', '全kind検索では検索ワードが必須です'); return; }
