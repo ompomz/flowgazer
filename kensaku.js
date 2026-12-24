@@ -16,7 +16,7 @@
     const DEFAULT_NORMAL_RELAY = 'wss://r.kojira.io/';
     // 本文検索（NIP-50 search）が意味を持つkind。これ以外は search を付けず、
     // author / タグなどの通常フィルターで取る（リレーに無理な依頼をしない）
-    const SEARCHABLE_KINDS = [1, 42, 1111, 30023];
+    const SEARCHABLE_KINDS = [0, 1, 40, 41, 42, 54, 1018, 1111, 30023, 31990];
     const SEARCH_LIMIT = 100;
     const SEARCH_TIMEOUT_MS = 15000;
     const SCROLL_TOP_THRESHOLD = 200;
