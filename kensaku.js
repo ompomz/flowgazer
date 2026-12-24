@@ -221,10 +221,18 @@
         searchSeq += 1;
         closeSearchSocket();
 
-        ['keyword', 'since', 'until'].forEach((id) => {
+        ['keyword', 'since', 'until', 'author', 'hashtag'].forEach((id) => {
             const el = document.getElementById(id);
             if (el) el.value = '';
         });
+        const kindSelect = document.getElementById('kind-select');
+        if (kindSelect) kindSelect.value = '1,42';
+        ['image-filter', 'url-filter'].forEach((id) => {
+            const el = document.getElementById(id);
+            if (el) el.value = '';
+        });
+        updateKindHint();
+        setClearButtonVisible(false);
 
         const searchBtn = document.getElementById('search-btn');
         const moreBtn = document.getElementById('load-more-btn');
@@ -550,7 +558,35 @@
         if (moreWrapper) moreWrapper.style.display = currentEvents.length > 0 ? '' : 'none';
     }
 
-    window.kensaku = { render, doSearch, clearSearch };
+    // 今の検索条件をクエリにしたシェアリンクを作る（ふぁぼりつ先リレーは含めない）
+    async function shareSearch() {
+        const params = new URLSearchParams();
+        const put = (key, id) => {
+            const v = document.getElementById(id)?.value.trim();
+            if (v) params.set(key, v);
+        };
+        put('q', 'keyword');
+        put('tag', 'hashtag');
+        put('author', 'author');
+        put('since', 'since');
+        put('until', 'until');
+        put('relay', 'search-relay');
+        const kindValue = document.getElementById('kind-select')?.value;
+        if (kindValue !== undefined && kindValue !== '1,42') params.set('kind', kindValue);
+        put('media', 'image-filter');
+        put('url', 'url-filter');
+        const url = location.origin + location.pathname + (params.toString() ? '?' + params.toString() : '');
+        try {
+            if (navigator.share) {
+                await navigator.share({ title: 'kensaku', url });
+            } else {
+                await navigator.clipboard.writeText(url);
+                setStatus('シェアリンクをコピーしました');
+            }
+        } catch (_) { /* キャンセル時は何もしない */ }
+    }
+
+    window.kensaku = { render, doSearch, clearSearch, shareSearch };
 
     /* ---------- EventBus ---------- */
     window.eventBus.on(window.EVENTS.AUTH_LOGIN_COMPLETED, ({ pubkey, onComplete }) => {
@@ -593,12 +629,24 @@
             || DEFAULT_NORMAL_RELAY;
 
         const params = new URLSearchParams(location.search);
-        if (params.get('q')) keywordInput.value = params.get('q');
-        if (params.get('tag')) { const h=document.getElementById('hashtag'); if(h) h.value=params.get('tag'); }
+        const setVal = (id, key) => { const el = document.getElementById(id); if (el && params.get(key)) el.value = params.get(key); };
+        setVal('keyword', 'q');
+        setVal('hashtag', 'tag');
+        setVal('author', 'author');
+        setVal('since', 'since');
+        setVal('until', 'until');
+        setVal('search-relay', 'relay');
+        setVal('image-filter', 'media');
+        setVal('url-filter', 'url');
+        if (params.has('kind')) {
+            const kindSelect = document.getElementById('kind-select');
+            if (kindSelect) kindSelect.value = params.get('kind');
+        }
         document.getElementById('kind-select')?.addEventListener('change', updateKindHint);
         updateKindHint();
         searchBtn?.addEventListener('click', startNewSearch);
-        if (params.get('q') || params.get('tag')) startNewSearch();
+        document.getElementById('share-btn')?.addEventListener('click', shareSearch);
+        if (params.get('q') || params.get('tag') || params.get('author')) startNewSearch();
         keywordInput?.addEventListener('keydown', (e) => {
             if (e.key === 'Enter' && !e.isComposing && e.keyCode !== 229) startNewSearch();
         });
