@@ -556,7 +556,7 @@
             if (summary !== null) {
                 contentSpan.textContent = summary;
             } else {
-                contentSpan.innerHTML = MyNostrUtils.linkify(MyNostrUtils.escapeHtml(ev.content));
+                contentSpan.innerHTML = MyNostrUtils.linkify(MyNostrUtils.escapeHtml(ev.content), { expandMedia: false, hashtag: 'kensaku' });
             }
 
             li.appendChild(timeSpan);

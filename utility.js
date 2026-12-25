@@ -251,10 +251,20 @@ parseUrl(url, options = { expandMedia: false }) {
     },
 
     // linkify も options を受け取る
+    // options.hashtag: 'kensaku'（kensaku.htmlのtタグ検索へ）/ 'ehagaki'（ehagakiモーダルを#タグ入りで開く）
     linkify(text, options = { expandMedia: false }) {
-        const combinedRegex = /(https?:\/\/[\w/:%#\$&\?\(\)~\.=\+\-;\*!@]+)|(nostr:[a-z0-9]+1[a-z0-9]+)/gi;
+        const combinedRegex = /(https?:\/\/[\w/:%#\$&\?\(\)~\.=\+\-;\*!@]+)|(nostr:[a-z0-9]+1[a-z0-9]+)|(?<=^|[\s>])#([\p{L}\p{N}_]+)/giu;
 
-        return text.replace(combinedRegex, (match) => {
+        return text.replace(combinedRegex, (match, url, nostrRef, hashtag) => {
+            if (hashtag) {
+                if (options.hashtag === 'ehagaki') {
+                    return `<a href="#" class="hashtag-link" onclick="window.ehagakiManager?.open({ content: '#${hashtag} ' }); return false;">#${hashtag}</a>`;
+                }
+                if (options.hashtag === 'kensaku') {
+                    return `<a href="./kensaku.html?tag=${encodeURIComponent(hashtag)}" target="_blank" rel="noreferrer" class="hashtag-link">#${hashtag}</a>`;
+                }
+                return match;
+            }
             if (match.toLowerCase().startsWith("nostr:")) {
                 const nip19 = match.substring(6);
                 return `<a href="https://ompomz.github.io/flowgazer/tweet?id=${nip19}" target="_blank" rel="noreferrer" class="nostr-ref">nostr:${nip19.substring(0, 10)}...</a>`;

@@ -204,21 +204,13 @@ class Timeline {
     createExpandableContent(event) {
         // kind:40/41（チャンネル作成/メタデータ更新）の content は本文ではなく
         // JSONメタデータなので、生JSONを出さずチャンネル名だけ表示する
-        if (event.kind === 0 || event.kind === 40 || event.kind === 41) {
-            const span = document.createElement('span');
-            const label = event.kind === 0 ? 'Profile' : (event.kind === 40 ? 'Channel Create' : 'Channel Data');
-            try {
-                const parsed = JSON.parse(event.content || '{}');
-                const text = event.kind === 0
-                    ? `[Profile: ${parsed.display_name || ''}@${parsed.name || 'noname'} bio:${parsed.about || 'none'} web:${parsed.website || 'none'}]`.replace(/\n/g, ' ')
-                    : `[${label}: ${parsed.name || 'Untitled'}]`;
-                if (text.length > 120) {
-                    return this.createExpandableContent({ ...event, kind: 1, content: text });
-                }
-                span.textContent = text;
-            } catch (e) {
-                span.textContent = event.kind === 0 ? '[Profile]' : '[Channel Event]';
+        const jsonSummary = MyNostrUtils.summarizeJsonContent(event);
+        if (jsonSummary !== null) {
+            if (jsonSummary.length > 120) {
+                return this.createExpandableContent({ ...event, kind: 1, content: jsonSummary });
             }
+            const span = document.createElement('span');
+            span.textContent = jsonSummary;
             return span;
         }
 
@@ -778,7 +770,7 @@ class Timeline {
         const rawContent = event.content || '';
 
         const escapedContent = MyNostrUtils.escapeHtml(rawContent);
-        const formattedContent = MyNostrUtils.linkify(escapedContent, { expandMedia: false });
+        const formattedContent = MyNostrUtils.linkify(escapedContent, { expandMedia: false, hashtag: 'ehagaki' });
         div.innerHTML = formattedContent;
 
         const walker = document.createTreeWalker(div, NodeFilter.SHOW_TEXT, null, false);
@@ -906,18 +898,7 @@ class Timeline {
 
             const content = document.createElement('span');
 
-            let rawText = originalEvent.content || '';
-            if (originalEvent.kind === 0 || originalEvent.kind === 40 || originalEvent.kind === 41) {
-                try {
-                    const parsed = JSON.parse(rawText);
-                    const label = originalEvent.kind === 0 ? 'Profile' : (originalEvent.kind === 40 ? 'Channel Create' : 'Channel Data');
-                    rawText = originalEvent.kind === 0
-                        ? `[Profile: ${parsed.display_name || ''}@${parsed.name || 'noname'} bio:${parsed.about || 'none'} web:${parsed.website || 'none'}]`.replace(/\n/g, ' ')
-                        : `[${label}: ${parsed.name || 'Untitled'}]`;
-                } catch (e) {
-                    rawText = originalEvent.kind === 0 ? '[Profile]' : '[Channel Event]';
-                }
-            }
+            const rawText = MyNostrUtils.summarizeJsonContent(originalEvent) ?? (originalEvent.content || '');
 
             const text = rawText.length > 150
                 ? rawText.substring(0, 150) + '...'
