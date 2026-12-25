@@ -82,7 +82,7 @@
     // ========================================
 
     async function formatPostContent(content, tags, options) {
-        const opts = options || { expandMedia: true };
+        const opts = { hashtag: 'kensaku', ...(options || { expandMedia: true }) };
         let html = MyNostrUtils.escapeHtml(content || '');
         html = html.replace(/\n/g, '<br>');
         html = MyNostrUtils.linkify(html, opts);
@@ -162,18 +162,12 @@
         const profile = await fetchProfile(event.pubkey);
         const date = new Date(event.created_at * 1000).toLocaleString();
         const label = getPostTypeLabel(event.kind);
-        const rawContent = event.kind === 0 || event.kind === 40 || event.kind === 41
-            ? (() => {
-                const label = event.kind === 0 ? 'Profile' : (event.kind === 40 ? 'Channel Create' : 'Channel Data');
-                try { const parsed = JSON.parse(event.content); return event.kind === 0 ? `[Profile: ${parsed.display_name || ''}@${parsed.name || 'noname'} bio:${parsed.about || 'none'} web:${parsed.website || 'none'}]`.replace(/\n/g, ' ') : `[${label}: ${parsed.name || 'Untitled'}]`; }
-                catch (e) { return event.kind === 0 ? '[Profile]' : '[Channel Event]'; }
-            })()
-            : (event.content || '');
+        const rawContent = MyNostrUtils.summarizeJsonContent(event) ?? (event.content || '');
         const shortContent = rawContent.length > 150 ? rawContent.substring(0, 150) + '...' : rawContent;
 
         // 入れ子カードはこれ以上展開しない（無限再帰防止）簡易フォーマット
         let contentHtml = MyNostrUtils.escapeHtml(shortContent).replace(/\n/g, '<br>');
-        contentHtml = MyNostrUtils.linkify(contentHtml, { expandMedia: false });
+        contentHtml = MyNostrUtils.linkify(contentHtml, { expandMedia: false, hashtag: 'kensaku' });
 
         return `
         <a href="?id=${nip19Id}" class="quote-link">

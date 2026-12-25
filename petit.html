@@ -1036,8 +1036,12 @@
 
                     const isNew = !s.visibleEventIds.has(event.id);
                     s.visibleEventIds.add(event.id);
-                    this._updateCursor(s, event.created_at);
-                    this._updateTimeRange(s, event.created_at);
+                    // followingタブの時間範囲・カーソルは自分の投稿では伸ばさない
+                    const isOwnPostInFollowing = tab === 'following' && event.pubkey === window.nostrAuth?.pubkey;
+                    if (!isOwnPostInFollowing) {
+                        this._updateCursor(s, event.created_at);
+                        this._updateTimeRange(s, event.created_at);
+                    }
                     return isNew;
                 }
 

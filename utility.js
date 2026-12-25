@@ -251,10 +251,20 @@ parseUrl(url, options = { expandMedia: false }) {
     },
 
     // linkify も options を受け取る
+    // options.hashtag: 'kensaku'（kensaku.htmlのtタグ検索へ）/ 'ehagaki'（ehagakiモーダルを#タグ入りで開く）
     linkify(text, options = { expandMedia: false }) {
-        const combinedRegex = /(https?:\/\/[\w/:%#\$&\?\(\)~\.=\+\-;\*!@]+)|(nostr:[a-z0-9]+1[a-z0-9]+)/gi;
+        const combinedRegex = /(https?:\/\/[\w/:%#\$&\?\(\)~\.=\+\-;\*!@]+)|(nostr:[a-z0-9]+1[a-z0-9]+)|(?<=^|[\s>])#([\p{L}\p{N}_]+)/giu;
 
-        return text.replace(combinedRegex, (match) => {
+        return text.replace(combinedRegex, (match, url, nostrRef, hashtag) => {
+            if (hashtag) {
+                if (options.hashtag === 'ehagaki') {
+                    return `<a href="#" class="hashtag-link" onclick="window.ehagakiManager?.open({ content: '#${hashtag} ' }); return false;">#${hashtag}</a>`;
+                }
+                if (options.hashtag === 'kensaku') {
+                    return `<a href="./kensaku.html?tag=${encodeURIComponent(hashtag)}" target="_blank" rel="noreferrer" class="hashtag-link">#${hashtag}</a>`;
+                }
+                return match;
+            }
             if (match.toLowerCase().startsWith("nostr:")) {
                 const nip19 = match.substring(6);
                 return `<a href="https://ompomz.github.io/flowgazer/tweet?id=${nip19}" target="_blank" rel="noreferrer" class="nostr-ref">nostr:${nip19.substring(0, 10)}...</a>`;
@@ -275,6 +285,7 @@ parseUrl(url, options = { expandMedia: false }) {
             const style = document.createElement('style');
             style.id = 'my-nostr-modal-style';
             style.textContent = `
+                .hashtag-link { color: #66B3FF; text-decoration: none; }
                 .modal { display:none; position:fixed; z-index:9999; left:0; top:0; width:100%; height:100%; overflow:auto; background-color:rgba(0,0,0,0.2); backdrop-filter:blur(5px); -webkit-backdrop-filter:blur(5px); }
                 .modal-content { margin:auto; display:flex; align-items:center; justify-content:center; width:100%; height:100%; position:relative; }
                 .modal-image { max-width:90%; max-height:90svh; object-fit:contain; }
