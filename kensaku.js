@@ -406,7 +406,9 @@
         const normalReady = connectNormalRelay(normalRelay);
 
         try {
-            const { events, error } = await querySearchRelay(searchRelay, filter, allowedKinds);
+            // searchフィールドが無い検索（#タグだけ等）は検索用リレーに拒否されることがあるので通常リレーへ
+            const targetRelay = filter.search ? searchRelay : normalRelay;
+            const { events, error } = await querySearchRelay(targetRelay, filter, allowedKinds);
             if (seq !== searchSeq) return;
 
             events.sort((a, b) => b.created_at - a.created_at);
