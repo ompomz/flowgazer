@@ -169,28 +169,29 @@ class ViewState {
     const isNew = !tabState.visibleEventIds.has(event.id);
     tabState.visibleEventIds.add(event.id);
 
-    // followingタブの時間範囲・カーソルは自分の投稿では伸ばさない
-    // （表示判定は今まで通り自分も含めるので、エアリプは追える）
+    // followingタブでは、自分の投稿で古い側（oldest / cursor.until）は伸ばさない
+    // （自分の投稿履歴が下に引っ張らない・loadmoreはフォロー中の人基準）。
+    // 新しい側（newest / cursor.since）は伸ばすので、ツイート直後も一番上に出る。
+    // 表示判定は今まで通り自分も含めるので、エアリプは追える。
     const isOwnPostInFollowing = tab === 'following' && event.pubkey === window.nostrAuth?.pubkey;
-    if (!isOwnPostInFollowing) {
-      this._updateCursor(tabState, event.created_at);
-      this._updateTimeRange(tabState, event.created_at);
-    }
+    this._updateCursor(tabState, event.created_at, isOwnPostInFollowing);
+    this._updateTimeRange(tabState, event.created_at, isOwnPostInFollowing);
 
     return isNew;
   }
 
-  _updateCursor(tabState, created_at) {
+  _updateCursor(tabState, created_at, newestOnly = false) {
     if (!tabState.cursor) {
-      tabState.cursor = { until: created_at, since: created_at };
+      // newestOnly（followingタブの自分の投稿）が最初の場合、古い側は未確定のままにする
+      tabState.cursor = { until: newestOnly ? Infinity : created_at, since: created_at };
       return;
     }
-    if (created_at < tabState.cursor.until) tabState.cursor.until = created_at;
+    if (!newestOnly && created_at < tabState.cursor.until) tabState.cursor.until = created_at;
     if (created_at > tabState.cursor.since) tabState.cursor.since = created_at;
   }
 
-  _updateTimeRange(tabState, created_at) {
-    if (!tabState.timeRange.oldest || created_at < tabState.timeRange.oldest) {
+  _updateTimeRange(tabState, created_at, newestOnly = false) {
+    if (!newestOnly && (!tabState.timeRange.oldest || created_at < tabState.timeRange.oldest)) {
       tabState.timeRange.oldest = created_at;
     }
     if (!tabState.timeRange.newest || created_at > tabState.timeRange.newest) {
@@ -360,7 +361,7 @@ class ViewState {
 
   getOldestTimestamp(tab) {
     const cursor = this.tabs[tab]?.cursor;
-    return cursor?.until || Math.floor(Date.now() / 1000);
+    return (cursor?.until && Number.isFinite(cursor.until)) ? cursor.until : Math.floor(Date.now() / 1000);
   }
 
   updateTabCursor(tab, newUntil) {
