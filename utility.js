@@ -285,6 +285,7 @@ parseUrl(url, options = { expandMedia: false }) {
             const style = document.createElement('style');
             style.id = 'my-nostr-modal-style';
             style.textContent = `
+                .hashtag-link { color: inherit; text-decoration: none; }
                 .modal { display:none; position:fixed; z-index:9999; left:0; top:0; width:100%; height:100%; overflow:auto; background-color:rgba(0,0,0,0.2); backdrop-filter:blur(5px); -webkit-backdrop-filter:blur(5px); }
                 .modal-content { margin:auto; display:flex; align-items:center; justify-content:center; width:100%; height:100%; position:relative; }
                 .modal-image { max-width:90%; max-height:90svh; object-fit:contain; }
