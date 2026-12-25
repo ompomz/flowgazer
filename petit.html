@@ -1036,23 +1036,21 @@
 
                     const isNew = !s.visibleEventIds.has(event.id);
                     s.visibleEventIds.add(event.id);
-                    // followingタブの時間範囲・カーソルは自分の投稿では伸ばさない
+                    // followingタブでは自分の投稿で古い側は伸ばさず、新しい側だけ伸ばす
                     const isOwnPostInFollowing = tab === 'following' && event.pubkey === window.nostrAuth?.pubkey;
-                    if (!isOwnPostInFollowing) {
-                        this._updateCursor(s, event.created_at);
-                        this._updateTimeRange(s, event.created_at);
-                    }
+                    this._updateCursor(s, event.created_at, isOwnPostInFollowing);
+                    this._updateTimeRange(s, event.created_at, isOwnPostInFollowing);
                     return isNew;
                 }
 
-                _updateCursor(s, t) {
-                    if (!s.cursor) { s.cursor = { until: t, since: t }; return; }
-                    if (t < s.cursor.until) s.cursor.until = t;
+                _updateCursor(s, t, newestOnly = false) {
+                    if (!s.cursor) { s.cursor = { until: newestOnly ? Infinity : t, since: t }; return; }
+                    if (!newestOnly && t < s.cursor.until) s.cursor.until = t;
                     if (t > s.cursor.since) s.cursor.since = t;
                 }
 
-                _updateTimeRange(s, t) {
-                    if (!s.timeRange.oldest || t < s.timeRange.oldest) s.timeRange.oldest = t;
+                _updateTimeRange(s, t, newestOnly = false) {
+                    if (!newestOnly && (!s.timeRange.oldest || t < s.timeRange.oldest)) s.timeRange.oldest = t;
                     if (!s.timeRange.newest || t > s.timeRange.newest) s.timeRange.newest = t;
                 }
 
@@ -1149,7 +1147,8 @@
 
                 // ----- カーソル -----
                 getOldestTimestamp(tab) {
-                    return this.tabs[tab]?.cursor?.until || Math.floor(Date.now() / 1000);
+                    const until = this.tabs[tab]?.cursor?.until;
+                    return (until && Number.isFinite(until)) ? until : Math.floor(Date.now() / 1000);
                 }
 
                 updateTabCursor(tab, newUntil) {
