@@ -166,17 +166,18 @@ class ViewState {
     const tabState = this.tabs[tab];
     if (!tabState) return false;
 
-    if (tabState.visibleEventIds.has(event.id)) {
+    const isNew = !tabState.visibleEventIds.has(event.id);
+    tabState.visibleEventIds.add(event.id);
+
+    // followingタブの時間範囲・カーソルは自分の投稿では伸ばさない
+    // （表示判定は今まで通り自分も含めるので、エアリプは追える）
+    const isOwnPostInFollowing = tab === 'following' && event.pubkey === window.nostrAuth?.pubkey;
+    if (!isOwnPostInFollowing) {
       this._updateCursor(tabState, event.created_at);
       this._updateTimeRange(tabState, event.created_at);
-      return false;
     }
 
-    tabState.visibleEventIds.add(event.id);
-    this._updateCursor(tabState, event.created_at);
-    this._updateTimeRange(tabState, event.created_at);
-
-    return true;
+    return isNew;
   }
 
   _updateCursor(tabState, created_at) {
