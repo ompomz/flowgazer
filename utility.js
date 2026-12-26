@@ -251,7 +251,7 @@ parseUrl(url, options = { expandMedia: false }) {
     },
 
     // linkify も options を受け取る
-    // options.hashtag: 'kensaku'（kensaku.htmlのtタグ検索へ）/ 'ehagaki'（ehagakiモーダルを#タグ入りで開く）
+    // options.hashtag: 'kensaku'（kensaku.htmlのtタグ検索へ）/ 'ehagaki'（ehagakiモーダルを#タグ入りで開く）/ 'ehagaki-link'（ehagakiを別タブで#タグ入りで開く）
     linkify(text, options = { expandMedia: false }) {
         const combinedRegex = /(https?:\/\/[\w/:%#\$&\?\(\)~\.=\+\-;\*!@]+)|(nostr:[a-z0-9]+1[a-z0-9]+)|(?<=^|[\s>])#([\p{L}\p{N}_]+)/giu;
 
@@ -259,6 +259,9 @@ parseUrl(url, options = { expandMedia: false }) {
             if (hashtag) {
                 if (options.hashtag === 'ehagaki') {
                     return `<a href="#" class="hashtag-link" onclick="window.ehagakiManager?.open({ content: '#${hashtag} ' }); return false;">#${hashtag}</a>`;
+                }
+                if (options.hashtag === 'ehagaki-link') {
+                    return `<a href="https://lokuyow.github.io/ehagaki/?content=${encodeURIComponent('#' + hashtag + ' ')}" target="_blank" rel="noreferrer" class="hashtag-link">#${hashtag}</a>`;
                 }
                 if (options.hashtag === 'kensaku') {
                     return `<a href="./kensaku.html?tag=${encodeURIComponent(hashtag)}" target="_blank" rel="noreferrer" class="hashtag-link">#${hashtag}</a>`;
