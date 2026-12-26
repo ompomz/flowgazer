@@ -436,6 +436,7 @@
                     <option value="wss://x.kojira.io/">
                 </datalist>
             </div>
+            <span id="normal-relay-note" style="display:none; font-size:0.8rem;">（searchが無いときはこのリレーから取得します）</span>
 
             <!-- オプションが開いているときだけ表示される詳細 -->
             <div class="options-panel" id="options-panel">
@@ -544,7 +545,6 @@
 
             <div class="row">
                 <label for="normal-relay">ふぁぼりつ先</label>
-                <span id="normal-relay-note" style="display:none; font-size:0.8rem;">（searchが無いときはこのリレーから取得します）</span>
                 <input type="text" id="normal-relay" list="relay-suggestions" placeholder="wss://...">
                 <datalist id="relay-suggestions">
                     <option value="wss://r.kojira.io/">
