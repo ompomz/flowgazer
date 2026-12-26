@@ -169,6 +169,12 @@ class ViewState {
     const isNew = !tabState.visibleEventIds.has(event.id);
     tabState.visibleEventIds.add(event.id);
 
+    // 引用先として先に取得されていたイベントが正式にタブへ登録されたら印を外す
+    if (!event._referenceOnly) {
+      const stored = window.dataStore?.getEvent?.(event.id);
+      if (stored?._referenceOnly) delete stored._referenceOnly;
+    }
+
     // followingタブでは、自分の投稿で古い側（oldest / cursor.until）は伸ばさない
     // （自分の投稿履歴が下に引っ張らない・loadmoreはフォロー中の人基準）。
     // 新しい側（newest / cursor.since）は伸ばすので、ツイート直後も一番上に出る。
@@ -248,6 +254,7 @@ class ViewState {
     };
 
     if (!kindFilters[tab]?.includes(event.kind)) return false;
+    if (event._referenceOnly) return false; // 引用先として取得しただけのイベントは単体表示しない
 
     switch (tab) {
       case 'global': return true;

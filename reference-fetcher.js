@@ -92,6 +92,8 @@ class ReferenceFetcher {
         if (!event || !idSet.has(event.id)) return;    // 要求していないイベントは弾く
         this._storing = true;
         try {
+          // 引用先として取得しただけのイベント。タブの時間範囲を伸ばさないよう印を付ける
+          event._referenceOnly = true;
           if (window.dataStore.addEvent(event)) window.profileFetcher?.request(event.pubkey);
         } finally {
           this._storing = false;

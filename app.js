@@ -582,6 +582,7 @@ class FlowgazerApp {
     // following タブに登録する（追加ネットワークリクエスト不要）
     let retroCount = 0;
     for (const event of window.dataStore.getAllEvents()) {
+      if (event._referenceOnly) continue; // 引用先として取得しただけの古い投稿で時間範囲を伸ばさない
       if ([1, 6, 42, 1111].includes(event.kind) && followingSet.has(event.pubkey)) {
         window.viewState.addHistoryEventToTab(event, 'following');
         retroCount++;
