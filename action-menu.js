@@ -521,7 +521,6 @@
                 .lp-menu.circular .lp-item[data-action="quote"] { top: 0; left: 3rem; color: #666666; }
                 .lp-menu.circular .lp-item[data-action="reply"] { top: 3rem; left: 0; color: #66b3ff; }
                 .lp-menu.circular .lp-item.selected { background: #fff; transform: scale(1.06); }
-                .is-favored { border-right: 5px solid #ffeb3b; }
             `;
             document.head.appendChild(style);
 

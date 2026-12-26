@@ -437,6 +437,7 @@
                 : (isAppend
                     ? `表示中: ${currentEvents.length} 件（今回 +${addedEvents.length} 件）`
                     : `検索完了: ${currentEvents.length} 件`);
+            if (!filter.search) msg += `（searchが無いため ${normalRelay} より取得しました）`;
             if (error) msg += `（途中で終了: ${error.message}）`;
             setStatus(msg);
 
