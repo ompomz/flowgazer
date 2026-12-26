@@ -332,7 +332,8 @@ class ViewState {
     }
 
     const forbiddenWords = window.app?.forbiddenWords || [];
-    if ((tab === 'global' || tab === 'following') && forbiddenWords.length > 0) {
+    // NGワードはglobalだけ。followingは自分で選んだ人たちなので消さない
+    if (tab === 'global' && forbiddenWords.length > 0) {
       events = events.filter(ev => {
         if (!isTextNote(ev)) return true;
         const content = ev.content.toLowerCase();

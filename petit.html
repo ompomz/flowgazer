@@ -1128,7 +1128,8 @@
                     if (isMain && !showKind42) events = events.filter(ev => ev.kind !== 42);
 
                     const forbidden = app.forbiddenWords;
-                    if (isMain && forbidden.length > 0) {
+                    // NGワードはglobalだけ。followingは自分で選んだ人たちなので消さない
+                    if (tab === 'global' && forbidden.length > 0) {
                         const lowered = forbidden.map(w => w.toLowerCase());
                         events = events.filter(ev => {
                             if (!isTextNote(ev)) return true;
