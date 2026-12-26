@@ -559,7 +559,7 @@
             if (summary !== null) {
                 contentSpan.textContent = summary;
             } else {
-                contentSpan.innerHTML = MyNostrUtils.linkify(MyNostrUtils.escapeHtml(ev.content), { expandMedia: false, hashtag: 'kensaku' });
+                contentSpan.innerHTML = MyNostrUtils.linkify(MyNostrUtils.escapeHtml(ev.content), { expandMedia: false, hashtag: 'ehagaki-link' });
             }
 
             li.appendChild(timeSpan);
