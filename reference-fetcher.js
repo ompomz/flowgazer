@@ -22,7 +22,15 @@ class ReferenceFetcher {
   /** dataStore.onEventAdded から呼ばれる */
   scan(event) {
     if (this._storing) return;
-    if (!event?.content || !this.SCAN_KINDS.has(event.kind)) return;
+    if (!event) return;
+
+    // kind:6,16（リポスト）: 元イベントを取得する
+    if (event.kind === 6 || event.kind === 16) {
+      this._scanRepost(event);
+      return;
+    }
+
+    if (!event.content || !this.SCAN_KINDS.has(event.kind)) return;
 
     const matches = event.content.match(this.NIP19_REGEX);
     if (!matches) return;
@@ -39,6 +47,33 @@ class ReferenceFetcher {
       } catch (e) { /* デコード失敗は無視 */ }
     }
     if (added) this.scheduleFlush();
+  }
+
+  _scanRepost(event) {
+    const targetId = event.tags?.find(t => t[0] === 'e' && t[1])?.[1];
+    if (!targetId || window.dataStore.getEvent(targetId)) return;
+
+    // kind:6 の content に元イベントのJSONが入っている場合はリレーに問い合わせない
+    if (event.kind === 6 && event.content) {
+      try {
+        const original = JSON.parse(event.content);
+        if (original?.id === targetId && original.pubkey && Array.isArray(original.tags)) {
+          if (window.NostrTools?.verifyEvent && !window.NostrTools.verifyEvent(original)) return;
+          original._referenceOnly = true;
+          this._storing = true;
+          try {
+            if (window.dataStore.addEvent(original)) window.profileFetcher?.request(original.pubkey);
+          } finally {
+            this._storing = false;
+          }
+          return;
+        }
+      } catch (e) { /* JSONでなければ通常取得へ */ }
+    }
+
+    if (this.attempted.has(targetId)) return;
+    this.queue.add(targetId);
+    this.scheduleFlush();
   }
 
   // 連続受信で後回しにならないよう、デバウンスではなくスロットル
