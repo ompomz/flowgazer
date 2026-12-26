@@ -437,6 +437,8 @@
                 : (isAppend
                     ? `表示中: ${currentEvents.length} 件（今回 +${addedEvents.length} 件）`
                     : `検索完了: ${currentEvents.length} 件`);
+            const note = document.getElementById('normal-relay-note');
+            if (note) note.style.display = filter.search ? 'none' : '';
             if (!filter.search) msg += `（searchが無いため ${normalRelay} より取得しました）`;
             if (error) msg += `（途中で終了: ${error.message}）`;
             setStatus(msg);
@@ -576,7 +578,18 @@
         if (moreWrapper) moreWrapper.style.display = currentEvents.length > 0 ? '' : 'none';
     }
 
-    // 今の検索条件をクエリにしたシェアリンクを作る（ふぁぼりつ先リレーは含めない）
+    // 今の入力でsearch（本文検索）が使われるか
+    function willUseSearch() {
+        const keyword = document.getElementById('keyword')?.value.trim();
+        if (!keyword) return false;
+        const kindValue = document.getElementById('kind-select')?.value ?? '1,42';
+        if (kindValue === '') return true;
+        if (kindValue === 'client') return false;
+        return kindValue.split(',').map(Number).every(k => SEARCHABLE_KINDS.includes(k));
+    }
+
+    // 今の検索条件をクエリにしたシェアリンクを作る（ふぁぼりつ先リレーは含めない。
+    // searchが無い検索では検索先リレーも使われないので含めない）
     async function shareSearch() {
         const params = new URLSearchParams();
         const put = (key, id) => {
@@ -588,7 +601,7 @@
         put('author', 'author');
         put('since', 'since');
         put('until', 'until');
-        put('relay', 'search-relay');
+        if (willUseSearch()) put('relay', 'search-relay');
         const kindValue = document.getElementById('kind-select')?.value;
         if (kindValue !== undefined && kindValue !== '1,42') params.set('kind', kindValue);
         put('media', 'image-filter');
