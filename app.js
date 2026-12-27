@@ -269,9 +269,9 @@ class FlowgazerApp {
 
     window.actionMenu = new NostrActionMenu({
       menuStyle: 'circular',
-      clientTag: ['client', 'flowgazer', '31990:a19caaa8404721584746fb0e174cf971a94e0f51baaf4c4e8c6e54fa88985eaf:1755917022711', 'wss://relay.nostr.band/'],
+      clientTag: MyNostrUtils.clientTag(),
       getRelayUrl: () => {
-        return window.relayManager?.url || 'wss://r.kojira.io/';
+        return window.relayManager?.url || MyNostrUtils.DEFAULT_RELAY;
       },
       publish: async (event) => {
         return await window.relayManager?.publish(event);
@@ -312,7 +312,7 @@ class FlowgazerApp {
 
     // リレー接続
     const savedRelay = localStorage.getItem('relayUrl');
-    const defaultRelay = 'wss://r.kojira.io/';
+    const defaultRelay = MyNostrUtils.DEFAULT_RELAY;
     const relay = savedRelay || defaultRelay;
     await this.connectRelay(relay);
 
@@ -342,6 +342,7 @@ class FlowgazerApp {
     }
 
     this._ensureCustomEmojisLoaded();
+    MyNostrUtils.fetchMyRelaySuggestions(window.relayManager, myPubkey);
 
     console.log('✅ flowgazer起動完了');
   }
@@ -426,6 +427,8 @@ class FlowgazerApp {
     this.tabDataFetched.following = false;
     this.tabDataFetched.myposts = false;
     this.tabDataFetched.likes = false;
+
+    MyNostrUtils.fetchMyRelaySuggestions(window.relayManager, myPubkey);
 
     // フォローリスト取得 → 確定後に Stream Phase 再起動（fetchInitialData内で行う）
     this.fetchInitialData();
@@ -1574,7 +1577,7 @@ class FlowgazerApp {
         event.tags.push(['e', channelId, window.relayManager.url || '', 'root']);
       }
 
-      event.tags.push(['client', 'flowgazer', '31990:a19caaa8404721584746fb0e174cf971a94e0f51baaf4c4e8c6e54fa88985eaf:1755917022711', 'wss://relay.nostr.band/']);
+      event.tags.push(MyNostrUtils.clientTag());
 
       // 3. 署名
       const signed = await window.nostrAuth.signEvent(event, tempNsec);

@@ -7,7 +7,7 @@
 
   console.log('🚀 okkake.js loaded');
 
-  const DEFAULT_RELAY = 'wss://r.kojira.io/';
+  const DEFAULT_RELAY = MyNostrUtils.DEFAULT_RELAY;
   const TARGET_KINDS = [1, 1111];
   const NEWER_STEPS_SEC = [900, 1800, 3600];
 
@@ -33,11 +33,13 @@
   window.eventBus?.on(window.EVENTS?.AUTH_LOGIN_COMPLETED, ({ pubkey, onComplete }) => {
     console.log('📨 ログイン完了通知を受信:', pubkey.substring(0, 8) + '...');
     ensureCustomEmojisLoaded();
+    MyNostrUtils.fetchMyRelaySuggestions(relayManager, pubkey);
     onComplete?.();
   });
 
   window.eventBus?.on(window.EVENTS?.RELAY_CONNECTED, () => {
     ensureCustomEmojisLoaded();
+    if (window.nostrAuth?.pubkey) MyNostrUtils.fetchMyRelaySuggestions(relayManager, window.nostrAuth.pubkey);
   });
 
   /* ---------- 共通アクションメニュー ---------- */

@@ -195,7 +195,7 @@
         }
 
         .event.event-liked {
-            border-right: .3rem solid #ffeb3b;
+            border-right-color: #ffeb3b;
         }
 
         .time,
@@ -436,7 +436,6 @@
                     <option value="wss://x.kojira.io/">
                 </datalist>
             </div>
-            <span id="normal-relay-note" style="display:none; font-size:0.8rem;">（searchが無いときはこのリレーから取得します）</span>
 
             <!-- オプションが開いているときだけ表示される詳細 -->
             <div class="options-panel" id="options-panel">
@@ -546,16 +545,9 @@
             <div class="row">
                 <label for="normal-relay">ふぁぼりつ先</label>
                 <input type="text" id="normal-relay" list="relay-suggestions" placeholder="wss://...">
-                <datalist id="relay-suggestions">
-                    <option value="wss://r.kojira.io/">
-                    <option value="wss://yabu.me/">
-                    <option value="wss://nostr.compile-error.net/">
-                    <option value="wss://relay-jp.nostr.wirednet.jp/">
-                    <option value="wss://relay.damus.io/">
-                    <option value="wss://nos.lol/">
-                    <option value="wss://x.kojira.io/">
-                </datalist>
+                <datalist id="relay-suggestions" data-relay-suggestions></datalist>
             </div>
+            <span id="normal-relay-note" style="display:none; font-size:0.8rem;">（searchが無いときはこのリレーから取得します）</span>
 
             <div class="button-row">
                 <span class="settings-label">ダークモード</span>

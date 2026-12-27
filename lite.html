@@ -252,7 +252,7 @@
     }
 
     .event-liked {
-      border-right: .3rem solid var(--primary);
+      border-right-color: var(--primary);
     }
 
     .npub-link,
@@ -381,15 +381,7 @@
     <div class="flex-container">
       <button onclick="showAuthUI()">🔑</button>
       <input id="relay-url" type="text" list="relay-suggestions">
-      <datalist id="relay-suggestions">
-        <option value="wss://r.kojira.io/">
-        <option value="wss://yabu.me/">
-        <option value="wss://nostr.compile-error.net/">
-        <option value="wss://relay-jp.nostr.wirednet.jp/">
-        <option value="wss://relay.damus.io/">
-        <option value="wss://nos.lol/">
-        <option value="wss://relay.nostr.band/">
-      </datalist>
+      <datalist id="relay-suggestions" data-relay-suggestions></datalist>
       <button id="subscribe-relay">connect</button>
     </div>
     <div class="between-container">
