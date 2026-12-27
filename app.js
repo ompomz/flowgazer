@@ -342,7 +342,7 @@ class FlowgazerApp {
     }
 
     this._ensureCustomEmojisLoaded();
-    MyNostrUtils.fetchMyRelaySuggestions(window.relayManager, myPubkey);
+    MyNostrUtils.fetchMyRelaySuggestions(window.relayManager, window.nostrAuth.pubkey);
 
     console.log('✅ flowgazer起動完了');
   }
