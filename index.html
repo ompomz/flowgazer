@@ -245,7 +245,7 @@
         }
 
         .event-liked {
-            border-right: .3rem solid gold;
+            border-right-color: gold;
         }
 
         .npub-link,
@@ -417,15 +417,7 @@
             <div id="advanced-settings" style="width: 100%; margin:-0.25rem 0;" class="hidden">
                 <div class="flex-container">
                     <input id="relay-url" type="text" list="relay-suggestions" placeholder="wss://...">
-                    <datalist id="relay-suggestions">
-                        <option value="wss://r.kojira.io/">
-                        <option value="wss://yabu.me/">
-                        <option value="wss://nostr.compile-error.net/">
-                        <option value="wss://relay-jp.nostr.wirednet.jp/">
-                        <option value="wss://relay.damus.io/">
-                        <option value="wss://nos.lol/">
-                        <option value="wss://relay.primal.net/">
-                    </datalist>
+                    <datalist id="relay-suggestions" data-relay-suggestions data-extra-relay="wss://relay.primal.net/"></datalist>
                     <button id="subscribe-relay">接続</button>
                 </div>
 

@@ -89,7 +89,7 @@
     }
 
     .event.event-liked {
-      border-right: .3rem solid #ffeb3b;
+      border-right-color: #ffeb3b;
     }
 
     .time,
@@ -355,15 +355,7 @@
     <div class="flex-container">
       <input type="text" id="eventId" placeholder="nevent...">
       <input type="text" id="relay" list="relay-suggestions" placeholder="wss://...">
-      <datalist id="relay-suggestions">
-        <option value="wss://r.kojira.io/">
-        <option value="wss://yabu.me/">
-        <option value="wss://nostr.compile-error.net/">
-        <option value="wss://relay-jp.nostr.wirednet.jp/">
-        <option value="wss://relay.damus.io/">
-        <option value="wss://nos.lol/">
-        <option value="wss://relay.nostr.band/">
-      </datalist>
+      <datalist id="relay-suggestions" data-relay-suggestions data-extra-relay="wss://relay.nostr.band/"></datalist>
       <input type="text" id="pubkey" placeholder="npub...">
       <div class="button-row">
         <button id="load">取得</button>

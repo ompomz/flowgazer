@@ -2,6 +2,67 @@
  * Nostr自分用ユーティリティライブラリ
  */
 const MyNostrUtils = {
+    // --- 0. 共通定数 ---
+    DEFAULT_RELAY: 'wss://r.kojira.io/',
+    // 各ページ共通のリレー候補。ページ固有の候補は datalist の data-extra-relay に置く
+    // （index/index2/kit-ten: relay.primal.net、lite/okkake: relay.nostr.band）。
+    RELAY_SUGGESTIONS: [
+        'wss://r.kojira.io/',
+        'wss://yabu.me/',
+        'wss://nostr.compile-error.net/',
+        'wss://relay-jp.nostr.wirednet.jp/',
+        'wss://relay.damus.io/',
+        'wss://nos.lol/'
+    ],
+    _CLIENT_TAG: ['client', 'flowgazer', '31990:a19caaa8404721584746fb0e174cf971a94e0f51baaf4c4e8c6e54fa88985eaf:1755917022711', 'wss://relay.nostr.band/'],
+    // 署名時に書き換えられても元が汚れないようコピーを返す
+    clientTag() { return [...this._CLIENT_TAG]; },
+    _relayListFetchedFor: new Set(),
+
+    // data-relay-suggestions を持つ datalist に共通候補+ページ固有候補を入れる
+    initRelaySuggestions() {
+        document.querySelectorAll('datalist[data-relay-suggestions]').forEach(list => {
+            const extra = list.dataset.extraRelay ? [list.dataset.extraRelay] : [];
+            this._appendRelayOptions(list, [...this.RELAY_SUGGESTIONS, ...extra]);
+        });
+    },
+    _appendRelayOptions(list, urls) {
+        const seen = new Set([...list.options].map(o => o.value.replace(/\/+$/, '')));
+        urls.forEach(url => {
+            if (!url || seen.has(url.replace(/\/+$/, ''))) return;
+            seen.add(url.replace(/\/+$/, ''));
+            const opt = document.createElement('option');
+            opt.value = url;
+            list.appendChild(opt);
+        });
+    },
+    // サインイン時に kind:10002 を既存接続で取得し、候補に追加する（新規接続は作らない）
+    fetchMyRelaySuggestions(relayManager, pubkey) {
+        const list = document.querySelector('datalist[data-relay-suggestions]');
+        if (!list || !relayManager || !pubkey) return;
+        const key = `${pubkey}@${relayManager.url || ''}`;
+        if (this._relayListFetchedFor.has(key)) return;
+        this._relayListFetchedFor.add(key);
+        let done = false;
+        const finish = () => {
+            if (done) return;
+            done = true;
+            clearTimeout(timer);
+            relayManager.unsubscribe('my-relay-list');
+        };
+        const timer = setTimeout(finish, 8000);
+        const ok = relayManager.subscribe('my-relay-list', { kinds: [10002], authors: [pubkey], limit: 1 }, (type, event) => {
+            if (type === 'EVENT' && event) {
+                const urls = event.tags.filter(t => t[0] === 'r' && t[1]).map(t => t[1]);
+                this._appendRelayOptions(list, urls);
+                finish();
+            } else if (type === 'EOSE') {
+                finish();
+            }
+        });
+        if (!ok) { this._relayListFetchedFor.delete(key); finish(); }
+    },
+
     // --- 1. 識別子・デコード系 ---
 
     /**
@@ -289,6 +350,7 @@ parseUrl(url, options = { expandMedia: false }) {
             style.id = 'my-nostr-modal-style';
             style.textContent = `
                 .hashtag-link { color: #66B3FF; text-decoration: none; }
+                .event-liked { border-right-width: .3rem; border-right-style: solid; }
                 .modal { display:none; position:fixed; z-index:9999; left:0; top:0; width:100%; height:100%; overflow:auto; background-color:rgba(0,0,0,0.2); backdrop-filter:blur(5px); -webkit-backdrop-filter:blur(5px); }
                 .modal-content { margin:auto; display:flex; align-items:center; justify-content:center; width:100%; height:100%; position:relative; }
                 .modal-image { max-width:90%; max-height:90svh; object-fit:contain; }
@@ -351,7 +413,8 @@ parseUrl(url, options = { expandMedia: false }) {
 
 // utility.js が読み込まれたら自動で初期化を実行
 if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', () => MyNostrUtils.initModal());
+    document.addEventListener('DOMContentLoaded', () => { MyNostrUtils.initModal(); MyNostrUtils.initRelaySuggestions(); });
 } else {
     MyNostrUtils.initModal();
+    MyNostrUtils.initRelaySuggestions();
 }

@@ -13,16 +13,16 @@
     // 定数
     // ========================================
     const CONFIG = Object.freeze({
-        FALLBACK_RELAYS: ['wss://r.kojira.io/', 'wss://nos.lol/'],
+        FALLBACK_RELAYS: [MyNostrUtils.DEFAULT_RELAY, 'wss://nos.lol/'],
         DEFAULT_PROFILE_IMAGE: 'https://ompomz.github.io/favicon.ico',
         MAX_HINT_RELAYS: 3,
 
         // 本体(flowgazer)と同じclientタグ（NIP-89 アプリ参照）
-        CLIENT_TAG: ['client', 'flowgazer', '31990:a19caaa8404721584746fb0e174cf971a94e0f51baaf4c4e8c6e54fa88985eaf:1755917022711', 'wss://relay.nostr.band/'],
+        CLIENT_TAG: MyNostrUtils.clientTag(),
 
         // 本体のデフォルトリレー（app.js の初期値と同じ）。
         // 本体ですでにリレーを変更している場合は、共有されている localStorage の 'relayUrl' が優先される。
-        DEFAULT_MAIN_RELAY: 'wss://r.kojira.io/'
+        DEFAULT_MAIN_RELAY: MyNostrUtils.DEFAULT_RELAY
     });
 
     // ========================================
