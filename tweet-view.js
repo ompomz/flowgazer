@@ -81,6 +81,157 @@
     // 本文フォーマット（エスケープ → linkify → 絵文字 → 引用カード展開）
     // ========================================
 
+
+    // ========================================
+    // YouTube埋め込み / OGPカード（ツイート詳細のみ）
+    // ========================================
+
+    function youtubeVideoId(urlStr) {
+        try {
+            const u = new URL(urlStr);
+            if (u.protocol !== 'https:' && u.protocol !== 'http:') return null;
+            const host = u.hostname.toLowerCase().replace(/^www\./, '');
+            let id = null;
+            if (host === 'youtu.be') {
+                id = u.pathname.split('/').filter(Boolean)[0] || null;
+            } else if (host === 'youtube.com' || host === 'm.youtube.com' || host === 'music.youtube.com' || host === 'youtube-nocookie.com') {
+                if (u.pathname === '/watch') {
+                    id = u.searchParams.get('v');
+                } else {
+                    const m = u.pathname.match(/^\/(?:shorts|live|embed|v)\/([^/?#]+)/);
+                    if (m) id = m[1];
+                }
+            }
+            return (id && /^[A-Za-z0-9_-]{6,20}$/.test(id)) ? id : null;
+        } catch (e) {
+            return null;
+        }
+    }
+
+    const ogpCache = new Map(); // url -> Promise<ogp|null>
+    let ogpObserverStarted = false;
+
+    function fetchOgp(url) {
+        if (ogpCache.has(url)) return ogpCache.get(url);
+        const promise = (async () => {
+            const controller = new AbortController();
+            const timer = setTimeout(() => controller.abort(), 5000);
+            try {
+                const res = await fetch(url, {
+                    signal: controller.signal,
+                    credentials: 'omit',
+                    referrerPolicy: 'no-referrer'
+                });
+                if (!res.ok) return null;
+                const type = res.headers.get('content-type') || '';
+                if (type && !/text\/html|application\/xhtml/i.test(type)) return null;
+                // 先頭512KBだけ読む（OGPはheadにある）
+                let htmlText = '';
+                if (res.body && res.body.getReader) {
+                    const reader = res.body.getReader();
+                    const decoder = new TextDecoder();
+                    let total = 0;
+                    while (total < 512 * 1024) {
+                        const { done, value } = await reader.read();
+                        if (done) break;
+                        total += value.byteLength;
+                        htmlText += decoder.decode(value, { stream: true });
+                    }
+                    try { await reader.cancel(); } catch (e) { /* noop */ }
+                } else {
+                    htmlText = (await res.text()).slice(0, 512 * 1024);
+                }
+                const doc = new DOMParser().parseFromString(htmlText, 'text/html');
+                const meta = (prop) => {
+                    const el = doc.querySelector(`meta[property="${prop}"], meta[name="${prop}"]`);
+                    return el ? (el.getAttribute('content') || '').trim() : '';
+                };
+                const title = meta('og:title');
+                const description = meta('og:description');
+                let image = meta('og:image');
+                if (image) {
+                    try {
+                        const imgUrl = new URL(image, res.url || url);
+                        image = (imgUrl.protocol === 'https:') ? imgUrl.href : '';
+                    } catch (e) {
+                        image = '';
+                    }
+                }
+                if (!title && !image) return null;
+                return { title, description, image };
+            } catch (e) {
+                // CORS等で取れない場合はリンクのままにする
+                return null;
+            } finally {
+                clearTimeout(timer);
+            }
+        })();
+        ogpCache.set(url, promise);
+        return promise;
+    }
+
+    function buildOgpCard(url, ogp) {
+        // 取得した文字列は textContent で入れる（XSS対策）
+        const card = document.createElement('a');
+        card.className = 'ogp-card';
+        card.href = url;
+        card.target = '_blank';
+        card.rel = 'noopener noreferrer';
+        if (ogp.image) {
+            const img = document.createElement('img');
+            img.className = 'ogp-card-image';
+            img.src = ogp.image;
+            img.alt = '';
+            img.loading = 'lazy';
+            img.referrerPolicy = 'no-referrer';
+            img.onerror = () => img.remove();
+            card.appendChild(img);
+        }
+        const body = document.createElement('div');
+        body.className = 'ogp-card-body';
+        if (ogp.title) {
+            const titleEl = document.createElement('div');
+            titleEl.className = 'ogp-card-title';
+            titleEl.textContent = ogp.title;
+            body.appendChild(titleEl);
+        }
+        if (ogp.description) {
+            const descEl = document.createElement('div');
+            descEl.className = 'ogp-card-description';
+            descEl.textContent = ogp.description;
+            body.appendChild(descEl);
+        }
+        try {
+            const hostEl = document.createElement('div');
+            hostEl.className = 'ogp-card-host';
+            hostEl.textContent = new URL(url).hostname;
+            body.appendChild(hostEl);
+        } catch (e) { /* noop */ }
+        card.appendChild(body);
+        return card;
+    }
+
+    function processOgpSlots() {
+        document.querySelectorAll('.ogp-slot:not([data-ogp-done])').forEach(slot => {
+            slot.setAttribute('data-ogp-done', '1');
+            const url = slot.getAttribute('data-ogp-url');
+            if (!url) { slot.remove(); return; }
+            fetchOgp(url).then(ogp => {
+                if (!slot.isConnected) return;
+                if (ogp) slot.replaceWith(buildOgpCard(url, ogp));
+                else slot.remove();
+            });
+        });
+    }
+
+    // formatPostContent はHTML文字列を返すため、DOMに入った後でOGPスロットを処理する
+    function ensureOgpObserver() {
+        if (ogpObserverStarted) return;
+        ogpObserverStarted = true;
+        const observer = new MutationObserver(() => processOgpSlots());
+        observer.observe(document.body, { childList: true, subtree: true });
+    }
+
     async function formatPostContent(content, tags, options) {
         const opts = { hashtag: 'kensaku', ...(options || { expandMedia: true }) };
         let html = MyNostrUtils.escapeHtml(content || '');
@@ -98,6 +249,41 @@
         // 表示テキストからIDを取り出すと壊れる。hrefのクエリに完全なIDが入っているのでそちらを使う。
         const temp = document.createElement('div');
         temp.innerHTML = html;
+
+        // ツイート詳細（メディア展開あり）のみ: YouTube埋め込みとOGPカード
+        if (opts.expandMedia) {
+            let ogpCount = 0;
+            Array.from(temp.querySelectorAll('a.nostr-ref')).forEach(link => {
+                const href = link.getAttribute('href') || '';
+                const text = link.textContent || '';
+                if (text.startsWith('nostr:') || link.hasAttribute('data-modal-url')) return;
+                const ytId = youtubeVideoId(href);
+                if (ytId) {
+                    const wrapper = document.createElement('div');
+                    wrapper.className = 'youtube-embed';
+                    const iframe = document.createElement('iframe');
+                    iframe.src = `https://www.youtube-nocookie.com/embed/${ytId}`;
+                    iframe.title = 'YouTube video player';
+                    iframe.loading = 'lazy';
+                    iframe.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';
+                    iframe.allowFullscreen = true;
+                    iframe.referrerPolicy = 'strict-origin-when-cross-origin';
+                    wrapper.appendChild(iframe);
+                    link.replaceWith(wrapper);
+                    return;
+                }
+                // OGPは https の通常リンクだけ、1投稿あたり最大3件まで試す
+                if (ogpCount < 3 && /^https:\/\//i.test(href)) {
+                    ogpCount++;
+                    const slot = document.createElement('span');
+                    slot.className = 'ogp-slot';
+                    slot.setAttribute('data-ogp-url', href);
+                    link.after(slot);
+                    ensureOgpObserver();
+                }
+            });
+        }
+
         const nostrLinks = Array.from(temp.querySelectorAll('a.nostr-ref'));
         const tasks = nostrLinks.map(async (link) => {
             const text = link.textContent || '';

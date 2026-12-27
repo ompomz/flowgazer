@@ -287,8 +287,8 @@ parseUrl(url, options = { expandMedia: false }) {
             });
         }
 
-        const isImage = /\.(jpeg|jpg|gif|png|webp|avif|heic|svg)$/i.test(url);
-        const isVideo = /\.(mp4|webm|ogv|mov)$/i.test(url);
+        const isImage = /\.(jpeg|jpg|gif|png|webp|avif|heic|svg)([?#].*)?$/i.test(url);
+        const isVideo = /\.(mp4|webm|ogv|mov)([?#].*)?$/i.test(url);
 
         if (isImage || isVideo) {
             // オプションで「メディア展開」が有効な場合
@@ -353,6 +353,7 @@ parseUrl(url, options = { expandMedia: false }) {
                 .modal { display:none; position:fixed; z-index:9999; left:0; top:0; width:100%; height:100%; overflow:auto; background-color:rgba(0,0,0,0.2); backdrop-filter:blur(5px); -webkit-backdrop-filter:blur(5px); }
                 .modal-content { margin:auto; display:flex; align-items:center; justify-content:center; width:100%; height:100%; position:relative; }
                 .modal-image { max-width:90%; max-height:90svh; object-fit:contain; }
+                .modal-video { max-width:90%; max-height:90svh; }
                 .close-button { position:absolute; top:20px; right:30px; color:#fff; font-size:40px; font-weight:bold; cursor:pointer; transition:0.3s; z-index:10001; }
                 .close-button:hover { color:#ccc; }
             `;
@@ -372,6 +373,7 @@ parseUrl(url, options = { expandMedia: false }) {
                 <span class="close-button">&times;</span>
                 <div class="modal-content">
                     <img id="modal-image" class="modal-image" src="" alt="image">
+                    <video id="modal-video" class="modal-video" controls playsinline style="display:none;"></video>
                 </div>
             </div>
         `;
@@ -380,9 +382,18 @@ parseUrl(url, options = { expandMedia: false }) {
         const modal = document.getElementById('modal');
         const closeBtn = modal.querySelector('.close-button');
 
-        const closeModal = () => { modal.style.display = 'none'; };
+        const modalVideo = document.getElementById('modal-video');
+        const closeModal = () => {
+            modal.style.display = 'none';
+            if (modalVideo) {
+                modalVideo.pause();
+                modalVideo.removeAttribute('src');
+                modalVideo.load();
+            }
+        };
 
         closeBtn.onclick = closeModal;
+        // 動画プレイヤーの操作（再生/停止・シーク）で閉じないよう、動画自体のクリックは対象外
         modal.onclick = (e) => { if (e.target === modal || e.target.classList.contains('modal-content') || e.target.id === 'modal-image') closeModal(); };
 
         document.addEventListener('keydown', (e) => {
@@ -390,12 +401,28 @@ parseUrl(url, options = { expandMedia: false }) {
         });
 
         // 4. グローバル関数 openModal を定義（既存コードとの互換性のため）
-        window.openModal = (imageUrl) => {
+        window.openModal = (mediaUrl) => {
             const modalImg = document.getElementById('modal-image');
-            if (modal && modalImg) {
-                modalImg.src = imageUrl;
-                modal.style.display = 'block';
+            const modalVid = document.getElementById('modal-video');
+            if (!modal || !modalImg) return;
+            const isVideo = /\.(mp4|webm|ogv|mov)$/i.test(String(mediaUrl || '').split(/[?#]/)[0]);
+            if (isVideo && modalVid) {
+                // 自動再生はしない。controls で再生/停止・シークできる
+                modalImg.style.display = 'none';
+                modalImg.removeAttribute('src');
+                modalVid.src = mediaUrl;
+                modalVid.style.display = 'block';
+            } else {
+                if (modalVid) {
+                    modalVid.pause();
+                    modalVid.removeAttribute('src');
+                    modalVid.load();
+                    modalVid.style.display = 'none';
+                }
+                modalImg.src = mediaUrl;
+                modalImg.style.display = '';
             }
+            modal.style.display = 'block';
         };
     },
 

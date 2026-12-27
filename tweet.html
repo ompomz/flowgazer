@@ -386,6 +386,70 @@
             list-style-position: inside;
         }
 
+        /* --- YouTube埋め込み / OGPカード（ツイート詳細） --- */
+        .youtube-embed {
+            aspect-ratio: 16 / 9;
+            max-width: 100%;
+            margin: 0.5rem 0;
+        }
+
+        .youtube-embed iframe {
+            width: 100%;
+            height: 100%;
+            border: 0;
+            display: block;
+        }
+
+        .ogp-slot {
+            display: none;
+        }
+
+        a.ogp-card {
+            display: flex;
+            gap: 0.5rem;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            overflow: hidden;
+            margin: 0.5rem 0;
+            color: inherit;
+            text-decoration: none;
+            background: #fff;
+        }
+
+        a.ogp-card:hover {
+            border-color: #66b3ff;
+        }
+
+        .post-content img.ogp-card-image {
+            width: 6rem;
+            max-width: 6rem;
+            max-height: none;
+            object-fit: cover;
+            flex-shrink: 0;
+        }
+
+        .ogp-card-body {
+            padding: 0.5rem 0.5rem 0.5rem 0;
+            min-width: 0;
+        }
+
+        .ogp-card-title {
+            font-weight: bold;
+            font-size: 0.9rem;
+            overflow-wrap: break-word;
+        }
+
+        .ogp-card-description {
+            font-size: 0.8rem;
+            color: #666;
+            overflow-wrap: break-word;
+        }
+
+        .ogp-card-host {
+            font-size: 0.75rem;
+            color: #999;
+        }
+
         /* --- 投票(kind 1068) --- */
         .poll-options {
             display: flex;
