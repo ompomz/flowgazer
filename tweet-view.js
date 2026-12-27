@@ -250,8 +250,9 @@
         const temp = document.createElement('div');
         temp.innerHTML = html;
 
-        // ツイート詳細（メディア展開あり）のみ: YouTube埋め込みとOGPカード
-        if (opts.expandMedia) {
+        // ツイート詳細の本文のみ: YouTube埋め込みとOGPカードを有効にする
+        // （プロフィール自己紹介文では expandEmbeds: false で無効にし、通常リンク表示にする）
+        if (opts.expandMedia && opts.expandEmbeds !== false) {
             let ogpCount = 0;
             Array.from(temp.querySelectorAll('a.nostr-ref')).forEach(link => {
                 const href = link.getAttribute('href') || '';
@@ -1116,7 +1117,7 @@
         const { event: profileEvent, profile } = result;
 
         const npub = NostrTools.nip19.npubEncode(pubkey);
-        const aboutHtml = await formatPostContent(profile.about || '', profileEvent.tags);
+        const aboutHtml = await formatPostContent(profile.about || '', profileEvent.tags, { expandMedia: true, expandEmbeds: false });
 
         mainEventContainer.innerHTML = `
         <div class="profile-card">
