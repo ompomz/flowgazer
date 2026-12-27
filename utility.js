@@ -4,26 +4,25 @@
 const MyNostrUtils = {
     // --- 0. 共通定数 ---
     DEFAULT_RELAY: 'wss://r.kojira.io/',
-    // 各ページ共通のリレー候補。ページ固有の候補は datalist の data-extra-relay に置く
-    // （index/index2/kit-ten: relay.primal.net、lite/okkake: relay.nostr.band）。
+    // 各ページ共通のリレー候補（kensaku の検索先だけ固有候補）
     RELAY_SUGGESTIONS: [
         'wss://r.kojira.io/',
         'wss://yabu.me/',
         'wss://nostr.compile-error.net/',
         'wss://relay-jp.nostr.wirednet.jp/',
         'wss://relay.damus.io/',
-        'wss://nos.lol/'
+        'wss://nos.lol/',
+        'wss://relay.primal.net/'
     ],
     _CLIENT_TAG: ['client', 'flowgazer', '31990:a19caaa8404721584746fb0e174cf971a94e0f51baaf4c4e8c6e54fa88985eaf:1755917022711', 'wss://relay.nostr.band/'],
     // 署名時に書き換えられても元が汚れないようコピーを返す
     clientTag() { return [...this._CLIENT_TAG]; },
     _relayListFetchedFor: new Set(),
 
-    // data-relay-suggestions を持つ datalist に共通候補+ページ固有候補を入れる
+    // data-relay-suggestions を持つ datalist に共通候補を入れる
     initRelaySuggestions() {
         document.querySelectorAll('datalist[data-relay-suggestions]').forEach(list => {
-            const extra = list.dataset.extraRelay ? [list.dataset.extraRelay] : [];
-            this._appendRelayOptions(list, [...this.RELAY_SUGGESTIONS, ...extra]);
+            this._appendRelayOptions(list, this.RELAY_SUGGESTIONS);
         });
     },
     _appendRelayOptions(list, urls) {
