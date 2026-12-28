@@ -102,6 +102,12 @@
       margin: .5rem 0;
     }
 
+    .flex-column {
+      display: flex;
+      flex-direction: column;
+      gap: .25rem;
+    }
+
     .between-container {
       display: flex;
       align-items: center;
@@ -217,8 +223,7 @@
     }
 
     #subscribe-relay,
-    #show-settings,
-    #hide-settings,
+    #toggle-push-menu,
     #send-new-post {
       text-align: center;
       padding: 4px 0;
@@ -377,20 +382,21 @@
 
 
 
-  <div class="container">
-    <div class="flex-container">
-      <button onclick="showAuthUI()">🔑</button>
-      <input id="relay-url" type="text" list="relay-suggestions">
-      <datalist id="relay-suggestions" data-relay-suggestions></datalist>
-      <button id="subscribe-relay">connect</button>
-    </div>
-    <div class="between-container">
-      <a id="npub-link" class="npub-link" target="_blank"></a><span id="not-logged-in">ROM</span>
-      <button id="show-settings">option</button>
-      <button id="hide-settings" class="hidden">option</button>
-    </div>
+  <div id="push-menu" class="container" data-closed-margin="-13.5rem"
+    style="height: 16rem; padding-bottom: 0; margin-top: -13.5rem; background-color: var(--bg); transition: margin-top 0.4s ease; display: flex; flex-direction: column; justify-content: flex-end;">
 
-    <div id="advanced-settings" class="hidden">
+    <div id="menu-content" class="flex-column" style="display: none;">
+      <div class="flex-container">
+        <button onclick="showAuthUI()">🔑</button>
+        <input id="relay-url" type="text" list="relay-suggestions">
+        <datalist id="relay-suggestions" data-relay-suggestions></datalist>
+        <button id="subscribe-relay">connect</button>
+      </div>
+
+      <div class="between-container">
+        <a id="npub-link" class="npub-link" target="_blank"></a><span id="not-logged-in">ROM</span>
+      </div>
+
       <div>
         <label for="pre-wrap-toggle">line break</label>
         <input type="checkbox" id="pre-wrap-toggle">
@@ -430,19 +436,21 @@
         <select id="channel-list-selector" class="hidden">
           <option value="">select</option>
         </select>
+        <form onsubmit="return false;">
+          <input type="password" id="temp-nsec-input" autocomplete="nsec" placeholder="nsec">
+        </form>
       </div>
-
     </div>
 
-    <div class="flex-container">
+    <div class="flex-container" style="margin: 0.25rem 0 0 0;">
       <input type="text" name="username" autocomplete="username" class="hidden">
-      <form onsubmit="return false;">
-        <input type="password" id="temp-nsec-input" autocomplete="nsec" placeholder="nsec">
-      </form>
       <textarea id="new-post-content" placeholder=""></textarea>
       <button id="send-new-post">send</button>
+      <button id="toggle-push-menu">options</button>
     </div>
+  </div>
 
+  <div class="container">
     <div id="tab-buttons">
       <button id="tab-global" class="tab-button active">global</button>
       <button id="tab-following" class="tab-button">kind:3</button>

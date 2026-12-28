@@ -23,8 +23,8 @@ function createAuthUI() {
 
     const panel = document.createElement('div');
     panel.style.cssText = `
-        background: #fff; padding: 1.5rem; border-radius: 8px;
-        max-width: 400px; width: 90%; color: #666; font-size: .9rem;
+        background: var(--fg-surface, #fff); padding: 1.5rem; border-radius: 8px;
+        max-width: 400px; width: 90%; color: var(--fg-text, #666); font-size: .9rem;
         font-family: -apple-system, BlinkMacSystemFont, sans-serif;
     `;
 
@@ -537,6 +537,167 @@ function fgInjectSettingsStyle() {
             opacity: 0.5;
             cursor: default;
         }
+        /* ---- ダークモードの個別要素対応 ----
+           全ページCSSの完全な変数化は次工程。ここではダークで
+           読めない・白く浮く箇所を変数ベースで上書きする。
+           lite は固有変数（--bg/--surface/--border/--text）を
+           暗く差し替えるだけにして、色数の少なさを維持する。 */
+        html.fg-lite body.dark-mode {
+            --bg: #132639;
+            --surface: #1b263b;
+            --border: #33475f;
+            --text: #ccc;
+            --text-soft: #aaa;
+            --fg-bg: #132639;
+            --fg-surface: #1b263b;
+            --fg-text: #ccc;
+            --fg-border: #33475f;
+            --link: #4da3ff;
+            --panel: #1b263b;
+            --txt: #ccc;
+            --accent: #4da3ff;
+        }
+        /* load-header.js の body 指定（後勝ち）にも勝てるよう詳細度を上げる */
+        body.dark-mode {
+            background-color: var(--fg-bg);
+            color: var(--fg-text);
+        }
+        body.dark-mode input,
+        body.dark-mode textarea,
+        body.dark-mode select {
+            background-color: var(--fg-surface);
+            color: var(--fg-text);
+            border-color: var(--fg-border);
+        }
+        body.dark-mode input::placeholder,
+        body.dark-mode textarea::placeholder {
+            color: #888;
+        }
+        body.dark-mode li.event,
+        body.dark-mode .event {
+            border-top-color: var(--fg-border);
+        }
+        body.dark-mode a {
+            color: var(--link);
+        }
+        body.dark-mode .main-nav {
+            background-color: rgba(27, 38, 59, 0.92);
+        }
+        body.dark-mode .main-nav a {
+            color: var(--fg-text);
+        }
+        body.dark-mode .main-nav a:hover {
+            background-color: rgba(255, 255, 255, 0.08);
+            color: #fff;
+        }
+        body.dark-mode .main-nav a span {
+            color: #aaa;
+        }
+        body.dark-mode .site-title {
+            color: var(--fg-text);
+        }
+        body.dark-mode #push-menu {
+            background-color: var(--fg-bg) !important;
+        }
+        body.dark-mode #ehagaki-modal > div {
+            background: var(--fg-surface);
+        }
+        body.dark-mode .original-post-preview {
+            background-color: var(--fg-surface) !important;
+        }
+        /* 長押しメニュー（action-menu.js 生成） */
+        body.dark-mode .lp-menu:not(.circular) {
+            background: var(--fg-surface);
+        }
+        body.dark-mode .lp-menu:not(.circular) .lp-item {
+            color: var(--fg-text);
+        }
+        body.dark-mode .lp-menu:not(.circular) .lp-item:hover,
+        body.dark-mode .lp-menu:not(.circular) .lp-item.selected {
+            background-color: rgba(255, 255, 255, 0.08);
+        }
+        body.dark-mode .lp-menu.circular .lp-item {
+            background: var(--fg-surface);
+        }
+        body.dark-mode .lp-menu.circular .lp-item.selected {
+            background: var(--fg-surface);
+        }
+        /* 絵文字ピッカー（cusemo.js 生成、インラインstyleのため !important） */
+        body.dark-mode #emoji-picker-modal > div {
+            background: var(--fg-surface) !important;
+            color: var(--fg-text) !important;
+        }
+        /* index / kit-ten: 白文字の薄いボタンとタブ */
+        html.fg-page-index body.dark-mode .container button,
+        html.fg-page-kit-ten body.dark-mode .container button {
+            background-color: #33475f;
+            color: #eee;
+        }
+        html.fg-page-index body.dark-mode .tab-button.active,
+        html.fg-page-kit-ten body.dark-mode .tab-button.active {
+            background-color: var(--link);
+            color: #fff;
+        }
+        html.fg-page-index body.dark-mode #send-new-post,
+        html.fg-page-index body.dark-mode #subscribe-relay,
+        html.fg-page-index body.dark-mode #apply-filter,
+        html.fg-page-index body.dark-mode #clear-filter,
+        html.fg-page-kit-ten body.dark-mode #send-new-post,
+        html.fg-page-kit-ten body.dark-mode #subscribe-relay,
+        html.fg-page-kit-ten body.dark-mode #apply-filter,
+        html.fg-page-kit-ten body.dark-mode #clear-filter {
+            background-color: var(--accent);
+            color: #fff;
+        }
+        html.fg-page-index body.dark-mode #load-more,
+        html.fg-page-kit-ten body.dark-mode #load-more {
+            background-color: var(--link);
+            color: #fff;
+        }
+        /* tweet: カード類 */
+        html.fg-page-tweet body.dark-mode .related-post-card,
+        html.fg-page-tweet body.dark-mode .reaction-group,
+        html.fg-page-tweet body.dark-mode .profile-card,
+        html.fg-page-tweet body.dark-mode a.ogp-card,
+        html.fg-page-tweet body.dark-mode .channel-card,
+        html.fg-page-tweet body.dark-mode .generic-event-card,
+        html.fg-page-tweet body.dark-mode .fallback-card {
+            background-color: var(--fg-surface);
+            color: var(--fg-text);
+            border-color: var(--fg-border);
+        }
+        html.fg-page-tweet body.dark-mode .reaction-container {
+            background: rgba(255, 179, 193, 0.12);
+        }
+        html.fg-page-tweet body.dark-mode .repost-banner,
+        html.fg-page-tweet body.dark-mode .channel-context-banner {
+            background: rgba(124, 111, 224, 0.18);
+        }
+        html.fg-page-tweet body.dark-mode .chat-bubble,
+        html.fg-page-tweet body.dark-mode .generic-event-json,
+        html.fg-page-tweet body.dark-mode .fallback-json,
+        html.fg-page-tweet body.dark-mode .fallback-id-text,
+        html.fg-page-tweet body.dark-mode .fallback-relay-badge {
+            background: var(--fg-surface);
+            color: var(--fg-text);
+        }
+        html.fg-page-tweet body.dark-mode .ogp-card-description,
+        html.fg-page-tweet body.dark-mode .channel-about,
+        html.fg-page-tweet body.dark-mode .chat-meta {
+            color: #aaa;
+        }
+        html.fg-page-tweet body.dark-mode .chat-name,
+        html.fg-page-tweet body.dark-mode .fallback-title {
+            color: var(--fg-text) !important;
+        }
+        html.fg-page-tweet body.dark-mode .poll-vote-btn {
+            background: var(--fg-surface);
+        }
+        html.fg-page-tweet body.dark-mode .profile-image,
+        html.fg-page-tweet body.dark-mode .profile-picture,
+        html.fg-page-tweet body.dark-mode .chat-avatar {
+            background: var(--fg-surface);
+        }
     `;
     document.head.appendChild(style);
 }
@@ -574,6 +735,7 @@ function createSettingsUI() {
     if (document.getElementById('fg-settings-built')) return;
 
     const lite = fgIsLite();
+    document.documentElement.classList.add('fg-page-' + page.replace('.html', ''));
     if (lite) document.documentElement.classList.add('fg-lite');
     fgInjectSettingsStyle();
 
@@ -667,9 +829,16 @@ function createSettingsUI() {
     headerRow.append(title, closeBtn);
     body.appendChild(headerRow);
 
-    body.appendChild(fgCheckboxRow(t.autoUpdate, autoUpdateToggle));
-    body.appendChild(fgCheckboxRow(t.preWrap, preWrapToggle));
-    body.appendChild(fgCheckboxRow(t.kind42, kind42Toggle));
+    const autoUpdateRow = fgCheckboxRow(t.autoUpdate, autoUpdateToggle);
+    const preWrapRow = fgCheckboxRow(t.preWrap, preWrapToggle);
+    const kind42Row = fgCheckboxRow(t.kind42, kind42Toggle);
+    if (page === 'tweet.html') {
+        // tweet詳細はタイムラインではないため、この3項目は隠す（要素はDOMに残す）
+        autoUpdateRow.style.display = 'none';
+        preWrapRow.style.display = 'none';
+        kind42Row.style.display = 'none';
+    }
+    body.append(autoUpdateRow, preWrapRow, kind42Row);
     const kind7FixedRow = fgCheckboxRow(t.kind7Fixed, kind7FixedToggle);
     if (page === 'index.html') {
         // index は初心者向けのため「ふぁぼ固定」トグルは隠す（要素自体は app.js が参照するので DOM には残す）
@@ -744,18 +913,23 @@ function createSettingsUI() {
     modal.appendChild(builtMark);
     document.body.appendChild(modal);
 
-    // kit-ten: 共通項目が抜けた分、push-menu の高さを詰める
-    if (page === 'kit-ten.html') {
+    // push-menu（kit-ten / lite）: 開閉の配線を共通化する
+    // kit-ten は共通項目が抜けた分、高さを詰める。
+    // lite は HTML 側の height / data-closed-margin をそのまま使う。
+    if (page === 'kit-ten.html' || page === 'lite.html') {
         const pushMenu = document.getElementById('push-menu');
         if (pushMenu) {
-            pushMenu.style.height = '13.5rem';
-            pushMenu.style.marginTop = '-11rem';
-            document.querySelectorAll('button[onclick*="push-menu"]').forEach(btn => {
+            if (page === 'kit-ten.html') {
+                pushMenu.style.height = '13.5rem';
+                pushMenu.style.marginTop = '-11rem';
+            }
+            const closedMargin = pushMenu.dataset.closedMargin || '-11rem';
+            document.querySelectorAll('button[onclick*="push-menu"], #toggle-push-menu').forEach(btn => {
                 btn.removeAttribute('onclick');
                 btn.addEventListener('click', () => {
                     const content = document.getElementById('menu-content');
                     if (pushMenu.style.marginTop === '0px') {
-                        pushMenu.style.marginTop = '-11rem';
+                        pushMenu.style.marginTop = closedMargin;
                         if (content) content.style.display = 'none';
                     } else {
                         pushMenu.style.marginTop = '0px';
@@ -849,6 +1023,7 @@ function createSettingsUI() {
 
 // テーマは描画のちらつきを減らすため、読み込み時点で一度適用する
 if (FG_SETTINGS_PAGES.includes(fgPageName())) {
+    document.documentElement.classList.add('fg-page-' + fgPageName().replace('.html', ''));
     if (fgIsLite()) document.documentElement.classList.add('fg-lite');
     fgInjectSettingsStyle();
     fgApplyTheme();
