@@ -23,17 +23,19 @@ function createAuthUI() {
 
     const panel = document.createElement('div');
     panel.style.cssText = `
-        background: #fff; padding: 1.5rem; border-radius: 8px;
-        max-width: 400px; width: 90%; color: #666; font-size: .9rem;
+        background: var(--fg-surface, #fff); padding: 1.5rem; border-radius: 8px;
+        max-width: 400px; width: 90%; color: var(--fg-text, #666); font-size: .9rem;
         font-family: -apple-system, BlinkMacSystemFont, sans-serif;
     `;
 
     panel.innerHTML = `
     <div id="auth-status"></div>
     <div id="auth-login">
-        <button id="nip07-login" style="margin-bottom: 0.5rem; margin-right: 0.5rem; font-size: 0.8rem; font-weight: bold; padding: 0 1rem; height: 2.2rem; border: none; border-radius: 999px; background-color: #e0f2f1; color: #00796b; cursor: pointer; display: inline-flex; align-items: center; justify-content: center;">🔐 NIP-07でサインイン</button>
-        <button id="generate-trial-keypair" style="margin-bottom: 0.5rem; font-size: 0.8rem; font-weight: bold; padding: 0 1rem; height: 2.2rem; border: none; border-radius: 999px; background-color: #f9c; color: #fff; cursor: pointer; display: inline-flex; align-items: center; justify-content: center;">✨ 新規作成してはじめる</button>
-        
+        <div style="display: flex;gap: 0.5rem;flex-wrap: wrap;margin-bottom: 1.25rem;">
+            <button id="generate-trial-keypair" style="flex: 1 1 auto; font-size: 0.8rem; font-weight: bold; padding: 0 1rem; height: 2.2rem; border: none; border-radius: 999px; background-color: #f9c; color: #fff; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; white-space: nowrap;">新しい鍵ペアを生成</button>
+            <button id="nip07-login" style="flex: 1 1 auto; font-size: 0.8rem; font-weight: bold; padding: 0 1rem; height: 2.2rem; border: none; border-radius: 999px; background-color: #e0f2f1; color: #00796b; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; white-space: nowrap;">NIP-07</button>
+        </div>
+
         <div style="display: flex; align-items: center; gap: 0.5rem; margin-top: 0.5rem;">
             <form onsubmit="return false;" style="display: flex; gap: 0.5rem; flex-grow: 1; align-items: center;">
                 <input type="text" name="username" autocomplete="username" style="display:none;">
@@ -53,7 +55,7 @@ function createAuthUI() {
     <div id="auth-info" style="display: none;">
         <p><span id="auth-mode" style="color: #999; font-size: 0.8rem;"></span><span> 公開鍵: <span id="auth-npub" style="font-family: monospace;"></span></span></p>
         <div id="copy-nsec-container"></div>
-        <button id="logout-btn" style="background-color: #ffebee; color: #c62828; border-radius: 999px; padding: 0 1rem; height: 2.2rem; border: none; margin-top: 1rem; cursor: pointer; display: inline-flex; align-items: center; justify-content: center;">サインアウト</button>
+        <button id="logout-btn" style="background-color: #ffebee; color: #c62828; border-radius: 999px; padding: 0 1rem; height: 2.2rem; border: none; margin: 1rem 0 0 0; cursor: pointer; display: inline-flex; align-items: center; justify-content: center;">サインアウト</button>
     </div>
     <button id="close-auth" style="margin-top: 1rem; background-color: #00796b; color: #fff; border-radius: 999px; padding: 0 1rem; height: 2.2rem; border: none; cursor: pointer; width: 100%; display: inline-flex; align-items: center; justify-content: center;">とじる</button>
     `;
@@ -265,7 +267,7 @@ function updateAuthUI() {
         if (window.nostrAuth.nsec && !window.nostrAuth.useNIP07) {
             const btn = document.createElement('button');
             btn.textContent = '秘密鍵をコピー';
-            btn.style.cssText = 'width: 100%; margin: 0.5rem 0; padding: 0.25rem; border-radius: 999px; border: 1px solid #00796b; background: #fff; color: #00796b; cursor: pointer; font-size: 0.8rem;';
+            btn.style.cssText = 'width: 100%; margin: 0.5rem 0 0 0; padding: 0.25rem; border-radius: 999px; border: 1px solid #00796b; background: #fff; color: #00796b; cursor: pointer; font-size: 0.8rem;';
             btn.onclick = () => {
                 navigator.clipboard.writeText(window.nostrAuth.nsec);
                 alert('コピーしました！');
@@ -299,6 +301,745 @@ function destroyAuthUI() {
     authEventHandlers = null;
 }
 
+/**
+ * ========================================
+ * settingsモーダル共通化（第一歩）
+ *
+ * 新規JSファイルを増やさず、auth-ui.js に同居させる。
+ * 対象ページ: index / kit-ten / lite / okkake / kensaku / tweet
+ * （index2 / hpp / whatsnostr / petit は対象外）
+ *
+ * - 共通項目は同じ部品で生成し、ページ固有項目だけ出し分ける
+ * - 既存ページにある設定要素（id維持）は新規作成せず、要素ごと
+ *   モーダルへ移動する（重複id防止・既存リスナー維持のため）
+ * - 設定値は localStorage でページを通して保持する
+ *   （kensakuの検索用リレー・okkakeの指定リレーは従来通り別管理）
+ * - lite は英語表記＋固有色（CSS変数の上書き）
+ * ========================================
+ */
+
+const FG_SETTINGS_PAGES = ['index.html', 'kit-ten.html', 'lite.html', 'okkake.html', 'kensaku.html', 'tweet.html'];
+
+function fgPageName() {
+    const path = window.location.pathname;
+    if (path.endsWith('/') || path === '') return 'index.html';
+    return path.split('/').pop();
+}
+
+function fgIsLite() {
+    return fgPageName() === 'lite.html';
+}
+
+/** テーマ（システム／ライト／ダーク、デフォルトはシステム） */
+function fgThemeMode() {
+    const saved = localStorage.getItem('themeMode');
+    return (saved === 'light' || saved === 'dark') ? saved : 'system';
+}
+
+function fgApplyTheme() {
+    if (!document.body) return;
+    const mode = fgThemeMode();
+    const dark = mode === 'dark' ||
+        (mode === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+    document.body.classList.toggle('dark-mode', dark);
+    document.body.classList.toggle('light-mode', !dark);
+    const select = document.getElementById('theme-select');
+    if (select) select.value = mode;
+    // kensaku は名前の色が isDark に依存するため再描画する
+    if (window.kensaku?.render) window.kensaku.render();
+}
+
+/** CSS変数（色・背景・文字サイズ・太さ・ボタン寸法）とモーダルのスタイル */
+function fgInjectSettingsStyle() {
+    if (document.getElementById('fg-settings-style')) return;
+    const style = document.createElement('style');
+    style.id = 'fg-settings-style';
+    style.textContent = `
+        :root {
+            --fg-primary: #00796b;
+            --fg-bg: #f7f7f7;
+            --fg-surface: #fff;
+            --fg-text: #666;
+            --fg-border: #ddd;
+            --fg-font-size: 0.9rem;
+            --fg-font-weight: 400;
+            --fg-btn-height: 2.2rem;
+            --fg-btn-min-width: 2.2rem;
+            /* okkake/kensaku 由来の変数名（スケスケボタン・モーダル用） */
+            --link: #66b3ff;
+            --panel: #fafafa;
+            --txt: #666;
+            --accent: #ffcc66;
+        }
+        /* lite は固有色を上書きする（英語表記・色数を減らした現行の見た目を維持） */
+        html.fg-lite {
+            --fg-primary: #0078D4;
+            --fg-bg: #F3F2F1;
+            --fg-surface: #FFFFFF;
+            --fg-text: #999;
+            --fg-border: #E1DFDD;
+            --link: #0078D4;
+            --panel: #FFFFFF;
+            --txt: #999;
+            --accent: #0078D4;
+        }
+        body.dark-mode {
+            --fg-bg: #132639;
+            --fg-surface: #1b263b;
+            --fg-text: #ccc;
+            --fg-border: #444;
+            --link: #4da3ff;
+            --panel: #1b263b;
+            --txt: #ccc;
+            --accent: #f0ad4e;
+        }
+        body {
+            background-color: var(--fg-bg);
+            color: var(--fg-text);
+        }
+        #timeline.pre-wrap-enabled .post-content {
+            white-space: pre-wrap;
+        }
+        /* コンテナを右下に固定（かわいいスケスケボタン） */
+        .floating-btn-container,
+        .fg-floating-btn-container {
+            position: fixed;
+            bottom: 4rem;
+            right: 0.5rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+            z-index: 998;
+            opacity: 0.1;
+            pointer-events: auto;
+            transition: opacity 0.3s;
+        }
+        .floating-btn-container.is-visible,
+        .fg-floating-btn-container.is-visible {
+            opacity: 0.6;
+            pointer-events: auto;
+        }
+        /* ボタン共通 */
+        .floating-btn,
+        .fg-floating-btn {
+            height: 2.5rem;
+            width: 2.5rem;
+            background-color: var(--link);
+            color: white;
+            border: none;
+            border-radius: 999px;
+            cursor: pointer;
+            font-size: 1.5rem;
+            /* ここはアイコン用の特殊サイズのため維持 */
+            font-weight: normal;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding-top: 0;
+            transition: opacity 0.3s;
+        }
+        .floating-btn:hover,
+        .fg-floating-btn:hover {
+            opacity: 1;
+        }
+        /* 設定モーダル本体（IDで詳細度を高くする） */
+        #settings-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 1002;
+        }
+        /* 設定モーダルの中身 */
+        #settings-modal .settings-body {
+            background: var(--panel);
+            color: var(--txt);
+            font-size: var(--fg-font-size);
+            font-weight: var(--fg-font-weight);
+            padding: 0.75rem 1.5rem 1.5rem 1.5rem;
+            border-radius: 0.5rem;
+            width: 90%;
+            max-width: 400px;
+            max-height: 85vh;
+            overflow-y: auto;
+            box-sizing: border-box;
+        }
+        /* 閉じるボタン */
+        #settings-modal .close-btn {
+            padding: 0.5rem 1rem;
+            background-color: var(--accent);
+            color: #fff;
+            display: inline;
+        }
+        #settings-modal a {
+            color: var(--accent);
+        }
+        .fg-settings-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.5rem;
+            margin: 0.5rem 0;
+        }
+        .fg-settings-row select,
+        .fg-settings-row input[type="text"] {
+            font-size: var(--fg-font-size);
+            color: var(--fg-text);
+            background: var(--fg-surface);
+            border: 1px solid var(--fg-border);
+            border-radius: 4px;
+            padding: 0.25rem 0.5rem;
+        }
+        #kind-7-content-input { width: 3rem; max-width: 3rem; text-align: center; }
+        .fg-switch {
+            position: relative;
+            display: inline-block;
+            width: 2.5rem;
+            height: 1.4rem;
+            flex-shrink: 0;
+        }
+        .fg-switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+        .fg-switch .fg-slider {
+            position: absolute;
+            inset: 0;
+            background: var(--fg-border);
+            border-radius: 999px;
+            transition: background 0.2s;
+            cursor: pointer;
+        }
+        .fg-switch .fg-slider::before {
+            content: '';
+            position: absolute;
+            width: 1.1rem;
+            height: 1.1rem;
+            left: 0.15rem;
+            top: 0.15rem;
+            background: #fff;
+            border-radius: 50%;
+            transition: transform 0.2s;
+        }
+        .fg-switch input:checked + .fg-slider {
+            background: var(--fg-primary);
+        }
+        .fg-switch input:checked + .fg-slider::before {
+            transform: translateX(1.1rem);
+        }
+        .fg-switch input:disabled + .fg-slider {
+            opacity: 0.5;
+            cursor: default;
+        }
+        /* ---- ダークモードの個別要素対応 ----
+           全ページCSSの完全な変数化は次工程。ここではダークで
+           読めない・白く浮く箇所を変数ベースで上書きする。
+           lite は固有変数（--bg/--surface/--border/--text）を
+           暗く差し替えるだけにして、色数の少なさを維持する。 */
+        html.fg-lite body.dark-mode {
+            --bg: #132639;
+            --surface: #1b263b;
+            --border: #33475f;
+            --text: #ccc;
+            --text-soft: #aaa;
+            --fg-bg: #132639;
+            --fg-surface: #1b263b;
+            --fg-text: #ccc;
+            --fg-border: #33475f;
+            --link: #4da3ff;
+            --panel: #1b263b;
+            --txt: #ccc;
+            --accent: #4da3ff;
+        }
+        /* load-header.js の body 指定（後勝ち）にも勝てるよう詳細度を上げる */
+        body.dark-mode {
+            background-color: var(--fg-bg);
+            color: var(--fg-text);
+        }
+        body.dark-mode input,
+        body.dark-mode textarea,
+        body.dark-mode select {
+            background-color: var(--fg-surface);
+            color: var(--fg-text);
+            border-color: var(--fg-border);
+        }
+        body.dark-mode input::placeholder,
+        body.dark-mode textarea::placeholder {
+            color: #888;
+        }
+        body.dark-mode li.event,
+        body.dark-mode .event {
+            border-top-color: var(--fg-border);
+        }
+        body.dark-mode a {
+            color: var(--link);
+        }
+        body.dark-mode .main-nav {
+            background-color: rgba(27, 38, 59, 0.92);
+        }
+        body.dark-mode .main-nav a {
+            color: var(--fg-text);
+        }
+        body.dark-mode .main-nav a:hover {
+            background-color: rgba(255, 255, 255, 0.08);
+            color: #fff;
+        }
+        body.dark-mode .main-nav a span {
+            color: #aaa;
+        }
+        body.dark-mode .site-title {
+            color: var(--fg-text);
+        }
+        body.dark-mode #push-menu {
+            background-color: var(--fg-bg) !important;
+        }
+        body.dark-mode #ehagaki-modal > div {
+            background: var(--fg-surface);
+        }
+        body.dark-mode .original-post-preview {
+            background-color: var(--fg-surface) !important;
+        }
+        /* 長押しメニュー（action-menu.js 生成） */
+        body.dark-mode .lp-menu:not(.circular) {
+            background: var(--fg-surface);
+        }
+        body.dark-mode .lp-menu:not(.circular) .lp-item {
+            color: var(--fg-text);
+        }
+        body.dark-mode .lp-menu:not(.circular) .lp-item:hover,
+        body.dark-mode .lp-menu:not(.circular) .lp-item.selected {
+            background-color: rgba(255, 255, 255, 0.08);
+        }
+        body.dark-mode .lp-menu.circular .lp-item {
+            background: var(--fg-surface);
+        }
+        body.dark-mode .lp-menu.circular .lp-item.selected {
+            background: var(--fg-surface);
+        }
+        /* 絵文字ピッカー（cusemo.js 生成、インラインstyleのため !important） */
+        body.dark-mode #emoji-picker-modal > div {
+            background: var(--fg-surface) !important;
+            color: var(--fg-text) !important;
+        }
+        /* index / kit-ten: 白文字の薄いボタンとタブ */
+        html.fg-page-index body.dark-mode .container button,
+        html.fg-page-kit-ten body.dark-mode .container button {
+            background-color: #33475f;
+            color: #eee;
+        }
+        html.fg-page-index body.dark-mode .tab-button.active,
+        html.fg-page-kit-ten body.dark-mode .tab-button.active {
+            background-color: var(--link);
+            color: #fff;
+        }
+        html.fg-page-index body.dark-mode #send-new-post,
+        html.fg-page-index body.dark-mode #subscribe-relay,
+        html.fg-page-index body.dark-mode #apply-filter,
+        html.fg-page-index body.dark-mode #clear-filter,
+        html.fg-page-kit-ten body.dark-mode #send-new-post,
+        html.fg-page-kit-ten body.dark-mode #subscribe-relay,
+        html.fg-page-kit-ten body.dark-mode #apply-filter,
+        html.fg-page-kit-ten body.dark-mode #clear-filter {
+            background-color: var(--accent);
+            color: #fff;
+        }
+        html.fg-page-index body.dark-mode #load-more,
+        html.fg-page-kit-ten body.dark-mode #load-more {
+            background-color: var(--link);
+            color: #fff;
+        }
+        /* tweet: カード類 */
+        html.fg-page-tweet body.dark-mode .related-post-card,
+        html.fg-page-tweet body.dark-mode .reaction-group,
+        html.fg-page-tweet body.dark-mode .profile-card,
+        html.fg-page-tweet body.dark-mode a.ogp-card,
+        html.fg-page-tweet body.dark-mode .channel-card,
+        html.fg-page-tweet body.dark-mode .generic-event-card,
+        html.fg-page-tweet body.dark-mode .fallback-card {
+            background-color: var(--fg-surface);
+            color: var(--fg-text);
+            border-color: var(--fg-border);
+        }
+        html.fg-page-tweet body.dark-mode .reaction-container {
+            background: rgba(255, 179, 193, 0.12);
+        }
+        html.fg-page-tweet body.dark-mode .repost-banner,
+        html.fg-page-tweet body.dark-mode .channel-context-banner {
+            background: rgba(124, 111, 224, 0.18);
+        }
+        html.fg-page-tweet body.dark-mode .chat-bubble,
+        html.fg-page-tweet body.dark-mode .generic-event-json,
+        html.fg-page-tweet body.dark-mode .fallback-json,
+        html.fg-page-tweet body.dark-mode .fallback-id-text,
+        html.fg-page-tweet body.dark-mode .fallback-relay-badge {
+            background: var(--fg-surface);
+            color: var(--fg-text);
+        }
+        html.fg-page-tweet body.dark-mode .ogp-card-description,
+        html.fg-page-tweet body.dark-mode .channel-about,
+        html.fg-page-tweet body.dark-mode .chat-meta {
+            color: #aaa;
+        }
+        html.fg-page-tweet body.dark-mode .chat-name,
+        html.fg-page-tweet body.dark-mode .fallback-title {
+            color: var(--fg-text) !important;
+        }
+        html.fg-page-tweet body.dark-mode .poll-vote-btn {
+            background: var(--fg-surface);
+        }
+        html.fg-page-tweet body.dark-mode .profile-image,
+        html.fg-page-tweet body.dark-mode .profile-picture,
+        html.fg-page-tweet body.dark-mode .chat-avatar {
+            background: var(--fg-surface);
+        }
+    `;
+    document.head.appendChild(style);
+}
+
+/** 既存要素があればそれを使い、無ければ作る（id維持・重複防止） */
+function fgTakeOrCreate(id, create) {
+    const existing = document.getElementById(id);
+    if (existing) {
+        // 旧ラベルはモーダル側で作り直すので取り除く
+        document.querySelectorAll(`label[for="${id}"]`).forEach(label => label.remove());
+        existing.classList.remove('hidden');
+        existing.style.display = '';
+        return existing;
+    }
+    return create();
+}
+
+function fgCheckboxRow(labelText, input) {
+    const row = document.createElement('div');
+    row.className = 'fg-settings-row';
+    const label = document.createElement('span');
+    label.textContent = labelText;
+    const switchLabel = document.createElement('label');
+    switchLabel.className = 'fg-switch';
+    const slider = document.createElement('span');
+    slider.className = 'fg-slider';
+    switchLabel.append(input, slider);
+    row.append(label, switchLabel);
+    return row;
+}
+
+function createSettingsUI() {
+    const page = fgPageName();
+    if (!FG_SETTINGS_PAGES.includes(page)) return;
+    if (document.getElementById('fg-settings-built')) return;
+
+    const lite = fgIsLite();
+    document.documentElement.classList.add('fg-page-' + page.replace('.html', ''));
+    if (lite) document.documentElement.classList.add('fg-lite');
+    fgInjectSettingsStyle();
+
+    const t = lite ? {
+        title: 'settings',
+        autoUpdate: 'auto update',
+        preWrap: 'line break',
+        kind42: 'view kind:42',
+        kind7Fixed: 'kind:7 fixed',
+        kind7Content: 'kind:7 content',
+        theme: 'theme',
+        themeSystem: 'system',
+        themeLight: 'light',
+        themeDark: 'dark',
+    } : {
+        title: 'settings',
+        autoUpdate: '自動更新',
+        preWrap: '改行を表示する',
+        kind42: 'チャンネル投稿を表示する',
+        kind7Fixed: 'ふぁぼ固定',
+        kind7Content: 'ふぁぼマーク',
+        theme: 'ダークモード',
+        themeSystem: 'システム',
+        themeLight: 'ライト',
+        themeDark: 'ダーク',
+    };
+
+    // ページ固有要素は旧モーダルを消す前に確保する（リスナーごと移動する）
+    const specific = {
+        sortOrder: document.getElementById('sort-order'),
+        showConfigBtn: document.getElementById('show-config-btn'),
+        normalRelay: document.getElementById('normal-relay'),
+        normalRelayNote: document.getElementById('normal-relay-note'),
+        relaySuggestions: document.querySelector('#settings-modal datalist[data-relay-suggestions]'),
+        openAuth: document.getElementById('open-auth'),
+    };
+    if (specific.normalRelay) {
+        document.querySelectorAll('label[for="normal-relay"]').forEach(label => label.remove());
+    }
+
+    // 共通項目の要素（既存があれば移動、無ければ作成）
+    const makeCheckbox = (id, checked) => () => {
+        const input = document.createElement('input');
+        input.type = 'checkbox';
+        input.id = id;
+        input.checked = checked;
+        return input;
+    };
+    const autoUpdateToggle = fgTakeOrCreate('auto-update-toggle', makeCheckbox('auto-update-toggle', true));
+    const preWrapToggle = fgTakeOrCreate('pre-wrap-toggle', makeCheckbox('pre-wrap-toggle', false));
+    const kind42Toggle = fgTakeOrCreate('toggle-kind42', makeCheckbox('toggle-kind42', false));
+    const kind7FixedToggle = fgTakeOrCreate('kind-7-fixed-toggle', makeCheckbox('kind-7-fixed-toggle', true));
+    const kind7ContentInput = fgTakeOrCreate('kind-7-content-input', () => {
+        const input = document.createElement('input');
+        input.type = 'text';
+        input.id = 'kind-7-content-input';
+        input.maxLength = 10;
+        input.value = '⭐';
+        return input;
+    });
+    // 旧 wrapper は作り直す（中身の input は確保済み）
+    document.getElementById('kind-7-content-wrapper')?.remove();
+
+    // 保存済み設定を反映（デフォルト: 自動更新オン／改行オフ／チャンネル投稿オフ／ふぁぼ固定する）
+    autoUpdateToggle.checked = localStorage.getItem('autoUpdate') !== 'false';
+    preWrapToggle.checked = localStorage.getItem('preWrapEnabled') === 'true';
+    kind42Toggle.checked = localStorage.getItem('showKind42') === 'true';
+    kind7FixedToggle.checked = (localStorage.getItem('kind7Mode') || 'fixed') !== 'picker';
+    const savedFavMark = localStorage.getItem('favMark');
+    if (savedFavMark) kind7ContentInput.value = savedFavMark;
+    document.getElementById('timeline')?.classList.toggle('pre-wrap-enabled', preWrapToggle.checked);
+
+    // モーダル本体
+    const modal = document.createElement('div');
+    modal.id = 'settings-modal';
+    modal.style.display = 'none';
+    const body = document.createElement('div');
+    body.className = 'settings-body';
+    modal.appendChild(body);
+
+    const headerRow = document.createElement('div');
+    headerRow.className = 'fg-settings-row';
+    const title = document.createElement('span');
+    title.textContent = t.title;
+    title.style.fontWeight = 'bold';
+    const closeBtn = document.createElement('button');
+    closeBtn.id = 'close-settings';
+    closeBtn.className = 'close-btn';
+    closeBtn.textContent = '×';
+    closeBtn.style.cssText = 'background: transparent; border: none; color: inherit; font-size: 1.5rem; cursor: pointer; padding: 0;';
+    headerRow.append(title, closeBtn);
+    body.appendChild(headerRow);
+
+    const autoUpdateRow = fgCheckboxRow(t.autoUpdate, autoUpdateToggle);
+    const preWrapRow = fgCheckboxRow(t.preWrap, preWrapToggle);
+    const kind42Row = fgCheckboxRow(t.kind42, kind42Toggle);
+    if (page === 'tweet.html') {
+        // tweet詳細はタイムラインではないため、この3項目は隠す（要素はDOMに残す）
+        autoUpdateRow.style.display = 'none';
+        preWrapRow.style.display = 'none';
+        kind42Row.style.display = 'none';
+    }
+    body.append(autoUpdateRow, preWrapRow, kind42Row);
+    const kind7FixedRow = fgCheckboxRow(t.kind7Fixed, kind7FixedToggle);
+    if (page === 'index.html') {
+        // index は初心者向けのため「ふぁぼ固定」トグルは隠す（要素自体は app.js が参照するので DOM には残す）
+        kind7FixedRow.style.display = 'none';
+    }
+    body.appendChild(kind7FixedRow);
+
+    const kind7Wrapper = document.createElement('div');
+    kind7Wrapper.id = 'kind-7-content-wrapper';
+    kind7Wrapper.className = 'fg-settings-row';
+    const kind7Label = document.createElement('span');
+    kind7Label.textContent = t.kind7Content;
+    kind7Wrapper.append(kind7Label, kind7ContentInput);
+    kind7Wrapper.style.display = (page === 'index.html' || kind7FixedToggle.checked) ? '' : 'none';
+    body.appendChild(kind7Wrapper);
+
+    // ダークモード（システム／ライト／ダーク）
+    const themeRow = document.createElement('div');
+    themeRow.className = 'fg-settings-row';
+    const themeLabel = document.createElement('span');
+    themeLabel.textContent = t.theme;
+    const themeSelect = document.createElement('select');
+    themeSelect.id = 'theme-select';
+    [['system', t.themeSystem], ['light', t.themeLight], ['dark', t.themeDark]].forEach(([value, text]) => {
+        const option = document.createElement('option');
+        option.value = value;
+        option.textContent = text;
+        themeSelect.appendChild(option);
+    });
+    themeSelect.value = fgThemeMode();
+    themeRow.append(themeLabel, themeSelect);
+    body.appendChild(themeRow);
+
+    // ページ固有項目
+    if (page === 'okkake.html') {
+        if (specific.sortOrder) body.appendChild(specific.sortOrder);
+        const row = document.createElement('div');
+        row.className = 'fg-settings-row';
+        const link = document.createElement('a');
+        link.href = './kensaku.html';
+        link.textContent = 'kensaku';
+        row.appendChild(link);
+        if (specific.showConfigBtn) row.appendChild(specific.showConfigBtn);
+        body.appendChild(row);
+    }
+    if (page === 'kensaku.html') {
+        if (specific.normalRelay) {
+            const row = document.createElement('div');
+            row.className = 'fg-settings-row';
+            const label = document.createElement('span');
+            label.textContent = 'ふぁぼりつ先';
+            row.append(label, specific.normalRelay);
+            if (specific.relaySuggestions) row.appendChild(specific.relaySuggestions);
+            body.appendChild(row);
+            if (specific.normalRelayNote) body.appendChild(specific.normalRelayNote);
+        }
+        const row = document.createElement('div');
+        row.className = 'fg-settings-row';
+        const link = document.createElement('a');
+        link.href = './okkake.html';
+        link.textContent = 'okkake';
+        row.appendChild(link);
+        if (specific.openAuth) row.appendChild(specific.openAuth);
+        body.appendChild(row);
+    }
+
+    // 旧モーダル（okkake/kensaku）を取り除いてから新しいものを置く
+    document.querySelectorAll('#settings-modal').forEach(el => { if (el !== modal) el.remove(); });
+    const builtMark = document.createElement('span');
+    builtMark.id = 'fg-settings-built';
+    builtMark.style.display = 'none';
+    modal.appendChild(builtMark);
+    document.body.appendChild(modal);
+
+    // push-menu（kit-ten / lite）: 開閉の配線を共通化する
+    // kit-ten は共通項目が抜けた分、高さを詰める。
+    // lite は HTML 側の height / data-closed-margin をそのまま使う。
+    if (page === 'kit-ten.html' || page === 'lite.html') {
+        const pushMenu = document.getElementById('push-menu');
+        if (pushMenu) {
+            if (page === 'kit-ten.html') {
+                pushMenu.style.height = '13.5rem';
+                pushMenu.style.marginTop = '-11rem';
+            }
+            const closedMargin = pushMenu.dataset.closedMargin || '-11rem';
+            // lite は見えている行の option ボタン（show/hide-settings）で開閉する。
+            // ボタンの表示切替は app.js 側の詳細設定トグルが担当する。
+            const toggleSelector = page === 'lite.html'
+                ? '#show-settings, #hide-settings'
+                : 'button[onclick*="push-menu"], #toggle-push-menu';
+            document.querySelectorAll(toggleSelector).forEach(btn => {
+                btn.removeAttribute('onclick');
+                btn.addEventListener('click', () => {
+                    const content = document.getElementById('menu-content');
+                    if (pushMenu.style.marginTop === '0px') {
+                        pushMenu.style.marginTop = closedMargin;
+                        if (content) content.style.display = 'none';
+                    } else {
+                        pushMenu.style.marginTop = '0px';
+                        if (content) content.style.display = 'flex';
+                    }
+                });
+            });
+        }
+    }
+
+    // フローティングボタン（画面上部に戻る＋settings）
+    // okkake/kensaku は既存の floating-btn-container を活かす
+    let openSettingsBtn = document.getElementById('open-settings');
+    if (!openSettingsBtn) {
+        const container = document.createElement('div');
+        container.className = 'floating-btn-container fg-floating-btn-container';
+        const scrollTopBtn = document.createElement('button');
+        scrollTopBtn.type = 'button';
+        scrollTopBtn.id = 'scroll-top-btn';
+        scrollTopBtn.className = 'floating-btn fg-floating-btn';
+        scrollTopBtn.textContent = '⏫';
+        scrollTopBtn.style.display = 'none';
+        scrollTopBtn.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+        window.addEventListener('scroll', () => {
+            scrollTopBtn.style.display = window.scrollY > 400 ? 'flex' : 'none';
+        }, { passive: true });
+        openSettingsBtn = document.createElement('button');
+        openSettingsBtn.type = 'button';
+        openSettingsBtn.id = 'open-settings';
+        openSettingsBtn.className = 'floating-btn fg-floating-btn settings-btn';
+        openSettingsBtn.textContent = '⚙️';
+        container.append(scrollTopBtn, openSettingsBtn);
+        document.body.appendChild(container);
+    }
+
+    // スケスケボタン: スクロール時やホバー/フォーカス時に濃くする
+    // okkake は自前の is-visible 制御があるため触らない
+    if (page !== 'okkake.html') {
+        const floatingContainer = openSettingsBtn.closest('.floating-btn-container, .fg-floating-btn-container');
+        if (floatingContainer) {
+            const updateFloatingVisibility = () => {
+                floatingContainer.classList.toggle('is-visible', window.scrollY > 400);
+            };
+            window.addEventListener('scroll', updateFloatingVisibility, { passive: true });
+            updateFloatingVisibility();
+            floatingContainer.addEventListener('mouseenter', () => floatingContainer.classList.add('is-visible'));
+            floatingContainer.addEventListener('mouseleave', updateFloatingVisibility);
+            floatingContainer.addEventListener('focusin', () => floatingContainer.classList.add('is-visible'));
+            floatingContainer.addEventListener('focusout', updateFloatingVisibility);
+            floatingContainer.addEventListener('touchstart', () => floatingContainer.classList.add('is-visible'), { passive: true });
+        }
+    }
+
+    const openModal = () => { modal.style.display = 'flex'; };
+    const closeModal = () => { modal.style.display = 'none'; };
+    openSettingsBtn.addEventListener('click', openModal);
+    closeBtn.addEventListener('click', closeModal);
+    modal.addEventListener('click', (e) => { if (e.target === modal) closeModal(); });
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && modal.style.display === 'flex') closeModal();
+    });
+
+    // 共通項目の保存（app.js / okkake.js / kensaku.js 側の既存ハンドラとも同じキー・同じ値）
+    autoUpdateToggle.addEventListener('change', (e) => {
+        localStorage.setItem('autoUpdate', e.target.checked.toString());
+    });
+    preWrapToggle.addEventListener('change', (e) => {
+        localStorage.setItem('preWrapEnabled', e.target.checked.toString());
+        document.getElementById('timeline')?.classList.toggle('pre-wrap-enabled', e.target.checked);
+    });
+    kind42Toggle.addEventListener('change', (e) => {
+        localStorage.setItem('showKind42', e.target.checked.toString());
+    });
+    kind7FixedToggle.addEventListener('change', (e) => {
+        localStorage.setItem('kind7Mode', e.target.checked ? 'fixed' : 'picker');
+        kind7Wrapper.style.display = e.target.checked ? '' : 'none';
+    });
+    kind7ContentInput.addEventListener('change', (e) => {
+        const chars = Array.from(e.target.value);
+        const singleChar = chars.length > 0 ? chars[0] : '+';
+        localStorage.setItem('favMark', singleChar);
+        e.target.value = singleChar;
+    });
+    themeSelect.addEventListener('change', (e) => {
+        localStorage.setItem('themeMode', e.target.value);
+        fgApplyTheme();
+    });
+
+    fgApplyTheme();
+}
+
+// テーマは描画のちらつきを減らすため、読み込み時点で一度適用する
+if (FG_SETTINGS_PAGES.includes(fgPageName())) {
+    document.documentElement.classList.add('fg-page-' + fgPageName().replace('.html', ''));
+    if (fgIsLite()) document.documentElement.classList.add('fg-lite');
+    fgInjectSettingsStyle();
+    fgApplyTheme();
+    window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
+        if (fgThemeMode() === 'system') fgApplyTheme();
+    });
+}
+
 // 初期化
-document.addEventListener('DOMContentLoaded', createAuthUI);
+document.addEventListener('DOMContentLoaded', () => {
+    createSettingsUI();
+    createAuthUI();
+});
 window.addEventListener('beforeunload', destroyAuthUI);

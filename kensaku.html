@@ -568,13 +568,7 @@
     </div>
 
     <script>
-        // --- 設定モーダル／ダークモード（okkake.html と同じ挙動） ---
-        document.getElementById('theme-toggle').onchange = function () {
-            document.body.classList.toggle('dark-mode', this.checked);
-            document.body.classList.toggle('light-mode', !this.checked);
-            // 名前の色が isDark に依存するため再描画する
-            window.kensaku?.render();
-        };
+        // ダークモードは auth-ui.js の settingsモーダル（システム／ライト／ダーク）で扱う
 
         document.getElementById("open-settings").onclick = function () {
             document.getElementById("settings-modal").style.display = "flex";

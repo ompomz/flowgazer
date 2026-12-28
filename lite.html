@@ -39,8 +39,7 @@
 
     .container {
       max-width: 600px;
-      margin-left: .5rem;
-      margin-right: auto;
+      margin: 0 auto 0 .5rem;
       padding: .5rem;
     }
 
@@ -50,15 +49,23 @@
     }
 
     input,
-    textarea {
-      transition: border-color 0.3s, background-color 0.3s;
+    textarea,
+    select {
+      box-sizing: border-box;
+      vertical-align: middle;
+      text-align: start;
+      min-height: 28.5px;
       cursor: pointer;
+      transition: border-color 0.3s, background-color 0.3s, color 0.3s;
+      background-color: var(--surface);
+      font-family: inherit;
       font-size: .9rem;
-      padding: .5rem;
+      color: var(--text);
       border: 1px solid var(--border);
       border-radius: 4px;
-      color: var(--text);
-      background-color: var(--surface);
+      padding: .5rem;
+      margin: 0;
+      flex-grow: 1;
     }
 
     input:focus,
@@ -83,87 +90,66 @@
     }
 
     .container button {
-      white-space: nowrap;
+      background-color: var(--border);
       font-size: .8rem;
-      font-weight: 600;
-      padding: 4px 16px;
+      font-weight: 700;
+      text-align: center;
+      color: var(--text);
+      white-space: nowrap;
+      padding: 0.25rem 0.75rem;
+      margin: 0;
+      min-width: 4rem;
+      min-height: 1.75rem;
       border: none;
       border-radius: 999px;
       cursor: pointer;
-      background-color: var(--border);
-      color: var(--text);
     }
 
     /* --- Layout Containers --- */
     .flex-container {
       display: flex;
       align-items: center;
-      gap: .5rem;
-      margin: .5rem 0;
+      row-gap: 0.5rem;
+      column-gap: 0.25rem;
+      margin: 0;
+    }
+
+    .flex-wrap {
+      flex-wrap: wrap;
+    }
+
+    .flex-column {
+      display: flex;
+      flex-direction: column;
+      gap: .25rem;
     }
 
     .between-container {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      margin: .5rem 0;
-    }
-
-    .flex-container input,
-    .flex-container textarea,
-    .between-container input {
-      flex-grow: 1;
       margin: 0;
     }
 
     /* --- Specific Elements --- */
-    #relay-url {
-      height: 2.25rem;
-    }
-
     #new-post-content {
       height: 2.25rem;
-      margin-left: -0.5rem;
+      margin-left: -0.25rem;
+    }
+
+    /* push-menu の見えている行（kit-ten の margin-top: 0.25rem 相当） */
+    #push-menu>.flex-container {
+      margin-top: 0.25rem;
     }
 
     #npub-link {
       display: none;
     }
 
-    /* --- Advanced Settings --- */
-    #advanced-settings>div:first-child {
-      display: flex;
-      align-items: center;
-      gap: 0.5rem;
-      margin-left: 0.25rem;
-      flex-wrap: wrap;
-    }
-
-    #advanced-settings label {
-      margin-left: 1rem;
-    }
-
-    #advanced-settings label[for="pre-wrap-toggle"] {
-      margin-left: 0;
-    }
-
     #kind-7-content-input {
-      width: 2.5rem;
       height: 1.5rem;
       text-align: center;
-      font-size: 0.9rem;
-      vertical-align: middle;
-      border: 1px solid #ccc;
-      border-radius: 4px;
-      display: inline-block;
       padding: 0;
-    }
-
-    /* フィルタボタン縦並び用コンテナ */
-    .flex-container>div:has(#apply-filter) {
-      display: flex;
-      flex-direction: column;
-      gap: 0.25rem;
     }
 
     /* --- Post & Footer Area --- */
@@ -174,12 +160,14 @@
     #temp-nsec-input {
       display: none;
       max-width: 3.5rem;
-      margin-right: 0.5rem;
+      margin-right: 0.25rem;
+      height: 2.25rem;
     }
 
     .viewongithub {
+      margin-top: 0.5rem;
       text-align: center;
-      padding-bottom: 4rem;
+      padding-bottom: 3rem;
     }
 
     /* --- Components --- */
@@ -189,16 +177,16 @@
 
     #tab-buttons {
       display: flex;
-      margin: 0 0 -6px 0;
-      justify-content: center;
+      flex-wrap: wrap;
+      align-items: center;
     }
 
     #tab-buttons .tab-button {
       flex: 1;
-      border: none;
+      min-width: 0;
       background: var(--border);
-      border-radius: 0;
       color: var(--text-soft);
+      border-radius:0;
     }
 
     #tab-buttons .tab-button.active {
@@ -209,20 +197,10 @@
     #load-more {
       background: var(--primary);
       color: #fff;
-      margin: 0.5rem 0;
       width: 100%;
       display: flex;
       align-items: center;
       justify-content: center;
-    }
-
-    #subscribe-relay,
-    #show-settings,
-    #hide-settings,
-    #send-new-post {
-      text-align: center;
-      padding: 4px 0;
-      width: 6rem;
     }
 
     /* --- Utility --- */
@@ -233,14 +211,14 @@
     /* --- Timeline Event Styles --- */
     ul {
       list-style: none;
-      margin-top: 0.5rem;
-      min-height: 1px;
+      padding: 0;
+      margin: .5rem 0;
     }
 
     li.event {
       word-break: break-all;
       padding: .5rem .25rem;
-      border-top: 1px solid var(--border);
+      border-top: 1px dashed var(--border);
     }
 
     .post-content {
@@ -266,29 +244,18 @@
       vertical-align: bottom;
     }
 
-    @media (max-width:767px) {
+    @media (max-width: 768px) {
       .container {
         max-width: 100%;
-        padding: 4px;
+        padding: 0.5rem 0.5rem 0.5rem 0.25rem;
         margin: 0;
       }
     }
 
-    .post-options {
-      display: flex;
-      gap: 0.5rem;
-      align-items: center;
-      margin: 0.5rem 0;
-    }
-
-    select {
-      height: 2.25rem;
-      padding: 0 0.5rem;
-      border: 1px solid var(--border);
-      background: var(--surface);
-      color: var(--text);
-      border-radius: 4px;
-      cursor: pointer;
+    @media (max-width: 400px) {
+      .container button {
+        font-size: 0.7rem !important;
+      }
     }
 
     a.pubkey-ref {
@@ -377,20 +344,21 @@
 
 
 
-  <div class="container">
-    <div class="flex-container">
-      <button onclick="showAuthUI()">🔑</button>
-      <input id="relay-url" type="text" list="relay-suggestions">
-      <datalist id="relay-suggestions" data-relay-suggestions></datalist>
-      <button id="subscribe-relay">connect</button>
-    </div>
-    <div class="between-container">
-      <a id="npub-link" class="npub-link" target="_blank"></a><span id="not-logged-in">ROM</span>
-      <button id="show-settings">option</button>
-      <button id="hide-settings" class="hidden">option</button>
-    </div>
+  <div id="push-menu" class="container" data-closed-margin="-11rem"
+    style="height: 13.5rem; padding-bottom: 0; margin-top: -11rem; background-color: var(--bg); transition: margin-top 0.4s ease; display: flex; flex-direction: column; justify-content: flex-end;">
 
-    <div id="advanced-settings" class="hidden">
+    <div id="menu-content" class="flex-column" style="display: none;">
+      <div class="flex-container">
+        <button onclick="showAuthUI()">🔑</button>
+        <input id="relay-url" type="text" list="relay-suggestions">
+        <datalist id="relay-suggestions" data-relay-suggestions></datalist>
+        <button id="subscribe-relay">connect</button>
+      </div>
+
+      <div class="between-container">
+        <a id="npub-link" class="npub-link" target="_blank"></a><span id="not-logged-in">ROM</span>
+      </div>
+
       <div>
         <label for="pre-wrap-toggle">line break</label>
         <input type="checkbox" id="pre-wrap-toggle">
@@ -414,24 +382,26 @@
       </div>
 
       <div class="flex-container">
-        <textarea id="hex-filter" rows="2" placeholder="(npub1…,hex…)"></textarea>
-        <div>
+        <div class="flex-column" style="flex-grow: 1;">
+          <label for="hex-filter" style="display: none; margin: 0 0 -0.2rem 0;">author filter</label>
+          <textarea id="hex-filter" rows="2" placeholder="(npub1…,hex…)"></textarea>
+        </div>
+        <div class="flex-column" style="flex-grow: 0;">
           <button id="apply-filter">apply</button>
           <button id="clear-filter">clear</button>
           <button id="load-follows" class="hidden">kind:3</button>
         </div>
       </div>
 
-      <div class="post-options">
-        <select id="post-kind-selector">
+      <div class="flex-container" style="overflow: hidden; flex-grow: 1;">
+        <select id="post-kind-selector" style="max-width: 9.5rem;">
           <option value="1">kind:1</option>
           <option value="42">kind:42</option>
         </select>
-        <select id="channel-list-selector" class="hidden">
+        <select id="channel-list-selector" class="hidden" style="margin-right: 2rem;">
           <option value="">select</option>
         </select>
       </div>
-
     </div>
 
     <div class="flex-container">
@@ -441,11 +411,16 @@
       </form>
       <textarea id="new-post-content" placeholder=""></textarea>
       <button id="send-new-post">send</button>
+      <button id="show-settings">option</button>
+      <button id="hide-settings" class="hidden">option</button>
     </div>
+  </div>
 
+  <div class="container">
     <div id="tab-buttons">
       <button id="tab-global" class="tab-button active">global</button>
       <button id="tab-following" class="tab-button">kind:3</button>
+      <button id="tab-channel" class="tab-button hidden">channel</button>
       <button id="tab-myposts" class="tab-button">me</button>
       <button id="tab-likes" class="tab-button">befaved</button>
     </div>
@@ -506,29 +481,9 @@
       // タイムラインインスタンス作成
       window.timeline = new Timeline(document.getElementById('timeline'));
 
-      // --- lite.html独自仕様：ROM（未サインイン）でもglobalタイムラインを閲覧できるようにする ---
-      // 共有版 app.js の updateTabVisibility() は、未サインイン時に #tab-buttons 全体
-      // （tab-globalを含む）を非表示にしてしまう。lite.htmlは「サインインしなくても
-      // globalタイムラインを見られる」設計のため、このインスタンスに限り上書きする。
-      // 共有版 app.js 自体（kit-ten.html / index.html）の挙動には影響しない。
-      // following / myposts / likes は従来通りサインイン時のみ表示する。
-      // window.app.init() が内部で updateLoginUI() → updateTabVisibility() を
-      // 呼ぶため、必ず init() より前に上書きする。
-      window.app.updateTabVisibility = function () {
-        const auth = window.nostrAuth;
-        const isLoggedIn = auth && typeof auth.isLoggedIn === 'function' && auth.isLoggedIn();
-
-        // tab-buttons自体は常に表示（ROM状態でもtab-globalを使えるように）
-        const tabButtons = document.getElementById('tab-buttons');
-        if (tabButtons) tabButtons.style.display = 'flex';
-
-        // サインインが必要なタブのみ個別に表示制御
-        const tabsToToggle = ['tab-following', 'tab-myposts', 'tab-likes'];
-        tabsToToggle.forEach(id => {
-          const el = document.getElementById(id);
-          if (el) el.style.display = isLoggedIn ? '' : 'none';
-        });
-      };
+      // タブ表示は kit-ten.html と同じく共有版 app.js の updateTabVisibility() に任せる
+      // （未サインイン時は #tab-buttons 全体を非表示、サインインで表示）。
+      // 以前は lite 独自に上書きして ROM でもタブを表示していたが、kit-ten に合わせた。
 
       // アプリ初期化
       await window.app.init();

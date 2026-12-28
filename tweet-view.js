@@ -487,7 +487,7 @@
         await loadRelatedData(event.id, hintRelays);
     }
 
-    async function renderRepost(event, hintRelays) {
+    async function renderRepost(event, originalId, hintRelays) {
         const profile = await fetchProfile(event.pubkey);
         const date = new Date(event.created_at * 1000).toLocaleString();
         const targetTag = event.tags.find(t => t[0] === 'e');
@@ -526,7 +526,7 @@
         await loadRelatedData(event.id, hintRelays);
     }
 
-    async function renderReactionEvent(event) {
+    async function renderReactionEvent(event, originalId, hintRelays) {
         const profile = await fetchProfile(event.pubkey);
         const rawEmoji = (event.content && event.content.trim() !== '') ? event.content.trim() : '+';
         const emojiHtml = await formatEmojiOnly(rawEmoji, event.tags);
@@ -569,7 +569,7 @@
         </div>`;
     }
 
-    async function renderChannelRoot(event, hintRelays) {
+    async function renderChannelRoot(event, originalId, hintRelays) {
         let metadata = {};
         try { metadata = JSON.parse(event.content); } catch (e) { /* noop */ }
 
@@ -641,7 +641,7 @@
         </div>`;
     }
 
-    async function renderChannelMessage(event, hintRelays) {
+    async function renderChannelMessage(event, originalId, hintRelays) {
         const rootTag = event.tags.find(t => t[0] === 'e' && t[3] === 'root') || event.tags.find(t => t[0] === 'e');
         const channelId = rootTag ? rootTag[1] : null;
         const relayHint = (rootTag && rootTag[2]) ? [rootTag[2]] : [];
@@ -874,7 +874,7 @@
         await loadRelatedData(event.id, hintRelays);
     }
 
-    function renderGenericEvent(event) {
+    function renderGenericEvent(event, originalId, hintRelays) {
         mainEventContainer.innerHTML = `
         <div class="generic-event-card">
           <h3>未対応のイベント種別です（Kind: ${event.kind}）</h3>

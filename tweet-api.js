@@ -36,7 +36,9 @@
          * リレー選択ロジックの唯一の関所。
          */
         getPriorityRelays(hintRelays) {
-            const hints = [...new Set((hintRelays || []).map(normalizeRelayUrl).filter(Boolean))]
+            // 防御: 文字列で渡ってきたら配列に包む。配列でなければ空配列扱い
+            const hintList = Array.isArray(hintRelays) ? hintRelays : (typeof hintRelays === 'string' && hintRelays ? [hintRelays] : []);
+            const hints = [...new Set(hintList.map(normalizeRelayUrl).filter(Boolean))]
                 .slice(0, MAX_HINT_RELAYS);
             const relays = hints.length > 0 ? hints : [...FALLBACK_RELAYS];
             if (hints.length > 0) this.displayRelays = hints;
