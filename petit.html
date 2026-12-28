@@ -1896,7 +1896,7 @@
                     div.querySelectorAll('a.nostr-ref').forEach(link => {
                         if (!link.textContent.startsWith('nostr:')) return;
                         try {
-                            const id = new URL(link.getAttribute('href')).searchParams.get('id');
+                            const id = new URL(link.getAttribute('href'), location.href).searchParams.get('id');
                             const decoded = NT.nip19.decode(id);
                             const targetId = decoded.type === 'nevent' ? decoded.data.id : (decoded.type === 'note' ? decoded.data : null);
                             const original = targetId && dataStore.getEvent(targetId);
