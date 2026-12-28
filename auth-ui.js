@@ -31,7 +31,7 @@ function createAuthUI() {
     panel.innerHTML = `
     <div id="auth-status"></div>
     <div id="auth-login">
-        <div style="display: flex; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 0.5rem;">
+        <div style="display: flex;gap: 0.5rem;flex-wrap: wrap;margin-bottom: 1.25rem;">
             <button id="generate-trial-keypair" style="flex: 1 1 auto; font-size: 0.8rem; font-weight: bold; padding: 0 1rem; height: 2.2rem; border: none; border-radius: 999px; background-color: #f9c; color: #fff; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; white-space: nowrap;">新しい鍵ペアを生成</button>
             <button id="nip07-login" style="flex: 1 1 auto; font-size: 0.8rem; font-weight: bold; padding: 0 1rem; height: 2.2rem; border: none; border-radius: 999px; background-color: #e0f2f1; color: #00796b; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; white-space: nowrap;">NIP-07</button>
         </div>
@@ -267,7 +267,7 @@ function updateAuthUI() {
         if (window.nostrAuth.nsec && !window.nostrAuth.useNIP07) {
             const btn = document.createElement('button');
             btn.textContent = '秘密鍵をコピー';
-            btn.style.cssText = 'width: 100%; margin: 0.5rem 0; padding: 0.25rem; border-radius: 999px; border: 1px solid #00796b; background: #fff; color: #00796b; cursor: pointer; font-size: 0.8rem;';
+            btn.style.cssText = 'width: 100%; margin: 0.5rem 0 0 0; padding: 0.25rem; border-radius: 999px; border: 1px solid #00796b; background: #fff; color: #00796b; cursor: pointer; font-size: 0.8rem;';
             btn.onclick = () => {
                 navigator.clipboard.writeText(window.nostrAuth.nsec);
                 alert('コピーしました！');
