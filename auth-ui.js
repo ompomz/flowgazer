@@ -323,7 +323,12 @@ const FG_SETTINGS_PAGES = ['index.html', 'kit-ten.html', 'lite.html', 'okkake.ht
 function fgPageName() {
     const path = window.location.pathname;
     if (path.endsWith('/') || path === '') return 'index.html';
-    return path.split('/').pop();
+    const name = path.split('/').pop();
+    // 本番（GitHub Pages）では tweet へのリンクが ./tweet?id=... の
+    // 拡張子なしURLで、pathname は /flowgazer/tweet になる。
+    // そのままだと 'tweet.html' と一致せず settings が生成されないため、
+    // 拡張子の無い名前には .html を補って判定する。
+    return name.includes('.') ? name : name + '.html';
 }
 
 function fgIsLite() {
