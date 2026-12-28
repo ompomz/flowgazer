@@ -350,6 +350,13 @@ function fgApplyTheme() {
     document.body.classList.toggle('light-mode', !dark);
     const select = document.getElementById('theme-select');
     if (select) select.value = mode;
+    // 表示中の名前の色（hexpubkeyからのhsl）も、背景色と同じタイミングで塗り直す。
+    // 色を付けた要素には data-fg-name-pubkey が入っている（timeline/okkake/kensaku/tweet-view）。
+    if (typeof MyNostrUtils !== 'undefined' && MyNostrUtils.getHslColor) {
+        document.querySelectorAll('[data-fg-name-pubkey]').forEach(el => {
+            el.style.color = MyNostrUtils.getHslColor(el.dataset.fgNamePubkey, dark);
+        });
+    }
     // kensaku は名前の色が isDark に依存するため再描画する
     if (window.kensaku?.render) window.kensaku.render();
 }
