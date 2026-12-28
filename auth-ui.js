@@ -843,6 +843,12 @@ function createSettingsUI() {
         preWrapRow.style.display = 'none';
         kind42Row.style.display = 'none';
     }
+    if (page === 'kensaku.html' || page === 'okkake.html') {
+        // kensaku/okkakeでは自動更新とチャンネル投稿の意味が薄いため隠す（要素はDOMに残す）
+        // 改行を表示するは投稿の見た目に関係するので残す
+        autoUpdateRow.style.display = 'none';
+        kind42Row.style.display = 'none';
+    }
     body.append(autoUpdateRow, preWrapRow, kind42Row);
     const kind7FixedRow = fgCheckboxRow(t.kind7Fixed, kind7FixedToggle);
     if (page === 'index.html') {
