@@ -36,7 +36,7 @@
             this.requireWriteAccess = config.requireWriteAccess
                 || (() => {
                     if (!window.nostrAuth?.canWrite?.()) {
-                        alert('この操作には秘密鍵でのログインが必要です。');
+                        alert('この操作には秘密鍵でのサインインが必要です。');
                         if (typeof showAuthUI === 'function') showAuthUI();
                         return false;
                     }
@@ -586,7 +586,7 @@
                     <div class="lp-item" data-action="copy"><span>📋</span><span>neventをコピー</span></div>
                     <div class="lp-item" data-action="lumilumi"><span>🔗</span><span>lumilumiで開く</span></div>
                     <div class="lp-item" data-action="json" style="display:none"><span>🧾</span><span>JSONを表示</span></div>
-                    <!-- 7つ目：秘密鍵ログイン時のみ表示される -->
+                    <!-- 7つ目：秘密鍵サインイン時のみ表示される -->
                     <div class="lp-item" data-action="likePick" style="display:none"><span>⭐</span><span>絵文字を選んでふぁぼ</span></div>
                 `;
             }

@@ -2,7 +2,7 @@
  * tweet.js
  * 【責務】: tweet.html の起点（エントリーポイント）
  *   - 初期化 / ルーティング（startWorkflow）
- *   - ログインUI・eHagaki・長押しアクション(window.tweetActionMenu)の配線
+ *   - サインインUI・eHagaki・長押しアクション(window.tweetActionMenu)の配線
  *   - 別リレーでの再試行など「制御」ロジック
  *
  * 描画・UI構築は tweet-view.js（window.TweetView）、
@@ -35,7 +35,7 @@ const statusElement = document.getElementById('status');
 
 // auth-ui.js は window.app?.updateLoginUI を呼ぶ（存在すれば）設計になっている。
 // tweet.html は本体の FlowgazerApp を読み込まないため、
-// ログインUI更新用の最小限のスタブをここで用意して橋渡しする
+// サインインUI更新用の最小限のスタブをここで用意して橋渡しする
 // （kit-ten.html等の「ページ固有の上書きはwindow.appを介して行う」既存パターンに準拠）。
 window.app = {
     // プロフィール投稿一覧の改行表示を、従来のhasLineBreakロジックと同じにするため常時ON
@@ -63,7 +63,7 @@ if (window.customEmojiManager) {
     window.customEmojiManager.queryProvider = (filters) => tweetApi.queryEmojiEvents(filters);
 }
 
-// ログインユーザーの絵文字を一度だけ読み込む（ユーザーが変わったら入れ替え）
+// サインインユーザーの絵文字を一度だけ読み込む（ユーザーが変わったら入れ替え）
 let cusemoLoadedFor = null;
 function ensureCustomEmojisLoaded() {
     const mgr = window.customEmojiManager;
@@ -110,11 +110,11 @@ function copyCurrentId() {
 }
 
 // ========================================
-// ログインUI・書き込みアクションの配線
+// サインインUI・書き込みアクションの配線
 // ========================================
 
 /**
- * ログインUIの状態表示をヘッダーバッジに反映する。
+ * サインインUIの状態表示をヘッダーバッジに反映する。
  * auth-ui.js の onAuthSuccess / logout から window.app.updateLoginUI() 経由で呼ばれる他、
  * ページ読み込み時にも一度呼ぶ。
  */
@@ -127,18 +127,18 @@ function updateTweetPageLoginUI() {
         const mode = window.nostrAuth.readOnly ? '（閲覧のみ）' : '';
         badge.textContent = `${npub.substring(0, 10)}...${mode}`;
     } else {
-        badge.textContent = '未ログイン';
+        badge.textContent = '未サインイン';
     }
 }
 
-// auth-ui.js のログイン完了処理は、ビジネス層の完了を EventBus 経由で待つ設計になっている
+// auth-ui.js のサインイン完了処理は、ビジネス層の完了を EventBus 経由で待つ設計になっている
 // （auth:login-completed を emit し、受け手が onComplete() を呼ぶまでモーダルが閉じない）。
-// 本体(app.js)はここでフォローリスト取得等を行うが、tweet.htmlではログインUIの更新だけで十分なため、
+// 本体(app.js)はここでフォローリスト取得等を行うが、tweet.htmlではサインインUIの更新だけで十分なため、
 // 受け取ったら即座に onComplete() を呼んでモーダルを閉じられるようにする。
 // 【重要】このハンドラを登録しないと、auth-ui.js側のPromiseが永久に解決されず
-// ログインモーダルが「フォロー情報を取得中...」のまま固まってしまう。
+// サインインモーダルが「フォロー情報を取得中...」のまま固まってしまう。
 window.eventBus.on(window.EVENTS.AUTH_LOGIN_COMPLETED, ({ pubkey, onComplete }) => {
-    console.log('📨 ログイン完了通知を受信:', pubkey.substring(0, 8) + '...');
+    console.log('📨 サインイン完了通知を受信:', pubkey.substring(0, 8) + '...');
     updateTweetPageLoginUI();
     ensureCustomEmojisLoaded();
     onComplete();
@@ -146,11 +146,11 @@ window.eventBus.on(window.EVENTS.AUTH_LOGIN_COMPLETED, ({ pubkey, onComplete }) 
 
 /**
  * 書き込み操作の前提条件（署名可能な鍵があるか）をチェックする。
- * 満たさない場合はログインモーダルを開いて false を返す。
+ * 満たさない場合はサインインモーダルを開いて false を返す。
  */
 function requireWriteAccess() {
     if (!window.nostrAuth || !window.nostrAuth.canWrite()) {
-        alert('この操作には秘密鍵でのログインが必要です。');
+        alert('この操作には秘密鍵でのサインインが必要です。');
         if (typeof showAuthUI === 'function') showAuthUI();
         return false;
     }
@@ -302,7 +302,7 @@ function initializeApp() {
     const relayStatusText = document.getElementById('relay-status-text');
     if (relayStatusText) relayStatusText.textContent = `接続先リレー候補: ${FALLBACK_RELAYS.length}件`;
 
-    // 本体(flowgazer)ですでにログイン済みなら、ここでバッジに即反映される
+    // 本体(flowgazer)ですでにサインイン済みなら、ここでバッジに即反映される
     updateTweetPageLoginUI();
     ensureCustomEmojisLoaded();
 

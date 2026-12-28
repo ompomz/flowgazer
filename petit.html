@@ -740,7 +740,7 @@
                     localStorage.removeItem('nostr_auth');
                 }
 
-                // 本体(flowgazer)と同じキーなので、ログイン状態は共有される
+                // 本体(flowgazer)と同じキーなので、サインイン状態は共有される
                 save() {
                     localStorage.setItem('nostr_auth', JSON.stringify({
                         pubkey: this.pubkey, nsec: this.nsec, useNIP07: this.useNIP07, readOnly: this.readOnly || false
@@ -1176,7 +1176,7 @@
 
             // ========================================
             // NIP-51 ミュートリスト（kind:10000）
-            // 取得対象: 秘密鍵ログイン / NIP-07 のみ。復号結果はメモリのみ保持
+            // 取得対象: 秘密鍵サインイン / NIP-07 のみ。復号結果はメモリのみ保持
             // ========================================
             const TEXT_KINDS = new Set([1, 1111, 42]);
             const emptyMute = () => ({ pubkeys: new Set(), eventIds: new Set(), hashtags: new Set(), words: [], isEmpty: true });
@@ -1288,7 +1288,7 @@
                     return null;
                 }
 
-                /** リポストはリポストした本人が対象のときだけ完全非表示（元ポストは折りたたみ表示） */
+                /** リツイートはリツイートした本人が対象のときだけ完全非表示（元ツイートは折りたたみ表示） */
                 isMutedEvent(ev) {
                     const m = this.mute;
                     if (m.isEmpty || !ev) return false;
@@ -1332,7 +1332,7 @@
 
                 requireWriteAccess() {
                     if (!auth.canWrite()) {
-                        alert('この操作には秘密鍵でのログインが必要です。');
+                        alert('この操作には秘密鍵でのサインインが必要です。');
                         showAuthUI();
                         return false;
                     }
@@ -1585,7 +1585,7 @@
                     return null;
                 }
 
-                /** 優先順: ミュート → CW/NSFW → 通常（リポストの元ポスト表示用） */
+                /** 優先順: ミュート → CW/NSFW → 通常（リツイートの元ツイート表示用） */
                 createGuardedContent(event) {
                     let label = null;
                     const muteReason = this.currentTab !== 'myposts' ? listManager.getMuteReason(event) : null;
@@ -2000,7 +2000,7 @@
 
                     this._loadMuteList();
 
-                    // キャッシュ済みチャンネルリストを復元（ログイン不要・通信なし）
+                    // キャッシュ済みチャンネルリストを復元（サインイン不要・通信なし）
                     try {
                         const saved = localStorage.getItem('myChannels');
                         if (saved) {
@@ -2024,7 +2024,7 @@
                     this._initialConnectionDone = true;
                 }
 
-                // リロード時のログイン後初期化（kind:3 取得は裏で非同期）
+                // リロード時のサインイン後初期化（kind:3 取得は裏で非同期）
                 async onLogin() {
                     if (!auth.pubkey) return;
                     this.updateLoginUI();
@@ -2035,7 +2035,7 @@
                     this.fetchMyChannels();
                 }
 
-                // ログイン操作後の初期化（kind:3 取得完了を待ってからモーダルを閉じる）
+                // サインイン操作後の初期化（kind:3 取得完了を待ってからモーダルを閉じる）
                 async onAuthSuccessFromUI() {
                     const myPubkey = auth.pubkey;
                     if (!myPubkey) return;
@@ -2398,7 +2398,7 @@
                 }
 
                 // ========================================
-                // ログイン後の初期データ
+                // サインイン後の初期データ
                 // ========================================
                 fetchInitialData() {
                     const myPubkey = auth.pubkey;
@@ -2994,7 +2994,7 @@
                 <div id="auth-panel">
                     <div id="auth-status"></div>
                     <div id="auth-login">
-                        <button id="nip07-login" class="auth-pill" style="margin: 0 .5rem .5rem 0;">🔐 NIP-07でログイン</button>
+                        <button id="nip07-login" class="auth-pill" style="margin: 0 .5rem .5rem 0;">🔐 NIP-07でサインイン</button>
                         <button id="generate-trial-keypair" class="auth-pill" style="margin-bottom: .5rem; background-color: #f9c; color: #fff;">✨ 新規作成してはじめる</button>
 
                         <div style="display: flex; align-items: center; gap: .5rem; margin-top: .5rem;">
@@ -3052,7 +3052,7 @@
                     $('close-auth').style.display = '';
                 },
 
-                /** ログイン成功後の共通処理（kind:3 取得などの完了を待ってからモーダルを閉じる） */
+                /** サインイン成功後の共通処理（kind:3 取得などの完了を待ってからモーダルを閉じる） */
                 async onAuthSuccess(welcomeMsg) {
                     if (!auth.pubkey) return;
                     if (welcomeMsg) alert(welcomeMsg);
@@ -3063,7 +3063,7 @@
                     try {
                         await app.onAuthSuccessFromUI();
                     } catch (e) {
-                        console.error('ログイン後処理エラー:', e);
+                        console.error('サインイン後処理エラー:', e);
                     }
                     viewState.renderNow();
                     authHandlers.clearLoading();

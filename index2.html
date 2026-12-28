@@ -570,12 +570,12 @@
             // 初期化実行
             await window.app.init();
 
-            // ログイン状態を初回反映
+            // サインイン状態を初回反映
             if (window.app.updateLoginUI) {
                 window.app.updateLoginUI();
             }
 
-            // チャンネルリストの取得（ログイン時のみ）
+            // チャンネルリストの取得（サインイン時のみ）
             // 修正: window.app 経由で呼ぶ、またはメソッドが存在するか安全にチェックする
             if (window.nostrAuth.isLoggedIn()) {
                 if (typeof fetchMyChannels === 'function') {

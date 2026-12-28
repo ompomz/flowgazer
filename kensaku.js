@@ -625,7 +625,7 @@
 
     /* ---------- EventBus ---------- */
     window.eventBus.on(window.EVENTS.AUTH_LOGIN_COMPLETED, ({ pubkey, onComplete }) => {
-        console.log('📨 ログイン完了通知を受信:', pubkey.substring(0, 8) + '...');
+        console.log('📨 サインイン完了通知を受信:', pubkey.substring(0, 8) + '...');
         ensureCustomEmojisLoaded();
         if (currentEvents.length > 0) fetchMyLikes(currentEvents);
         onComplete();

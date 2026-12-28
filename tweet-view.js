@@ -3,7 +3,7 @@
  * 【責務】: tweet.html の「画面の描画・UI構築」のみ（HTML文字列の組み立て・DOM描画・長押しアクションの紐付け）
  *
  * - 取得・キャッシュは window.tweetApi、純粋関数は window.TweetUtils に任せる。
- * - ルーティング・初期化・ログイン/eHagaki配線・リレー再試行などの「制御」は tweet.js 側。
+ * - ルーティング・初期化・サインイン/eHagaki配線・リレー再試行などの「制御」は tweet.js 側。
  *   このファイルは tweet.js を知らない（逆方向の依存を作らない）。
  *   そのため「再試行」のような制御が必要な箇所は、呼び出し側からコールバック(onRetry)を受け取る。
  * - 外部に公開するのは window.TweetView のみ。
@@ -497,13 +497,13 @@
         mainEventContainer.innerHTML = `
         <div class="repost-banner">
           ${createProfileHtml(event.pubkey, profile)}
-          <div class="post-info"><span>${date}</span><span>リポストしました</span></div>
+          <div class="post-info"><span>${date}</span><span>リツイートしました</span></div>
         </div>
         <div id="repost-target"><p style="color:#888;">元投稿を読み込み中...</p></div>`;
 
         showCopyButton();
         // ネストされた元投稿プレビューと長押し操作が競合しないよう、
-        // リポストイベント自体へのアクションは .repost-banner だけに限定する
+        // リツイートイベント自体へのアクションは .repost-banner だけに限定する
         const bannerEl = mainEventContainer.querySelector('.repost-banner');
         attachActionHandler(bannerEl, event);
 
@@ -974,7 +974,7 @@
     }
 
     // ========================================
-    // 関連データ（リプライ・リアクション・リポスト）
+    // 関連データ（リプライ・リアクション・リツイート）
     // ========================================
 
     async function loadRelatedData(eventId, hintRelays) {
@@ -982,7 +982,7 @@
             // 取得・重複排除・自分自身の除外・プロフィール先読みまで api 側で行う
             const { replies, reactions, reposts } = await tweetApi.fetchRelated(eventId, hintRelays);
 
-            // kind:6/16（リポスト）はどちらもふぁぼと同じアイコンスタック表示にする。
+            // kind:6/16（リツイート）はどちらもふぁぼと同じアイコンスタック表示にする。
             // kind:16 の content には元イベントのJSONが入っていることがあるが、描画しない。
             if (reactions.length > 0 || reposts.length > 0) {
                 renderReactionsList(reactions, reposts);
@@ -996,7 +996,7 @@
     }
 
     /**
-     * ふぁぼ（kind:7）を絵文字ごとに、リポスト（kind:6/16）を 🔁 の行に、
+     * ふぁぼ（kind:7）を絵文字ごとに、リツイート（kind:6/16）を 🔁 の行に、
      * それぞれアイコンのスタックとして表示する。数は数字では出さない。
      * 🔁 の行は絵文字グループの後ろに置く。
      */
@@ -1025,8 +1025,8 @@
             <div class="reaction-avatars">${avatars}</div>
           </div>`;
         }
-        // リポスト（kind:6/16）は絵文字グループの後ろに 🔁 の行として置く。
-        // 同じ人の複数回リポストは1アイコンにまとめる（ふぁぼと同じ扱い）。
+        // リツイート（kind:6/16）は絵文字グループの後ろに 🔁 の行として置く。
+        // 同じ人の複数回リツイートは1アイコンにまとめる（ふぁぼと同じ扱い）。
         if (reposts.length > 0) {
             const pubkeys = new Set(
                 [...reposts].sort((a, b) => a.created_at - b.created_at).map(e => e.pubkey)
@@ -1056,7 +1056,7 @@
     async function renderRelatedList(replies, reposts) {
         const all = [
             ...replies.map(e => ({ event: e, label: e.kind === 42 ? 'チャンネル返信' : 'リプライ' })),
-            ...reposts.map(e => ({ event: e, label: 'リポスト' }))
+            ...reposts.map(e => ({ event: e, label: 'リツイート' }))
         ];
         all.sort((a, b) => a.event.created_at - b.event.created_at);
 
@@ -1066,7 +1066,7 @@
             let bodyHtml;
             if (event.kind === 6 || event.kind === 16) {
                 const repostUser = MyNostrUtils.getDisplayName(profile, event.pubkey);
-                bodyHtml = `<div class="post-content">${MyNostrUtils.escapeHtml(repostUser)}さんがリポストしました</div>`;
+                bodyHtml = `<div class="post-content">${MyNostrUtils.escapeHtml(repostUser)}さんがリツイートしました</div>`;
             } else {
                 bodyHtml = `<div class="post-content">${await formatPostContent(event.content, event.tags, { expandMedia: false })}</div>`;
             }

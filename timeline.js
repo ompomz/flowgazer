@@ -165,7 +165,7 @@ class Timeline {
      * ミュート判定は myposts タブでは行わない（既存方針: myposts にはミュート非適用）。
      * 展開後は既存CWと同じく createExpandableContent() に置き換わる。
      *
-     * @param {Object} event - 本文を表示したい元イベント（リポストなら元ポスト）
+     * @param {Object} event - 本文を表示したい元イベント（リツイートなら元ツイート）
      * @returns {Node}
      */
     createGuardedContent(event) {
@@ -545,7 +545,7 @@ class Timeline {
     }
 
     /**
-     * kind:6（リポスト）要素
+     * kind:6（リツイート）要素
      */
     createRepostElement(event) {
         const li = document.createElement('li');
