@@ -31,7 +31,7 @@
   }
 
   window.eventBus?.on(window.EVENTS?.AUTH_LOGIN_COMPLETED, ({ pubkey, onComplete }) => {
-    console.log('📨 ログイン完了通知を受信:', pubkey.substring(0, 8) + '...');
+    console.log('📨 サインイン完了通知を受信:', pubkey.substring(0, 8) + '...');
     ensureCustomEmojisLoaded();
     MyNostrUtils.fetchMyRelaySuggestions(relayManager, pubkey);
     onComplete?.();
@@ -438,7 +438,7 @@ Timeline.prototype.render = function () {
       const timeSpan = document.createElement('span');
       timeSpan.className = 'time';
       timeSpan.innerHTML =
-        `<a href="https://ompomz.github.io/flowgazer/tweet?id=${nevent}" target="_blank" style="color: inherit; text-decoration: none;">` +
+        `<a href="./tweet?id=${nevent}" target="_blank" style="color: inherit; text-decoration: none;">` +
         `${ev.id === this.originId ? '▶ ' : ''}[${timeStr}]</a>`;
 
       const authorSpan = document.createElement('span');
@@ -446,7 +446,7 @@ Timeline.prototype.render = function () {
       authorSpan.style.color = color;
       authorSpan.style.fontWeight = 'normal';
       authorSpan.innerHTML =
-        `<a href="https://ompomz.github.io/flowgazer/tweet?id=${npub}" target="_blank" style="color: inherit; text-decoration: none;">` +
+        `<a href="./tweet?id=${npub}" target="_blank" style="color: inherit; text-decoration: none;">` +
         `${safeDisplayName}</a>`;
 
       const separator = document.createElement('span');

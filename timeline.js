@@ -165,7 +165,7 @@ class Timeline {
      * ミュート判定は myposts タブでは行わない（既存方針: myposts にはミュート非適用）。
      * 展開後は既存CWと同じく createExpandableContent() に置き換わる。
      *
-     * @param {Object} event - 本文を表示したい元イベント（リポストなら元ポスト）
+     * @param {Object} event - 本文を表示したい元イベント（リツイートなら元ツイート）
      * @returns {Node}
      */
     createGuardedContent(event) {
@@ -545,7 +545,7 @@ class Timeline {
     }
 
     /**
-     * kind:6（リポスト）要素
+     * kind:6（リツイート）要素
      */
     createRepostElement(event) {
         const li = document.createElement('li');
@@ -718,7 +718,7 @@ class Timeline {
 
         const link = document.createElement('a');
         link.className = 'nostr-ref';
-        link.href = `https://ompomz.github.io/flowgazer/tweet?id=${nevent}`;
+        link.href = `./tweet?id=${nevent}`;
         link.target = '_blank';
         link.rel = 'noreferrer';
         link.textContent = `[${timeStr}]`;
@@ -732,7 +732,7 @@ class Timeline {
 
         const link = document.createElement('a');
         link.className = 'pubkey-ref';
-        link.href = `https://ompomz.github.io/flowgazer/tweet?id=${npub}`;
+        link.href = `./tweet?id=${npub}`;
         link.target = '_blank';
         link.rel = 'noreferrer';
 
@@ -838,7 +838,7 @@ class Timeline {
 
     createNostrRef(nip19) {
         const link = document.createElement('a');
-        link.href = `https://ompomz.github.io/flowgazer/tweet?id=${nip19}`;
+        link.href = `./tweet?id=${nip19}`;
         link.target = '_blank';
         link.rel = 'noreferrer';
         link.className = 'nostr-ref';
@@ -870,7 +870,7 @@ class Timeline {
         });
 
         const link = document.createElement('a');
-        link.href = `https://ompomz.github.io/flowgazer/tweet?id=${nevent}`;
+        link.href = `./tweet?id=${nevent}`;
         link.target = '_blank';
         link.rel = 'noreferrer';
         link.className = 'nostr-ref';

@@ -306,7 +306,7 @@ class FlowgazerApp {
     // DOMが存在する状態でイベントリスナーを先に登録
     this.setupEventListeners();
 
-    // ログインUI更新
+    // サインインUI更新
     this.updateLoginUI();
     this.updateTabVisibility();
 
@@ -318,7 +318,7 @@ class FlowgazerApp {
 
     this._loadMuteList();
 
-    // キャッシュ済みチャンネルリストを復元（ログイン不要）
+    // キャッシュ済みチャンネルリストを復元（サインイン不要）
     const savedChannels = localStorage.getItem('myChannels');
     if (savedChannels) {
       try {
@@ -336,7 +336,7 @@ class FlowgazerApp {
     // Baseline方式でタイムライン初期化（全員共通）
     await this.initializeTimelineBaseline();
 
-    // ログイン済みならログイン後処理を実行
+    // サインイン済みならサインイン後処理を実行
     if (window.nostrAuth.isLoggedIn()) {
       await this.onLogin();
     }
@@ -356,7 +356,7 @@ class FlowgazerApp {
    * init() の先頭で呼ぶ。
    *
    * 登録するイベント:
-   *   AUTH_LOGIN_COMPLETED  - ログイン操作完了 → onAuthSuccessFromUI() を呼ぶ
+   *   AUTH_LOGIN_COMPLETED  - サインイン操作完了 → onAuthSuccessFromUI() を呼ぶ
    *   RELAY_CONNECTED       - リレー接続成功 → 現状はログのみ（将来の再接続リカバリ用）
    */
   _setupEventBusHandlers() {
@@ -396,18 +396,18 @@ class FlowgazerApp {
   }
 
   // ========================================
-  // ログイン後初期化（リロード時）
+  // サインイン後初期化（リロード時）
   // ========================================
 
   /**
-   * リロード時のログイン後初期化。
-   * init() から呼ばれる（ログイン操作後は EventBus 経由で onAuthSuccessFromUI が呼ばれる）。
+   * リロード時のサインイン後初期化。
+   * init() から呼ばれる（サインイン操作後は EventBus 経由で onAuthSuccessFromUI が呼ばれる）。
    *
    * 【なぜ onAuthSuccessFromUI と2系統あるか】
    * - onLogin（リロード時）: kind:3 取得を非同期で裏側に走らせる設計。
    *   ページ表示を妨げないため fetchInitialData() 内で購読コールバックとして処理する。
-   * - onAuthSuccessFromUI（ログイン操作後）: kind:3 取得の完了を await してからモーダルを閉じる設計。
-   *   ユーザーがログインボタンを押したあと、フォロータブが即座に表示されることを保証するため。
+   * - onAuthSuccessFromUI（サインイン操作後）: kind:3 取得の完了を await してからモーダルを閉じる設計。
+   *   ユーザーがサインインボタンを押したあと、フォロータブが即座に表示されることを保証するため。
    *
    * 2系統を統合するには「表示を妨げない」要件と「完了を待つ」要件を
    * 同時に満たす仕組みが必要で、現時点では意図的に分けている。
@@ -419,7 +419,7 @@ class FlowgazerApp {
       return;
     }
 
-    console.log('🔑 onLogin: ログイン後初期化開始 (リロード)', myPubkey.substring(0, 8) + '...');
+    console.log('🔑 onLogin: サインイン後初期化開始 (リロード)', myPubkey.substring(0, 8) + '...');
 
     this.updateLoginUI();
 
@@ -437,15 +437,15 @@ class FlowgazerApp {
   }
 
   // ========================================
-  // ログイン操作後の初期化（auth-ui.js から呼ばれる）
+  // サインイン操作後の初期化（auth-ui.js から呼ばれる）
   // ========================================
 
   /**
-   * auth-ui.js の onAuthSuccess から呼ばれるログイン後処理。
+   * auth-ui.js の onAuthSuccess から呼ばれるサインイン後処理。
    *
    * 【onLogin との違い】
    * ・onLogin        → リロード時。kind:3取得はfetchInitialData内で非同期に行う。
-   * ・onAuthSuccessFromUI → ログイン操作後。呼び出し元（auth-ui.js）が
+   * ・onAuthSuccessFromUI → サインイン操作後。呼び出し元（auth-ui.js）が
    *   kind:3取得の完了を await してからこのメソッドを呼ぶため、
    *   フォローリストはすでにDataStoreに反映済みの状態で受け取る。
    *
@@ -465,7 +465,7 @@ class FlowgazerApp {
       return;
     }
 
-    console.log('🔑 onAuthSuccessFromUI: ログイン後処理開始', myPubkey.substring(0, 8) + '...');
+    console.log('🔑 onAuthSuccessFromUI: サインイン後処理開始', myPubkey.substring(0, 8) + '...');
 
     this._ensureCustomEmojisLoaded();
 
@@ -516,7 +516,7 @@ class FlowgazerApp {
    * kind:3 を購読し、フォローリストを DataStore に反映する。
    * EVENT または EOSE（タイムアウト含む）で resolve する。
    *
-   * ログイン操作後専用。リロード時は fetchInitialData() が担う。
+   * サインイン操作後専用。リロード時は fetchInitialData() が担う。
    *
    * @param {string} myPubkey
    * @returns {Promise<void>}
@@ -710,9 +710,9 @@ class FlowgazerApp {
       } else {
         channelSelector.style.display = 'none';
 
-        // 未ログイン時、チャンネルタブ等（グローバル以外）にいる場合は
+        // 未サインイン時、チャンネルタブ等（グローバル以外）にいる場合は
         // 通常投稿モードに戻すタイミングでグローバルタイムラインに強制的に戻す。
-        // ログイン中はタブ状態を維持し、何もしない。
+        // サインイン中はタブ状態を維持し、何もしない。
         if (!window.nostrAuth.isLoggedIn() && this.currentTab !== 'global') {
           this.switchTab('global');
         }
@@ -728,13 +728,13 @@ class FlowgazerApp {
       if (!channelId) {
         // 「-- チャンネルを選択 --」に戻された場合。
         if (!window.nostrAuth.isLoggedIn()) {
-          // 未ログイン時、チャンネルタブ等（グローバル以外）にいる場合は
+          // 未サインイン時、チャンネルタブ等（グローバル以外）にいる場合は
           // post-kind-selectorが「通常」に戻ったときと同様に、グローバルタイムラインへ強制的に戻す。
           if (this.currentTab !== 'global') {
             this.switchTab('global');
           }
         } else {
-          // ログイン中は「チャンネル」タブを隠し、「フォロー」タブへ切り替える。
+          // サインイン中は「チャンネル」タブを隠し、「フォロー」タブへ切り替える。
           document.getElementById('tab-channel')?.classList.add('hidden');
           this.switchTab('following');
         }
@@ -1152,7 +1152,7 @@ class FlowgazerApp {
   // ========================================
 
   /**
-   * ログイン後の初期データ取得
+   * サインイン後の初期データ取得
    * フォローリストが確定したタイミングで Stream Phase を再起動し、
    * following タブをリロード不要で反映させる。
    */
@@ -1290,7 +1290,7 @@ class FlowgazerApp {
 
   /**
    * タブの初回データ取得を保証する。
-   * ログイン済みかつ未取得のタブに対してのみデータ取得を実行する。
+   * サインイン済みかつ未取得のタブに対してのみデータ取得を実行する。
    * @param {string} tab
    * @private
    */
@@ -1667,7 +1667,7 @@ class FlowgazerApp {
   async fetchForbiddenWords() {
     const cacheKey = 'flowgazer_nglist_cache';
     try {
-      const response = await fetch('https://ompomz.github.io/flowgazer/nglist.xml');
+      const response = await fetch('./nglist.xml');
       if (!response.ok) {
         throw new Error(`HTTP ${response.status}`);
       }
@@ -1707,7 +1707,7 @@ class FlowgazerApp {
   // ========================================
 
   /**
-   * ログインUI更新
+   * サインインUI更新
    */
   updateLoginUI() {
     const notLoggedInSpan = document.getElementById('not-logged-in');
@@ -1715,7 +1715,7 @@ class FlowgazerApp {
     const tempInput = document.getElementById('temp-nsec-input');
     const auth = window.nostrAuth;
 
-    // 1. 基本的なログイン状態の表示
+    // 1. 基本的なサインイン状態の表示
     if (auth.isLoggedIn()) {
       const npub = window.NostrTools.nip19.npubEncode(auth.pubkey);
       npubLink.textContent = npub.substring(0, 20) + '...';
@@ -1727,7 +1727,7 @@ class FlowgazerApp {
       notLoggedInSpan.style.display = 'inline';
     }
 
-    // サインアウト/閲覧専用ログインになったら破棄（再描画は必要時のみ）
+    // サインアウト/閲覧専用サインインになったら破棄（再描画は必要時のみ）
     if (!auth.isLoggedIn() || auth.readOnly) {
       if (window.listManager?.clear()) window.viewState?.renderNow();
       window.customEmojiManager?.emojis.clear();
@@ -1770,7 +1770,7 @@ class FlowgazerApp {
 
   updateTabVisibility() {
     const auth = window.nostrAuth;
-    // ログインしているかどうかの判定結果をログに出す
+    // サインインしているかどうかの判定結果をログに出す
     const isLoggedIn = auth && typeof auth.isLoggedIn === 'function' && auth.isLoggedIn();
 
     console.log("Checking Tabs - IsLoggedIn:", isLoggedIn);

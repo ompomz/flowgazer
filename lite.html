@@ -506,12 +506,12 @@
       // タイムラインインスタンス作成
       window.timeline = new Timeline(document.getElementById('timeline'));
 
-      // --- lite.html独自仕様：ROM（未ログイン）でもglobalタイムラインを閲覧できるようにする ---
-      // 共有版 app.js の updateTabVisibility() は、未ログイン時に #tab-buttons 全体
-      // （tab-globalを含む）を非表示にしてしまう。lite.htmlは「ログインしなくても
+      // --- lite.html独自仕様：ROM（未サインイン）でもglobalタイムラインを閲覧できるようにする ---
+      // 共有版 app.js の updateTabVisibility() は、未サインイン時に #tab-buttons 全体
+      // （tab-globalを含む）を非表示にしてしまう。lite.htmlは「サインインしなくても
       // globalタイムラインを見られる」設計のため、このインスタンスに限り上書きする。
       // 共有版 app.js 自体（kit-ten.html / index.html）の挙動には影響しない。
-      // following / myposts / likes は従来通りログイン時のみ表示する。
+      // following / myposts / likes は従来通りサインイン時のみ表示する。
       // window.app.init() が内部で updateLoginUI() → updateTabVisibility() を
       // 呼ぶため、必ず init() より前に上書きする。
       window.app.updateTabVisibility = function () {
@@ -522,7 +522,7 @@
         const tabButtons = document.getElementById('tab-buttons');
         if (tabButtons) tabButtons.style.display = 'flex';
 
-        // ログインが必要なタブのみ個別に表示制御
+        // サインインが必要なタブのみ個別に表示制御
         const tabsToToggle = ['tab-following', 'tab-myposts', 'tab-likes'];
         tabsToToggle.forEach(id => {
           const el = document.getElementById(id);

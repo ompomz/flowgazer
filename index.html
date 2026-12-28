@@ -5,7 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>flowgazer</title>
-    <link rel="icon" type="image/x-icon" href="https://ompomz.github.io/flowgazer/favicon.ico">
+    <link rel="icon" type="image/x-icon" href="./favicon.ico">
     <style>
         /* ベーススタイル */
         * {
@@ -387,7 +387,7 @@
 
     <div class="container">
         <div class="flex-exbetween">
-            <a href="https://ompomz.github.io/flowgazer/">
+            <a href="./">
                 <h1>flowgazer</h1>
             </a>
             <p style="font-size: 0.8rem;">タイムラインを見たり、投稿したり、ふぁぼったりできるよ。</p>
@@ -479,7 +479,7 @@
     Uses nostr-tools (MIT License)
     Licensed under WTFPL
     -->
-    <script src="https://ompomz.github.io/header/loadHeader.js"></script>
+    <script src="./load-header.js"></script>
     
     <!-- 既存JS -->
     <script src="https://unpkg.com/nostr-tools@2.17.0/lib/nostr.bundle.js"></script>
@@ -526,12 +526,12 @@
             // 初期化実行
             await window.app.init();
 
-            // ログイン状態を初回反映
+            // サインイン状態を初回反映
             if (window.app.updateLoginUI) {
                 window.app.updateLoginUI();
             }
 
-            // チャンネルリストの取得（ログイン時のみ）
+            // チャンネルリストの取得（サインイン時のみ）
             // 修正: window.app 経由で呼ぶ、またはメソッドが存在するか安全にチェックする
             if (window.nostrAuth.isLoggedIn()) {
                 if (typeof fetchMyChannels === 'function') {

@@ -5,7 +5,7 @@
  * 【使用イベント一覧】（ここ以外に増やさないこと）
  *
  *   auth:login-completed
- *     発火: auth-ui.js の onAuthSuccess（ログイン操作完了時）
+ *     発火: auth-ui.js の onAuthSuccess（サインイン操作完了時）
  *     受信: app.js → onAuthSuccessFromUI() を呼ぶ
  *     理由: UIレイヤー(auth-ui)がビジネス層(app)を直接呼ぶと責務が逆転するため
  *
@@ -90,7 +90,7 @@ class EventBus {
 // 使用するイベント名の定数（ここだけで管理）
 // ========================================
 const EVENTS = Object.freeze({
-  /** ログイン操作完了。auth-ui.js → app.js */
+  /** サインイン操作完了。auth-ui.js → app.js */
   AUTH_LOGIN_COMPLETED: 'auth:login-completed',
 
   /** リレー接続成功。relay-manager.js → app.js */

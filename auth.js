@@ -67,7 +67,7 @@ class NostrAuth {
     return this.pubkey;
   }
 
-  // nsecで認証（永続ログイン）
+  // nsecで認証（永続サインイン）
   loginWithNsec(nsec) {
     const decoded = NostrTools.nip19.decode(nsec);
     if (decoded.type !== 'nsec') {
@@ -122,7 +122,7 @@ class NostrAuth {
   async signEvent(event, overrideNsec = null) {
     // 1. 今回の投稿で直接渡されたnsec
     // 2. メモリに保持しているセッションnsec
-    // 3. ログイン情報として持っているnsec
+    // 3. サインイン情報として持っているnsec
     const targetNsec = overrideNsec || this.sessionNsec || this.nsec;
 
     if (targetNsec) {
@@ -143,7 +143,7 @@ class NostrAuth {
       throw new Error('復号に必要な鍵がありません');
     }
 
-    // 1. 秘密鍵ログイン
+    // 1. 秘密鍵サインイン
     if (this.nsec && !this.useNIP07) {
       const sk = NostrTools.nip19.decode(this.nsec).data; // Uint8Array
 

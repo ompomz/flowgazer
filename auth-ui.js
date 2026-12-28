@@ -31,7 +31,7 @@ function createAuthUI() {
     panel.innerHTML = `
     <div id="auth-status"></div>
     <div id="auth-login">
-        <button id="nip07-login" style="margin-bottom: 0.5rem; margin-right: 0.5rem; font-size: 0.8rem; font-weight: bold; padding: 0 1rem; height: 2.2rem; border: none; border-radius: 999px; background-color: #e0f2f1; color: #00796b; cursor: pointer; display: inline-flex; align-items: center; justify-content: center;">🔐 NIP-07でログイン</button>
+        <button id="nip07-login" style="margin-bottom: 0.5rem; margin-right: 0.5rem; font-size: 0.8rem; font-weight: bold; padding: 0 1rem; height: 2.2rem; border: none; border-radius: 999px; background-color: #e0f2f1; color: #00796b; cursor: pointer; display: inline-flex; align-items: center; justify-content: center;">🔐 NIP-07でサインイン</button>
         <button id="generate-trial-keypair" style="margin-bottom: 0.5rem; font-size: 0.8rem; font-weight: bold; padding: 0 1rem; height: 2.2rem; border: none; border-radius: 999px; background-color: #f9c; color: #fff; cursor: pointer; display: inline-flex; align-items: center; justify-content: center;">✨ 新規作成してはじめる</button>
         
         <div style="display: flex; align-items: center; gap: 0.5rem; margin-top: 0.5rem;">
@@ -102,7 +102,7 @@ function setupAuthEvents() {
         // ----------------------------------------
 
         /**
-         * ログイン成功後の共通処理（UIの責務のみ）。
+         * サインイン成功後の共通処理（UIの責務のみ）。
          *
          * 【責務の整理】
          * このメソッドは以下のUI処理のみを担当する:
@@ -152,7 +152,7 @@ function setupAuthEvents() {
         },
 
         // ----------------------------------------
-        // 各ログイン方法（すべて async に統一）
+        // 各サインイン方法（すべて async に統一）
         // ----------------------------------------
 
         nip07Login: async () => {

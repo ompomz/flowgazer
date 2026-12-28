@@ -5,7 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>flowgazer -kindness edition-</title>
-    <link rel="icon" type="image/x-icon" href="https://ompomz.github.io/flowgazer/favicon.ico">
+    <link rel="icon" type="image/x-icon" href="./favicon.ico">
     <style>
         * {
             margin: 0;
@@ -428,7 +428,7 @@
 
     <div class="container">
         <div class="flex-exbetween">
-            <a href="https://ompomz.github.io/flowgazer/index2.html">
+            <a href="./index2.html">
                 <h1>flowgazer -kindness edition-</h1>
             </a>
             <button id="open-tutorial-btn">🔰チュートリアルをひらく</button>
@@ -512,7 +512,7 @@
         <ul id="timeline"></ul>
         <button id="load-more" class="full-width">もっと見る</button>
 
-        <p class="viewongithub"><a href="https://ompomz.github.io/flowgazer/">normal edition</a></p>
+        <p class="viewongithub"><a href="./">normal edition</a></p>
     </div>
 
     <!-- 
@@ -522,8 +522,8 @@
     Licensed under WTFPL
     -->
 
-    <script src="https://ompomz.github.io/flowgazer/tutorial.js"></script>
-    <script src="https://ompomz.github.io/header/loadHeader.js"></script>
+    <script src="./tutorial.js"></script>
+    <script src="./load-header.js"></script>
 
     <!-- 既存JS -->
     <script src="https://unpkg.com/nostr-tools@2.17.0/lib/nostr.bundle.js"></script>
@@ -570,12 +570,12 @@
             // 初期化実行
             await window.app.init();
 
-            // ログイン状態を初回反映
+            // サインイン状態を初回反映
             if (window.app.updateLoginUI) {
                 window.app.updateLoginUI();
             }
 
-            // チャンネルリストの取得（ログイン時のみ）
+            // チャンネルリストの取得（サインイン時のみ）
             // 修正: window.app 経由で呼ぶ、またはメソッドが存在するか安全にチェックする
             if (window.nostrAuth.isLoggedIn()) {
                 if (typeof fetchMyChannels === 'function') {
@@ -592,9 +592,9 @@
             <div id="tutorial-close-button">とじる</div>
             <div id="tutorial-content">
                 <div id="image-container">
-                    <img src="https://ompomz.github.io/flowgazer/image1.png" class="tutorial-image active">
-                    <img src="https://ompomz.github.io/flowgazer/image2.png" class="tutorial-image">
-                    <img src="https://ompomz.github.io/flowgazer/image3.png" class="tutorial-image">
+                    <img src="./image1.png" class="tutorial-image active">
+                    <img src="./image2.png" class="tutorial-image">
+                    <img src="./image3.png" class="tutorial-image">
                 </div>
                 <div id="dot-navigation" class="dot-navigation">
                     <span class="dot active" data-index="0"></span>

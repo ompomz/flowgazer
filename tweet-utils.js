@@ -83,9 +83,9 @@
     function getPostTypeLabel(kind) {
         switch (kind) {
             case 1: return '投稿';
-            case 6: return 'リポスト';
+            case 6: return 'リツイート';
             case 7: return 'リアクション';
-            case 16: return '引用リポスト';
+            case 16: return 'リツイート';
             case 40: return 'チャンネル作成';
             case 41: return 'チャンネル情報更新';
             case 42: return 'チャンネルメッセージ';

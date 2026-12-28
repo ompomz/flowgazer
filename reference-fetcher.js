@@ -24,7 +24,7 @@ class ReferenceFetcher {
     if (this._storing) return;
     if (!event) return;
 
-    // kind:6,16（リポスト）: 元イベントを取得する
+    // kind:6,16（リツイート）: 元イベントを取得する
     if (event.kind === 6 || event.kind === 16) {
       this._scanRepost(event);
       return;
