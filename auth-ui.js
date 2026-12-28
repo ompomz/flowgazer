@@ -491,6 +491,12 @@ function fgInjectSettingsStyle() {
             gap: 0.5rem;
             margin: 0.5rem 0;
         }
+        /* ラベルは改行させない（okkake のスマホ向け input/select width:100% に
+           圧迫されて「ダークモ／ード」と折り返していたため） */
+        .fg-settings-row > span {
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
         .fg-settings-row select,
         .fg-settings-row input[type="text"] {
             font-size: var(--fg-font-size);
@@ -499,6 +505,16 @@ function fgInjectSettingsStyle() {
             border: 1px solid var(--fg-border);
             border-radius: 4px;
             padding: 0.25rem 0.5rem;
+            min-width: 0;
+        }
+        .fg-settings-row input[type="text"] {
+            flex: 1;
+        }
+        /* kensaku の🔑ボタン（旧 kensaku.html 側CSSから移管） */
+        #settings-modal #open-auth {
+            background-color: var(--fg-border);
+            min-width: 4rem;
+            min-height: 2rem;
         }
         #kind-7-content-input { width: 3rem; max-width: 3rem; text-align: center; }
         .fg-switch {
