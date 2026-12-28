@@ -142,10 +142,6 @@
       margin-top: 0.25rem;
     }
 
-    #post-kind-selector {
-      max-width: 14rem;
-    }
-
     #npub-link {
       display: none;
     }
@@ -182,7 +178,6 @@
     #tab-buttons {
       display: flex;
       flex-wrap: wrap;
-      gap: 0.25rem;
       align-items: center;
     }
 
@@ -398,12 +393,12 @@
         </div>
       </div>
 
-      <div class="flex-container" style="overflow: hidden;">
-        <select id="post-kind-selector">
+      <div class="flex-container" style="overflow: hidden; flex-grow: 1;">
+        <select id="post-kind-selector" style="max-width: 9.5rem;">
           <option value="1">kind:1</option>
           <option value="42">kind:42</option>
         </select>
-        <select id="channel-list-selector" class="hidden">
+        <select id="channel-list-selector" class="hidden" style="margin-right: 2rem;">
           <option value="">select</option>
         </select>
       </div>
@@ -425,6 +420,7 @@
     <div id="tab-buttons">
       <button id="tab-global" class="tab-button active">global</button>
       <button id="tab-following" class="tab-button">kind:3</button>
+      <button id="tab-channel" class="tab-button hidden">channel</button>
       <button id="tab-myposts" class="tab-button">me</button>
       <button id="tab-likes" class="tab-button">befaved</button>
     </div>
