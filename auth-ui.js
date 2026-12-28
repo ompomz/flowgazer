@@ -900,13 +900,15 @@ function createSettingsUI() {
     body.appendChild(themeRow);
 
     // ページ固有項目
+    // okkake/kensakuのリンクは、クエリ付きで開いたときに
+    // クエリなしのそのページへ戻るためのもの（自分自身を指す）
     if (page === 'okkake.html') {
         if (specific.sortOrder) body.appendChild(specific.sortOrder);
         const row = document.createElement('div');
         row.className = 'fg-settings-row';
         const link = document.createElement('a');
-        link.href = './kensaku.html';
-        link.textContent = 'kensaku';
+        link.href = './okkake.html';
+        link.textContent = 'okkake';
         row.appendChild(link);
         if (specific.showConfigBtn) row.appendChild(specific.showConfigBtn);
         body.appendChild(row);
@@ -925,8 +927,8 @@ function createSettingsUI() {
         const row = document.createElement('div');
         row.className = 'fg-settings-row';
         const link = document.createElement('a');
-        link.href = './okkake.html';
-        link.textContent = 'okkake';
+        link.href = './kensaku.html';
+        link.textContent = 'kensaku';
         row.appendChild(link);
         if (specific.openAuth) row.appendChild(specific.openAuth);
         body.appendChild(row);
