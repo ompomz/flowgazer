@@ -167,9 +167,16 @@ const MyNostrUtils = {
     getHslColor(pubkey, isDark = null) {
         const hue = this.pubkeyToHue(pubkey);
 
-        // isDark が null の場合、ブラウザの prefers-color-scheme を参照
+        // isDark が null の場合、settingsのテーマ（bodyのクラス）を優先して参照する。
+        // クラスがどちらも付いていない場合（対象外ページや初期化前）は
+        // ブラウザの prefers-color-scheme にフォールバックする。
         if (isDark === null) {
-            if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+            const bodyClass = document.body?.classList;
+            if (bodyClass?.contains('dark-mode')) {
+                isDark = true;
+            } else if (bodyClass?.contains('light-mode')) {
+                isDark = false;
+            } else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
                 isDark = true;
             } else {
                 isDark = false;
