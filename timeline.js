@@ -806,7 +806,7 @@ class Timeline {
         links.forEach(link => {
             if (link.textContent.startsWith('nostr:')) {
                 const href = link.getAttribute('href');
-                const urlParams = new URLSearchParams(new URL(href).search);
+                const urlParams = new URLSearchParams(new URL(href, location.href).search);
                 const nip19 = urlParams.get('id');
 
                 try {
