@@ -924,7 +924,12 @@ function createSettingsUI() {
                 pushMenu.style.marginTop = '-11rem';
             }
             const closedMargin = pushMenu.dataset.closedMargin || '-11rem';
-            document.querySelectorAll('button[onclick*="push-menu"], #toggle-push-menu').forEach(btn => {
+            // lite は見えている行の option ボタン（show/hide-settings）で開閉する。
+            // ボタンの表示切替は app.js 側の詳細設定トグルが担当する。
+            const toggleSelector = page === 'lite.html'
+                ? '#show-settings, #hide-settings'
+                : 'button[onclick*="push-menu"], #toggle-push-menu';
+            document.querySelectorAll(toggleSelector).forEach(btn => {
                 btn.removeAttribute('onclick');
                 btn.addEventListener('click', () => {
                     const content = document.getElementById('menu-content');

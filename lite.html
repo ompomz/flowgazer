@@ -223,7 +223,8 @@
     }
 
     #subscribe-relay,
-    #toggle-push-menu,
+    #show-settings,
+    #hide-settings,
     #send-new-post {
       text-align: center;
       padding: 4px 0;
@@ -436,17 +437,18 @@
         <select id="channel-list-selector" class="hidden">
           <option value="">select</option>
         </select>
-        <form onsubmit="return false;">
-          <input type="password" id="temp-nsec-input" autocomplete="nsec" placeholder="nsec">
-        </form>
       </div>
     </div>
 
-    <div class="flex-container" style="margin: 0.25rem 0 0 0;">
+    <div class="flex-container">
       <input type="text" name="username" autocomplete="username" class="hidden">
+      <form onsubmit="return false;">
+        <input type="password" id="temp-nsec-input" autocomplete="nsec" placeholder="nsec">
+      </form>
       <textarea id="new-post-content" placeholder=""></textarea>
       <button id="send-new-post">send</button>
-      <button id="toggle-push-menu">options</button>
+      <button id="show-settings">option</button>
+      <button id="hide-settings" class="hidden">option</button>
     </div>
   </div>
 
