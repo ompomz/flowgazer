@@ -134,7 +134,7 @@
     /* --- Specific Elements --- */
     #new-post-content {
       height: 2.25rem;
-      max-width: 24.625rem;
+      margin-left: -0.25rem;
     }
 
     /* push-menu の見えている行（kit-ten の margin-top: 0.25rem 相当） */
@@ -164,6 +164,8 @@
     #temp-nsec-input {
       display: none;
       max-width: 3.5rem;
+      margin-right: 0.25rem;
+      height: 2.25rem;
     }
 
     .viewongithub {
@@ -187,6 +189,7 @@
     #tab-buttons .tab-button {
       background: var(--border);
       color: var(--text-soft);
+      border-radius:0;
     }
 
     #tab-buttons .tab-button.active {
@@ -344,8 +347,8 @@
 
 
 
-  <div id="push-menu" class="container" data-closed-margin="-13rem"
-    style="height: 15.5rem; padding-bottom: 0; margin-top: -13rem; background-color: var(--bg); transition: margin-top 0.4s ease; display: flex; flex-direction: column; justify-content: flex-end;">
+  <div id="push-menu" class="container" data-closed-margin="-11rem"
+    style="height: 13.5rem; padding-bottom: 0; margin-top: -11rem; background-color: var(--bg); transition: margin-top 0.4s ease; display: flex; flex-direction: column; justify-content: flex-end;">
 
     <div id="menu-content" class="flex-column" style="display: none;">
       <div class="flex-container">
@@ -383,7 +386,7 @@
 
       <div class="flex-container">
         <div class="flex-column" style="flex-grow: 1;">
-          <label for="hex-filter" style="margin: 0 0 -0.2rem 0;">author filter</label>
+          <label for="hex-filter" style="display: none; margin: 0 0 -0.2rem 0;">author filter</label>
           <textarea id="hex-filter" rows="2" placeholder="(npub1…,hex…)"></textarea>
         </div>
         <div class="flex-column" style="flex-grow: 0;">
@@ -480,29 +483,9 @@
       // タイムラインインスタンス作成
       window.timeline = new Timeline(document.getElementById('timeline'));
 
-      // --- lite.html独自仕様：ROM（未サインイン）でもglobalタイムラインを閲覧できるようにする ---
-      // 共有版 app.js の updateTabVisibility() は、未サインイン時に #tab-buttons 全体
-      // （tab-globalを含む）を非表示にしてしまう。lite.htmlは「サインインしなくても
-      // globalタイムラインを見られる」設計のため、このインスタンスに限り上書きする。
-      // 共有版 app.js 自体（kit-ten.html / index.html）の挙動には影響しない。
-      // following / myposts / likes は従来通りサインイン時のみ表示する。
-      // window.app.init() が内部で updateLoginUI() → updateTabVisibility() を
-      // 呼ぶため、必ず init() より前に上書きする。
-      window.app.updateTabVisibility = function () {
-        const auth = window.nostrAuth;
-        const isLoggedIn = auth && typeof auth.isLoggedIn === 'function' && auth.isLoggedIn();
-
-        // tab-buttons自体は常に表示（ROM状態でもtab-globalを使えるように）
-        const tabButtons = document.getElementById('tab-buttons');
-        if (tabButtons) tabButtons.style.display = 'flex';
-
-        // サインインが必要なタブのみ個別に表示制御
-        const tabsToToggle = ['tab-following', 'tab-myposts', 'tab-likes'];
-        tabsToToggle.forEach(id => {
-          const el = document.getElementById(id);
-          if (el) el.style.display = isLoggedIn ? '' : 'none';
-        });
-      };
+      // タブ表示は kit-ten.html と同じく共有版 app.js の updateTabVisibility() に任せる
+      // （未サインイン時は #tab-buttons 全体を非表示、サインインで表示）。
+      // 以前は lite 独自に上書きして ROM でもタブを表示していたが、kit-ten に合わせた。
 
       // アプリ初期化
       await window.app.init();
