@@ -206,7 +206,8 @@ class FlowgazerApp {
   constructor() {
     // ===== アプリケーション状態 =====
     this.currentTab = 'global';
-    this.isAutoUpdate = true;
+    // 自動更新（デフォルトはオン。settingsモーダルと localStorage を共有）
+    this.isAutoUpdate = localStorage.getItem('autoUpdate') !== 'false';
     this.filterAuthors = null;
     this.flowgazerOnly = false;
     this.forbiddenWords = [];
@@ -863,6 +864,7 @@ class FlowgazerApp {
     // ----------------------------------------
     this._addEvent('auto-update-toggle', 'change', (e) => {
       this.isAutoUpdate = e.target.checked;
+      localStorage.setItem('autoUpdate', e.target.checked.toString());
       if (e.target.checked) window.viewState.renderNow();
     });
 

@@ -301,6 +301,497 @@ function destroyAuthUI() {
     authEventHandlers = null;
 }
 
+/**
+ * ========================================
+ * settingsモーダル共通化（第一歩）
+ *
+ * 新規JSファイルを増やさず、auth-ui.js に同居させる。
+ * 対象ページ: index / kit-ten / lite / okkake / kensaku / tweet
+ * （index2 / hpp / whatsnostr / petit は対象外）
+ *
+ * - 共通項目は同じ部品で生成し、ページ固有項目だけ出し分ける
+ * - 既存ページにある設定要素（id維持）は新規作成せず、要素ごと
+ *   モーダルへ移動する（重複id防止・既存リスナー維持のため）
+ * - 設定値は localStorage でページを通して保持する
+ *   （kensakuの検索用リレー・okkakeの指定リレーは従来通り別管理）
+ * - lite は英語表記＋固有色（CSS変数の上書き）
+ * ========================================
+ */
+
+const FG_SETTINGS_PAGES = ['index.html', 'kit-ten.html', 'lite.html', 'okkake.html', 'kensaku.html', 'tweet.html'];
+
+function fgPageName() {
+    const path = window.location.pathname;
+    if (path.endsWith('/') || path === '') return 'index.html';
+    return path.split('/').pop();
+}
+
+function fgIsLite() {
+    return fgPageName() === 'lite.html';
+}
+
+/** テーマ（システム／ライト／ダーク、デフォルトはシステム） */
+function fgThemeMode() {
+    const saved = localStorage.getItem('themeMode');
+    return (saved === 'light' || saved === 'dark') ? saved : 'system';
+}
+
+function fgApplyTheme() {
+    if (!document.body) return;
+    const mode = fgThemeMode();
+    const dark = mode === 'dark' ||
+        (mode === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+    document.body.classList.toggle('dark-mode', dark);
+    document.body.classList.toggle('light-mode', !dark);
+    const select = document.getElementById('theme-select');
+    if (select) select.value = mode;
+    // kensaku は名前の色が isDark に依存するため再描画する
+    if (window.kensaku?.render) window.kensaku.render();
+}
+
+/** CSS変数（色・背景・文字サイズ・太さ・ボタン寸法）とモーダルのスタイル */
+function fgInjectSettingsStyle() {
+    if (document.getElementById('fg-settings-style')) return;
+    const style = document.createElement('style');
+    style.id = 'fg-settings-style';
+    style.textContent = `
+        :root {
+            --fg-primary: #00796b;
+            --fg-bg: #f7f7f7;
+            --fg-surface: #fff;
+            --fg-text: #666;
+            --fg-border: #ddd;
+            --fg-font-size: 0.9rem;
+            --fg-font-weight: 400;
+            --fg-btn-height: 2.2rem;
+            --fg-btn-min-width: 2.2rem;
+        }
+        /* lite は固有色を上書きする（英語表記・色数を減らした現行の見た目を維持） */
+        html.fg-lite {
+            --fg-primary: #0078D4;
+            --fg-bg: #F3F2F1;
+            --fg-surface: #FFFFFF;
+            --fg-text: #999;
+            --fg-border: #E1DFDD;
+        }
+        body.dark-mode {
+            --fg-bg: #132639;
+            --fg-surface: #1b263b;
+            --fg-text: #ccc;
+            --fg-border: #444;
+        }
+        body {
+            background-color: var(--fg-bg);
+            color: var(--fg-text);
+        }
+        #timeline.pre-wrap-enabled .post-content {
+            white-space: pre-wrap;
+        }
+        .fg-floating-btn-container {
+            position: fixed;
+            right: 0.5rem;
+            bottom: calc(env(safe-area-inset-bottom) + 0.5rem);
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+            z-index: 998;
+        }
+        .fg-floating-btn {
+            min-width: var(--fg-btn-min-width);
+            height: var(--fg-btn-height);
+            border: none;
+            border-radius: 999px;
+            background-color: var(--fg-surface);
+            color: var(--fg-text);
+            border: 1px solid var(--fg-border);
+            cursor: pointer;
+            font-size: var(--fg-font-size);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        #settings-modal {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 1002;
+            align-items: center;
+            justify-content: center;
+        }
+        #settings-modal .settings-body {
+            background: var(--fg-surface);
+            color: var(--fg-text);
+            font-size: var(--fg-font-size);
+            font-weight: var(--fg-font-weight);
+            padding: 1rem 1.25rem;
+            border-radius: 8px;
+            width: 90%;
+            max-width: 360px;
+            max-height: 85vh;
+            overflow-y: auto;
+            box-sizing: border-box;
+        }
+        .fg-settings-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.5rem;
+            margin: 0.5rem 0;
+        }
+        .fg-settings-row select,
+        .fg-settings-row input[type="text"] {
+            font-size: var(--fg-font-size);
+            color: var(--fg-text);
+            background: var(--fg-surface);
+            border: 1px solid var(--fg-border);
+            border-radius: 4px;
+            padding: 0.25rem 0.5rem;
+        }
+        #kind-7-content-input {
+            width: 3rem;
+            text-align: center;
+        }
+        .fg-switch {
+            position: relative;
+            display: inline-block;
+            width: 2.5rem;
+            height: 1.4rem;
+            flex-shrink: 0;
+        }
+        .fg-switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+        .fg-switch .fg-slider {
+            position: absolute;
+            inset: 0;
+            background: var(--fg-border);
+            border-radius: 999px;
+            transition: background 0.2s;
+            cursor: pointer;
+        }
+        .fg-switch .fg-slider::before {
+            content: '';
+            position: absolute;
+            width: 1.1rem;
+            height: 1.1rem;
+            left: 0.15rem;
+            top: 0.15rem;
+            background: #fff;
+            border-radius: 50%;
+            transition: transform 0.2s;
+        }
+        .fg-switch input:checked + .fg-slider {
+            background: var(--fg-primary);
+        }
+        .fg-switch input:checked + .fg-slider::before {
+            transform: translateX(1.1rem);
+        }
+        .fg-switch input:disabled + .fg-slider {
+            opacity: 0.5;
+            cursor: default;
+        }
+    `;
+    document.head.appendChild(style);
+}
+
+/** 既存要素があればそれを使い、無ければ作る（id維持・重複防止） */
+function fgTakeOrCreate(id, create) {
+    const existing = document.getElementById(id);
+    if (existing) {
+        // 旧ラベルはモーダル側で作り直すので取り除く
+        document.querySelectorAll(`label[for="${id}"]`).forEach(label => label.remove());
+        existing.classList.remove('hidden');
+        existing.style.display = '';
+        return existing;
+    }
+    return create();
+}
+
+function fgCheckboxRow(labelText, input) {
+    const row = document.createElement('div');
+    row.className = 'fg-settings-row';
+    const label = document.createElement('span');
+    label.textContent = labelText;
+    const switchLabel = document.createElement('label');
+    switchLabel.className = 'fg-switch';
+    const slider = document.createElement('span');
+    slider.className = 'fg-slider';
+    switchLabel.append(input, slider);
+    row.append(label, switchLabel);
+    return row;
+}
+
+function createSettingsUI() {
+    const page = fgPageName();
+    if (!FG_SETTINGS_PAGES.includes(page)) return;
+    if (document.getElementById('fg-settings-built')) return;
+
+    const lite = fgIsLite();
+    if (lite) document.documentElement.classList.add('fg-lite');
+    fgInjectSettingsStyle();
+
+    const t = lite ? {
+        title: 'settings',
+        autoUpdate: 'auto update',
+        preWrap: 'line break',
+        kind42: 'view kind:42',
+        kind7Fixed: 'kind:7 fixed',
+        kind7Content: 'kind:7 content',
+        theme: 'theme',
+        themeSystem: 'system',
+        themeLight: 'light',
+        themeDark: 'dark',
+    } : {
+        title: 'settings',
+        autoUpdate: '自動更新',
+        preWrap: '改行を表示する',
+        kind42: 'チャンネル投稿を表示する',
+        kind7Fixed: 'ふぁぼ固定',
+        kind7Content: 'ふぁぼマーク',
+        theme: 'ダークモード',
+        themeSystem: 'システム',
+        themeLight: 'ライト',
+        themeDark: 'ダーク',
+    };
+
+    // ページ固有要素は旧モーダルを消す前に確保する（リスナーごと移動する）
+    const specific = {
+        sortOrder: document.getElementById('sort-order'),
+        showConfigBtn: document.getElementById('show-config-btn'),
+        normalRelay: document.getElementById('normal-relay'),
+        normalRelayNote: document.getElementById('normal-relay-note'),
+        relaySuggestions: document.querySelector('#settings-modal datalist[data-relay-suggestions]'),
+        openAuth: document.getElementById('open-auth'),
+    };
+    if (specific.normalRelay) {
+        document.querySelectorAll('label[for="normal-relay"]').forEach(label => label.remove());
+    }
+
+    // 共通項目の要素（既存があれば移動、無ければ作成）
+    const makeCheckbox = (id, checked) => () => {
+        const input = document.createElement('input');
+        input.type = 'checkbox';
+        input.id = id;
+        input.checked = checked;
+        return input;
+    };
+    const autoUpdateToggle = fgTakeOrCreate('auto-update-toggle', makeCheckbox('auto-update-toggle', true));
+    const preWrapToggle = fgTakeOrCreate('pre-wrap-toggle', makeCheckbox('pre-wrap-toggle', false));
+    const kind42Toggle = fgTakeOrCreate('toggle-kind42', makeCheckbox('toggle-kind42', false));
+    const kind7FixedToggle = fgTakeOrCreate('kind-7-fixed-toggle', makeCheckbox('kind-7-fixed-toggle', true));
+    const kind7ContentInput = fgTakeOrCreate('kind-7-content-input', () => {
+        const input = document.createElement('input');
+        input.type = 'text';
+        input.id = 'kind-7-content-input';
+        input.maxLength = 10;
+        input.value = '⭐';
+        return input;
+    });
+    // 旧 wrapper は作り直す（中身の input は確保済み）
+    document.getElementById('kind-7-content-wrapper')?.remove();
+
+    // 保存済み設定を反映（デフォルト: 自動更新オン／改行オフ／チャンネル投稿オフ／ふぁぼ固定する）
+    autoUpdateToggle.checked = localStorage.getItem('autoUpdate') !== 'false';
+    preWrapToggle.checked = localStorage.getItem('preWrapEnabled') === 'true';
+    kind42Toggle.checked = localStorage.getItem('showKind42') === 'true';
+    kind7FixedToggle.checked = (localStorage.getItem('kind7Mode') || 'fixed') !== 'picker';
+    const savedFavMark = localStorage.getItem('favMark');
+    if (savedFavMark) kind7ContentInput.value = savedFavMark;
+    document.getElementById('timeline')?.classList.toggle('pre-wrap-enabled', preWrapToggle.checked);
+
+    // モーダル本体
+    const modal = document.createElement('div');
+    modal.id = 'settings-modal';
+    modal.style.display = 'none';
+    const body = document.createElement('div');
+    body.className = 'settings-body';
+    modal.appendChild(body);
+
+    const headerRow = document.createElement('div');
+    headerRow.className = 'fg-settings-row';
+    const title = document.createElement('span');
+    title.textContent = t.title;
+    title.style.fontWeight = 'bold';
+    const closeBtn = document.createElement('button');
+    closeBtn.id = 'close-settings';
+    closeBtn.className = 'close-btn';
+    closeBtn.textContent = '×';
+    closeBtn.style.cssText = 'background: transparent; border: none; color: inherit; font-size: 1.5rem; cursor: pointer; padding: 0;';
+    headerRow.append(title, closeBtn);
+    body.appendChild(headerRow);
+
+    body.appendChild(fgCheckboxRow(t.autoUpdate, autoUpdateToggle));
+    body.appendChild(fgCheckboxRow(t.preWrap, preWrapToggle));
+    body.appendChild(fgCheckboxRow(t.kind42, kind42Toggle));
+    body.appendChild(fgCheckboxRow(t.kind7Fixed, kind7FixedToggle));
+
+    const kind7Wrapper = document.createElement('div');
+    kind7Wrapper.id = 'kind-7-content-wrapper';
+    kind7Wrapper.className = 'fg-settings-row';
+    const kind7Label = document.createElement('span');
+    kind7Label.textContent = t.kind7Content;
+    kind7Wrapper.append(kind7Label, kind7ContentInput);
+    kind7Wrapper.style.display = kind7FixedToggle.checked ? '' : 'none';
+    body.appendChild(kind7Wrapper);
+
+    // ダークモード（システム／ライト／ダーク）
+    const themeRow = document.createElement('div');
+    themeRow.className = 'fg-settings-row';
+    const themeLabel = document.createElement('span');
+    themeLabel.textContent = t.theme;
+    const themeSelect = document.createElement('select');
+    themeSelect.id = 'theme-select';
+    [['system', t.themeSystem], ['light', t.themeLight], ['dark', t.themeDark]].forEach(([value, text]) => {
+        const option = document.createElement('option');
+        option.value = value;
+        option.textContent = text;
+        themeSelect.appendChild(option);
+    });
+    themeSelect.value = fgThemeMode();
+    themeRow.append(themeLabel, themeSelect);
+    body.appendChild(themeRow);
+
+    // ページ固有項目
+    if (page === 'okkake.html') {
+        if (specific.sortOrder) body.appendChild(specific.sortOrder);
+        const row = document.createElement('div');
+        row.className = 'fg-settings-row';
+        const link = document.createElement('a');
+        link.href = './kensaku.html';
+        link.textContent = 'kensaku';
+        row.appendChild(link);
+        if (specific.showConfigBtn) row.appendChild(specific.showConfigBtn);
+        body.appendChild(row);
+    }
+    if (page === 'kensaku.html') {
+        if (specific.normalRelay) {
+            const row = document.createElement('div');
+            row.className = 'fg-settings-row';
+            const label = document.createElement('span');
+            label.textContent = 'ふぁぼりつ先';
+            row.append(label, specific.normalRelay);
+            if (specific.relaySuggestions) row.appendChild(specific.relaySuggestions);
+            body.appendChild(row);
+            if (specific.normalRelayNote) body.appendChild(specific.normalRelayNote);
+        }
+        const row = document.createElement('div');
+        row.className = 'fg-settings-row';
+        const link = document.createElement('a');
+        link.href = './okkake.html';
+        link.textContent = 'okkake';
+        row.appendChild(link);
+        if (specific.openAuth) row.appendChild(specific.openAuth);
+        body.appendChild(row);
+    }
+
+    // 旧モーダル（okkake/kensaku）を取り除いてから新しいものを置く
+    document.querySelectorAll('#settings-modal').forEach(el => { if (el !== modal) el.remove(); });
+    const builtMark = document.createElement('span');
+    builtMark.id = 'fg-settings-built';
+    builtMark.style.display = 'none';
+    modal.appendChild(builtMark);
+    document.body.appendChild(modal);
+
+    // kit-ten: 共通項目が抜けた分、push-menu の高さを詰める
+    if (page === 'kit-ten.html') {
+        const pushMenu = document.getElementById('push-menu');
+        if (pushMenu) {
+            pushMenu.style.height = '13.5rem';
+            pushMenu.style.marginTop = '-11rem';
+            document.querySelectorAll('button[onclick*="push-menu"]').forEach(btn => {
+                btn.removeAttribute('onclick');
+                btn.addEventListener('click', () => {
+                    const content = document.getElementById('menu-content');
+                    if (pushMenu.style.marginTop === '0px') {
+                        pushMenu.style.marginTop = '-11rem';
+                        if (content) content.style.display = 'none';
+                    } else {
+                        pushMenu.style.marginTop = '0px';
+                        if (content) content.style.display = 'flex';
+                    }
+                });
+            });
+        }
+    }
+
+    // フローティングボタン（画面上部に戻る＋settings）
+    // okkake/kensaku は既存の floating-btn-container を活かす
+    let openSettingsBtn = document.getElementById('open-settings');
+    if (!openSettingsBtn) {
+        const container = document.createElement('div');
+        container.className = 'fg-floating-btn-container';
+        const scrollTopBtn = document.createElement('button');
+        scrollTopBtn.type = 'button';
+        scrollTopBtn.id = 'scroll-top-btn';
+        scrollTopBtn.className = 'fg-floating-btn';
+        scrollTopBtn.textContent = '⏫';
+        scrollTopBtn.style.display = 'none';
+        scrollTopBtn.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+        window.addEventListener('scroll', () => {
+            scrollTopBtn.style.display = window.scrollY > 400 ? 'flex' : 'none';
+        }, { passive: true });
+        openSettingsBtn = document.createElement('button');
+        openSettingsBtn.type = 'button';
+        openSettingsBtn.id = 'open-settings';
+        openSettingsBtn.className = 'fg-floating-btn settings-btn';
+        openSettingsBtn.textContent = '⚙️';
+        container.append(scrollTopBtn, openSettingsBtn);
+        document.body.appendChild(container);
+    }
+
+    const openModal = () => { modal.style.display = 'flex'; };
+    const closeModal = () => { modal.style.display = 'none'; };
+    openSettingsBtn.addEventListener('click', openModal);
+    closeBtn.addEventListener('click', closeModal);
+    modal.addEventListener('click', (e) => { if (e.target === modal) closeModal(); });
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && modal.style.display === 'flex') closeModal();
+    });
+
+    // 共通項目の保存（app.js / okkake.js / kensaku.js 側の既存ハンドラとも同じキー・同じ値）
+    autoUpdateToggle.addEventListener('change', (e) => {
+        localStorage.setItem('autoUpdate', e.target.checked.toString());
+    });
+    preWrapToggle.addEventListener('change', (e) => {
+        localStorage.setItem('preWrapEnabled', e.target.checked.toString());
+        document.getElementById('timeline')?.classList.toggle('pre-wrap-enabled', e.target.checked);
+    });
+    kind42Toggle.addEventListener('change', (e) => {
+        localStorage.setItem('showKind42', e.target.checked.toString());
+    });
+    kind7FixedToggle.addEventListener('change', (e) => {
+        localStorage.setItem('kind7Mode', e.target.checked ? 'fixed' : 'picker');
+        kind7Wrapper.style.display = e.target.checked ? '' : 'none';
+    });
+    kind7ContentInput.addEventListener('change', (e) => {
+        const chars = Array.from(e.target.value);
+        const singleChar = chars.length > 0 ? chars[0] : '+';
+        localStorage.setItem('favMark', singleChar);
+        e.target.value = singleChar;
+    });
+    themeSelect.addEventListener('change', (e) => {
+        localStorage.setItem('themeMode', e.target.value);
+        fgApplyTheme();
+    });
+
+    fgApplyTheme();
+}
+
+// テーマは描画のちらつきを減らすため、読み込み時点で一度適用する
+if (FG_SETTINGS_PAGES.includes(fgPageName())) {
+    if (fgIsLite()) document.documentElement.classList.add('fg-lite');
+    fgInjectSettingsStyle();
+    fgApplyTheme();
+    window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
+        if (fgThemeMode() === 'system') fgApplyTheme();
+    });
+}
+
 // 初期化
-document.addEventListener('DOMContentLoaded', createAuthUI);
+document.addEventListener('DOMContentLoaded', () => {
+    createSettingsUI();
+    createAuthUI();
+});
 window.addEventListener('beforeunload', destroyAuthUI);

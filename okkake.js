@@ -500,7 +500,6 @@ Timeline.prototype.render = function () {
     const eventIdInput = document.getElementById('eventId');
     const pubkeyInput = document.getElementById('pubkey');
     const relayInput = document.getElementById('relay');
-    const themeToggle = document.getElementById('theme-toggle');
 
     const params = new URLSearchParams(window.location.search);
     const queryId = params.get('id');
@@ -609,9 +608,6 @@ Timeline.prototype.render = function () {
       }
     });
 
-    if (themeToggle && document.body.classList.contains('dark-mode')) {
-      themeToggle.checked = true;
-    }
 
     document.getElementById('share-link')?.addEventListener('click', async function () {
       const eventInput = eventIdInput.value.trim();
