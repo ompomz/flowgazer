@@ -497,7 +497,7 @@
         mainEventContainer.innerHTML = `
         <div class="repost-banner">
           ${createProfileHtml(event.pubkey, profile)}
-          <div class="post-info"><span>${date}</span><span>${event.kind === 6 ? 'リポストしました' : '引用リポストしました'}</span></div>
+          <div class="post-info"><span>${date}</span><span>リポストしました</span></div>
         </div>
         <div id="repost-target"><p style="color:#888;">元投稿を読み込み中...</p></div>`;
 
@@ -982,16 +982,13 @@
             // 取得・重複排除・自分自身の除外・プロフィール先読みまで api 側で行う
             const { replies, reactions, reposts } = await tweetApi.fetchRelated(eventId, hintRelays);
 
-            // kind:6（RT）はふぁぼと同じアイコンスタック表示にし、カード表示は
-            // 本文のある kind:16（引用リポスト）だけにする
-            const plainReposts = reposts.filter(e => e.kind === 6);
-            const quoteReposts = reposts.filter(e => e.kind !== 6);
-
-            if (reactions.length > 0 || plainReposts.length > 0) {
-                renderReactionsList(reactions, plainReposts);
+            // kind:6/16（リポスト）はどちらもふぁぼと同じアイコンスタック表示にする。
+            // kind:16 の content には元イベントのJSONが入っていることがあるが、描画しない。
+            if (reactions.length > 0 || reposts.length > 0) {
+                renderReactionsList(reactions, reposts);
             }
-            if (replies.length > 0 || quoteReposts.length > 0) {
-                await renderRelatedList(replies, quoteReposts);
+            if (replies.length > 0) {
+                await renderRelatedList(replies, []);
             }
         } catch (e) {
             console.error('関連データ取得失敗:', e);
@@ -999,11 +996,11 @@
     }
 
     /**
-     * ふぁぼ（kind:7）を絵文字ごとに、RT（kind:6）を 🔁 の行に、
+     * ふぁぼ（kind:7）を絵文字ごとに、リポスト（kind:6/16）を 🔁 の行に、
      * それぞれアイコンのスタックとして表示する。数は数字では出さない。
      * 🔁 の行は絵文字グループの後ろに置く。
      */
-    function renderReactionsList(reactions, plainReposts = []) {
+    function renderReactionsList(reactions, reposts = []) {
         const groups = new Map();
         reactions.forEach(r => {
             const emoji = (r.content || '+').trim() || '+';
@@ -1028,11 +1025,11 @@
             <div class="reaction-avatars">${avatars}</div>
           </div>`;
         }
-        // RT（kind:6）は絵文字グループの後ろに 🔁 の行として置く。
-        // 同じ人の複数回RTは1アイコンにまとめる（ふぁぼと同じ扱い）。
-        if (plainReposts.length > 0) {
+        // リポスト（kind:6/16）は絵文字グループの後ろに 🔁 の行として置く。
+        // 同じ人の複数回リポストは1アイコンにまとめる（ふぁぼと同じ扱い）。
+        if (reposts.length > 0) {
             const pubkeys = new Set(
-                [...plainReposts].sort((a, b) => a.created_at - b.created_at).map(e => e.pubkey)
+                [...reposts].sort((a, b) => a.created_at - b.created_at).map(e => e.pubkey)
             );
             html += `
           <div class="reaction-group">
@@ -1059,7 +1056,7 @@
     async function renderRelatedList(replies, reposts) {
         const all = [
             ...replies.map(e => ({ event: e, label: e.kind === 42 ? 'チャンネル返信' : 'リプライ' })),
-            ...reposts.map(e => ({ event: e, label: e.kind === 6 ? 'リポスト' : '引用リポスト' }))
+            ...reposts.map(e => ({ event: e, label: 'リポスト' }))
         ];
         all.sort((a, b) => a.event.created_at - b.event.created_at);
 
@@ -1067,7 +1064,7 @@
             const profile = tweetApi.getCachedProfile(event.pubkey);
             const date = new Date(event.created_at * 1000).toLocaleString();
             let bodyHtml;
-            if (event.kind === 6) {
+            if (event.kind === 6 || event.kind === 16) {
                 const repostUser = MyNostrUtils.getDisplayName(profile, event.pubkey);
                 bodyHtml = `<div class="post-content">${MyNostrUtils.escapeHtml(repostUser)}さんがリポストしました</div>`;
             } else {
