@@ -31,9 +31,11 @@ function createAuthUI() {
     panel.innerHTML = `
     <div id="auth-status"></div>
     <div id="auth-login">
-        <button id="nip07-login" style="margin-bottom: 0.5rem; margin-right: 0.5rem; font-size: 0.8rem; font-weight: bold; padding: 0 1rem; height: 2.2rem; border: none; border-radius: 999px; background-color: #e0f2f1; color: #00796b; cursor: pointer; display: inline-flex; align-items: center; justify-content: center;">🔐 NIP-07でサインイン</button>
-        <button id="generate-trial-keypair" style="margin-bottom: 0.5rem; font-size: 0.8rem; font-weight: bold; padding: 0 1rem; height: 2.2rem; border: none; border-radius: 999px; background-color: #f9c; color: #fff; cursor: pointer; display: inline-flex; align-items: center; justify-content: center;">✨ 新規作成してはじめる</button>
-        
+        <div style="display: flex; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 0.5rem;">
+            <button id="generate-trial-keypair" style="flex: 1 1 auto; font-size: 0.8rem; font-weight: bold; padding: 0 1rem; height: 2.2rem; border: none; border-radius: 999px; background-color: #f9c; color: #fff; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; white-space: nowrap;">新しい鍵ペアを生成</button>
+            <button id="nip07-login" style="flex: 1 1 auto; font-size: 0.8rem; font-weight: bold; padding: 0 1rem; height: 2.2rem; border: none; border-radius: 999px; background-color: #e0f2f1; color: #00796b; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; white-space: nowrap;">NIP-07</button>
+        </div>
+
         <div style="display: flex; align-items: center; gap: 0.5rem; margin-top: 0.5rem;">
             <form onsubmit="return false;" style="display: flex; gap: 0.5rem; flex-grow: 1; align-items: center;">
                 <input type="text" name="username" autocomplete="username" style="display:none;">
