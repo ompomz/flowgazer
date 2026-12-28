@@ -5,7 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>flowgazer petit</title>
-    <link rel="icon" type="image/x-icon" href="https://ompomz.github.io/flowgazer/favicon.ico">
+    <link rel="icon" type="image/x-icon" href="./favicon.ico">
 
     <style>
         /* ===== ベース ===== */
@@ -647,7 +647,7 @@
                     return text.replace(re, (match) => {
                         if (match.toLowerCase().startsWith('nostr:')) {
                             const id = match.substring(6);
-                            return `<a href="https://ompomz.github.io/flowgazer/tweet?id=${id}" target="_blank" rel="noreferrer" class="nostr-ref">nostr:${id.substring(0, 10)}...</a>`;
+                            return `<a href="./tweet?id=${id}" target="_blank" rel="noreferrer" class="nostr-ref">nostr:${id.substring(0, 10)}...</a>`;
                         }
                         return this.parseUrl(match);
                     });
@@ -1866,7 +1866,7 @@
 
                     const link = document.createElement('a');
                     link.className = 'nostr-ref';
-                    link.href = `https://ompomz.github.io/flowgazer/tweet?id=${nevent}`;
+                    link.href = `./tweet?id=${nevent}`;
                     link.target = '_blank';
                     link.rel = 'noreferrer';
                     link.textContent = `[${timeStr}]`;
@@ -1879,7 +1879,7 @@
 
                     const link = document.createElement('a');
                     link.className = 'pubkey-ref';
-                    link.href = `https://ompomz.github.io/flowgazer/tweet?id=${npub}`;
+                    link.href = `./tweet?id=${npub}`;
                     link.target = '_blank';
                     link.rel = 'noreferrer';
                     link.textContent = rawName; // hex 8文字は必ず幅内に収まる
@@ -1909,7 +1909,7 @@
                 createEventLink(eventId) {
                     const nevent = NT.nip19.neventEncode({ id: eventId, relays: relayManager.url ? [relayManager.url] : [] });
                     const link = document.createElement('a');
-                    link.href = `https://ompomz.github.io/flowgazer/tweet?id=${nevent}`;
+                    link.href = `./tweet?id=${nevent}`;
                     link.target = '_blank';
                     link.rel = 'noreferrer';
                     link.className = 'nostr-ref';

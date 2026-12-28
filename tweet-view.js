@@ -58,7 +58,7 @@
         if (!jumpBtn) return;
         try {
             const npub = NostrTools.nip19.npubEncode(pubkey);
-            const okkakeUrl = `https://ompomz.github.io/flowgazer/okkake.html?id=${encodeURIComponent(originalId)}&follow=${npub}`;
+            const okkakeUrl = `./okkake.html?id=${encodeURIComponent(originalId)}&follow=${npub}`;
             jumpBtn.style.display = 'inline-block';
             jumpBtn.onclick = () => window.open(okkakeUrl, '_blank');
         } catch (e) {

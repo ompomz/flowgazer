@@ -540,7 +540,7 @@
             const timeSpan = document.createElement('span');
             timeSpan.className = 'time';
             timeSpan.innerHTML =
-                `<a href="https://ompomz.github.io/flowgazer/tweet?id=${nevent}" target="_blank" style="color: inherit; text-decoration: none;">` +
+                `<a href="./tweet?id=${nevent}" target="_blank" style="color: inherit; text-decoration: none;">` +
                 `[${formatTime(new Date(ev.created_at * 1000))}]</a>`;
 
             const authorSpan = document.createElement('span');
@@ -548,7 +548,7 @@
             authorSpan.style.color = color;
             authorSpan.style.fontWeight = 'normal';
             authorSpan.innerHTML =
-                `<a href="https://ompomz.github.io/flowgazer/tweet?id=${npub}" target="_blank" style="color: inherit; text-decoration: none;">` +
+                `<a href="./tweet?id=${npub}" target="_blank" style="color: inherit; text-decoration: none;">` +
                 `${MyNostrUtils.escapeHtml(finalDisplayName)}</a>`;
 
             const separator = document.createElement('span');

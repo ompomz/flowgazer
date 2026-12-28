@@ -438,7 +438,7 @@ Timeline.prototype.render = function () {
       const timeSpan = document.createElement('span');
       timeSpan.className = 'time';
       timeSpan.innerHTML =
-        `<a href="https://ompomz.github.io/flowgazer/tweet?id=${nevent}" target="_blank" style="color: inherit; text-decoration: none;">` +
+        `<a href="./tweet?id=${nevent}" target="_blank" style="color: inherit; text-decoration: none;">` +
         `${ev.id === this.originId ? '▶ ' : ''}[${timeStr}]</a>`;
 
       const authorSpan = document.createElement('span');
@@ -446,7 +446,7 @@ Timeline.prototype.render = function () {
       authorSpan.style.color = color;
       authorSpan.style.fontWeight = 'normal';
       authorSpan.innerHTML =
-        `<a href="https://ompomz.github.io/flowgazer/tweet?id=${npub}" target="_blank" style="color: inherit; text-decoration: none;">` +
+        `<a href="./tweet?id=${npub}" target="_blank" style="color: inherit; text-decoration: none;">` +
         `${safeDisplayName}</a>`;
 
       const separator = document.createElement('span');

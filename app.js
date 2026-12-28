@@ -1667,7 +1667,7 @@ class FlowgazerApp {
   async fetchForbiddenWords() {
     const cacheKey = 'flowgazer_nglist_cache';
     try {
-      const response = await fetch('https://ompomz.github.io/flowgazer/nglist.xml');
+      const response = await fetch('./nglist.xml');
       if (!response.ok) {
         throw new Error(`HTTP ${response.status}`);
       }
