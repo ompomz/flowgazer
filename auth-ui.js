@@ -55,7 +55,7 @@ function createAuthUI() {
     <div id="auth-info" style="display: none;">
         <p><span id="auth-mode" style="color: #999; font-size: 0.8rem;"></span><span> 公開鍵: <span id="auth-npub" style="font-family: monospace;"></span></span></p>
         <div id="copy-nsec-container"></div>
-        <button id="logout-btn" style="background-color: #ffebee; color: #c62828; border-radius: 999px; padding: 0 1rem; height: 2.2rem; border: none; margin-top: 1rem; cursor: pointer; display: inline-flex; align-items: center; justify-content: center;">サインアウト</button>
+        <button id="logout-btn" style="background-color: #ffebee; color: #c62828; border-radius: 999px; padding: 0 1rem; height: 2.2rem; border: none; margin: 1rem 0 0 0; cursor: pointer; display: inline-flex; align-items: center; justify-content: center;">サインアウト</button>
     </div>
     <button id="close-auth" style="margin-top: 1rem; background-color: #00796b; color: #fff; border-radius: 999px; padding: 0 1rem; height: 2.2rem; border: none; cursor: pointer; width: 100%; display: inline-flex; align-items: center; justify-content: center;">とじる</button>
     `;
@@ -365,6 +365,11 @@ function fgInjectSettingsStyle() {
             --fg-font-weight: 400;
             --fg-btn-height: 2.2rem;
             --fg-btn-min-width: 2.2rem;
+            /* okkake/kensaku 由来の変数名（スケスケボタン・モーダル用） */
+            --link: #66b3ff;
+            --panel: #fafafa;
+            --txt: #666;
+            --accent: #ffcc66;
         }
         /* lite は固有色を上書きする（英語表記・色数を減らした現行の見た目を維持） */
         html.fg-lite {
@@ -373,12 +378,20 @@ function fgInjectSettingsStyle() {
             --fg-surface: #FFFFFF;
             --fg-text: #999;
             --fg-border: #E1DFDD;
+            --link: #0078D4;
+            --panel: #FFFFFF;
+            --txt: #999;
+            --accent: #0078D4;
         }
         body.dark-mode {
             --fg-bg: #132639;
             --fg-surface: #1b263b;
             --fg-text: #ccc;
             --fg-border: #444;
+            --link: #4da3ff;
+            --panel: #1b263b;
+            --txt: #ccc;
+            --accent: #f0ad4e;
         }
         body {
             background-color: var(--fg-bg);
@@ -387,49 +400,84 @@ function fgInjectSettingsStyle() {
         #timeline.pre-wrap-enabled .post-content {
             white-space: pre-wrap;
         }
+        /* コンテナを右下に固定（かわいいスケスケボタン） */
+        .floating-btn-container,
         .fg-floating-btn-container {
             position: fixed;
+            bottom: 4rem;
             right: 0.5rem;
-            bottom: calc(env(safe-area-inset-bottom) + 0.5rem);
             display: flex;
             flex-direction: column;
             gap: 0.5rem;
             z-index: 998;
+            opacity: 0.1;
+            pointer-events: auto;
+            transition: opacity 0.3s;
         }
+        .floating-btn-container.is-visible,
+        .fg-floating-btn-container.is-visible {
+            opacity: 0.6;
+            pointer-events: auto;
+        }
+        /* ボタン共通 */
+        .floating-btn,
         .fg-floating-btn {
-            min-width: var(--fg-btn-min-width);
-            height: var(--fg-btn-height);
+            height: 2.5rem;
+            width: 2.5rem;
+            background-color: var(--link);
+            color: white;
             border: none;
             border-radius: 999px;
-            background-color: var(--fg-surface);
-            color: var(--fg-text);
-            border: 1px solid var(--fg-border);
             cursor: pointer;
-            font-size: var(--fg-font-size);
+            font-size: 1.5rem;
+            /* ここはアイコン用の特殊サイズのため維持 */
+            font-weight: normal;
             display: flex;
-            align-items: center;
             justify-content: center;
+            align-items: center;
+            padding-top: 0;
+            transition: opacity 0.3s;
         }
+        .floating-btn:hover,
+        .fg-floating-btn:hover {
+            opacity: 1;
+        }
+        /* 設定モーダル本体（IDで詳細度を高くする） */
         #settings-modal {
             position: fixed;
-            inset: 0;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
             background: rgba(0, 0, 0, 0.5);
-            z-index: 1002;
-            align-items: center;
+            display: none;
             justify-content: center;
+            align-items: center;
+            z-index: 1002;
         }
+        /* 設定モーダルの中身 */
         #settings-modal .settings-body {
-            background: var(--fg-surface);
-            color: var(--fg-text);
+            background: var(--panel);
+            color: var(--txt);
             font-size: var(--fg-font-size);
             font-weight: var(--fg-font-weight);
-            padding: 1rem 1.25rem;
-            border-radius: 8px;
+            padding: 0.75rem 1.5rem 1.5rem 1.5rem;
+            border-radius: 0.5rem;
             width: 90%;
-            max-width: 360px;
+            max-width: 400px;
             max-height: 85vh;
             overflow-y: auto;
             box-sizing: border-box;
+        }
+        /* 閉じるボタン */
+        #settings-modal .close-btn {
+            padding: 0.5rem 1rem;
+            background-color: var(--accent);
+            color: #fff;
+            display: inline;
+        }
+        #settings-modal a {
+            color: var(--accent);
         }
         .fg-settings-row {
             display: flex;
@@ -447,10 +495,7 @@ function fgInjectSettingsStyle() {
             border-radius: 4px;
             padding: 0.25rem 0.5rem;
         }
-        #kind-7-content-input {
-            width: 3rem;
-            text-align: center;
-        }
+        #kind-7-content-input { width: 3rem; max-width: 3rem; text-align: center; }
         .fg-switch {
             position: relative;
             display: inline-block;
@@ -625,7 +670,12 @@ function createSettingsUI() {
     body.appendChild(fgCheckboxRow(t.autoUpdate, autoUpdateToggle));
     body.appendChild(fgCheckboxRow(t.preWrap, preWrapToggle));
     body.appendChild(fgCheckboxRow(t.kind42, kind42Toggle));
-    body.appendChild(fgCheckboxRow(t.kind7Fixed, kind7FixedToggle));
+    const kind7FixedRow = fgCheckboxRow(t.kind7Fixed, kind7FixedToggle);
+    if (page === 'index.html') {
+        // index は初心者向けのため「ふぁぼ固定」トグルは隠す（要素自体は app.js が参照するので DOM には残す）
+        kind7FixedRow.style.display = 'none';
+    }
+    body.appendChild(kind7FixedRow);
 
     const kind7Wrapper = document.createElement('div');
     kind7Wrapper.id = 'kind-7-content-wrapper';
@@ -633,7 +683,7 @@ function createSettingsUI() {
     const kind7Label = document.createElement('span');
     kind7Label.textContent = t.kind7Content;
     kind7Wrapper.append(kind7Label, kind7ContentInput);
-    kind7Wrapper.style.display = kind7FixedToggle.checked ? '' : 'none';
+    kind7Wrapper.style.display = (page === 'index.html' || kind7FixedToggle.checked) ? '' : 'none';
     body.appendChild(kind7Wrapper);
 
     // ダークモード（システム／ライト／ダーク）
@@ -721,11 +771,11 @@ function createSettingsUI() {
     let openSettingsBtn = document.getElementById('open-settings');
     if (!openSettingsBtn) {
         const container = document.createElement('div');
-        container.className = 'fg-floating-btn-container';
+        container.className = 'floating-btn-container fg-floating-btn-container';
         const scrollTopBtn = document.createElement('button');
         scrollTopBtn.type = 'button';
         scrollTopBtn.id = 'scroll-top-btn';
-        scrollTopBtn.className = 'fg-floating-btn';
+        scrollTopBtn.className = 'floating-btn fg-floating-btn';
         scrollTopBtn.textContent = '⏫';
         scrollTopBtn.style.display = 'none';
         scrollTopBtn.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
@@ -735,10 +785,28 @@ function createSettingsUI() {
         openSettingsBtn = document.createElement('button');
         openSettingsBtn.type = 'button';
         openSettingsBtn.id = 'open-settings';
-        openSettingsBtn.className = 'fg-floating-btn settings-btn';
+        openSettingsBtn.className = 'floating-btn fg-floating-btn settings-btn';
         openSettingsBtn.textContent = '⚙️';
         container.append(scrollTopBtn, openSettingsBtn);
         document.body.appendChild(container);
+    }
+
+    // スケスケボタン: スクロール時やホバー/フォーカス時に濃くする
+    // okkake は自前の is-visible 制御があるため触らない
+    if (page !== 'okkake.html') {
+        const floatingContainer = openSettingsBtn.closest('.floating-btn-container, .fg-floating-btn-container');
+        if (floatingContainer) {
+            const updateFloatingVisibility = () => {
+                floatingContainer.classList.toggle('is-visible', window.scrollY > 400);
+            };
+            window.addEventListener('scroll', updateFloatingVisibility, { passive: true });
+            updateFloatingVisibility();
+            floatingContainer.addEventListener('mouseenter', () => floatingContainer.classList.add('is-visible'));
+            floatingContainer.addEventListener('mouseleave', updateFloatingVisibility);
+            floatingContainer.addEventListener('focusin', () => floatingContainer.classList.add('is-visible'));
+            floatingContainer.addEventListener('focusout', updateFloatingVisibility);
+            floatingContainer.addEventListener('touchstart', () => floatingContainer.classList.add('is-visible'), { passive: true });
+        }
     }
 
     const openModal = () => { modal.style.display = 'flex'; };
