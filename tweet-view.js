@@ -332,7 +332,7 @@
         <div class="profile">
           <img src="${picture}" class="profile-image" alt="" onerror="this.src='${DEFAULT_PROFILE_IMAGE}'">
           <div>
-            <span class="profile-name" style="color:${MyNostrUtils.getHslColor(pubkey)}">${MyNostrUtils.escapeHtml(name)}</span>
+            <span class="profile-name" data-fg-name-pubkey="${pubkey}" style="color:${MyNostrUtils.getHslColor(pubkey)}">${MyNostrUtils.escapeHtml(name)}</span>
             <span class="profile-nip05">${nip05}</span>
           </div>
         </div>`;

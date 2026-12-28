@@ -545,6 +545,7 @@
 
             const authorSpan = document.createElement('span');
             authorSpan.className = 'author';
+            authorSpan.dataset.fgNamePubkey = ev.pubkey;
             authorSpan.style.color = color;
             authorSpan.style.fontWeight = 'normal';
             authorSpan.innerHTML =

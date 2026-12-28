@@ -759,6 +759,7 @@ class Timeline {
         }
 
         link.textContent = truncatedName;
+        link.dataset.fgNamePubkey = pubkey;
         link.style.color = MyNostrUtils.getHslColor(pubkey);
 
         return link;
