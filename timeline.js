@@ -885,7 +885,7 @@ class Timeline {
         div.style.cssText = `
             margin: 0.5rem 0;
             padding: 0.5rem;
-            background-color: var(--fg-surface);
+            background-color: var(--fg-preview-bg, #f7f7f7);
             border-left: 3px solid #65A4D4;
             font-size: 0.85rem;
         `;

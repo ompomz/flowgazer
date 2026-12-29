@@ -374,6 +374,7 @@ function fgInjectSettingsStyle() {
             --fg-primary: #66b3ff;
             --fg-bg: #f7f7f7;
             --fg-surface: #fff;
+            --fg-preview-bg: #f7f7f7;
             --fg-text: #666;
             --fg-border: #ddd;
             --fg-font-size: 0.9rem;
@@ -416,6 +417,7 @@ function fgInjectSettingsStyle() {
         body.dark-mode {
             --fg-bg: #132639;
             --fg-surface: #1b263b;
+            --fg-preview-bg: #1b263b;
             --fg-text: #ccc;
             --fg-border: #444;
             --fg-muted: #aaa;
@@ -451,6 +453,10 @@ function fgInjectSettingsStyle() {
         html.fg-page-okkake .container,
         html.fg-page-kensaku .container {
             padding-bottom: calc(env(safe-area-inset-bottom) + 4rem);
+        }
+        a:has(> h1) {
+            color: inherit;
+            text-decoration: none;
         }
         body {
             background-color: var(--fg-bg);

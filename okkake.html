@@ -45,7 +45,7 @@
       border-radius: 4px;
       color: var(--fg-text);
       background-color: var(--fg-panel);
-      margin: 2px 0;
+      margin: 0;
     }
 
     button {
@@ -150,30 +150,6 @@
       content: "▼ ";
     }
 
-    /* 画面幅が600px以下のとき（スマホ向け設定） */
-    @media (max-width: 600px) {
-      body {
-        padding: 0.5rem;
-      }
-
-      .container {
-        margin: 0;
-        max-width: 100%;
-      }
-
-      .event {
-        padding: 0.6rem 0.4rem;
-        font-size: 0.9rem;
-      }
-
-      input,
-      select,
-      textarea {
-        width: 100%;
-        font-size: 0.9rem;
-        margin: 4px 0;
-      }
-    }
 
     .is-hidden {
       display: none !important;
@@ -198,6 +174,7 @@
     .flex-container > input {
       flex: 1 1 0;
       min-width: 0;
+      margin: 0;
     }
 
     .flex-container > .button-row {
@@ -236,10 +213,10 @@
       <input type="text" id="relay" list="relay-suggestions" placeholder="wss://...">
       <datalist id="relay-suggestions" data-relay-suggestions></datalist>
       <input type="text" id="pubkey" placeholder="npub...">
-      <div class="button-row">
-        <button id="load">取得</button>
-        <button id="share-link">シェア</button>
-      </div>
+    </div>
+    <div class="button-row" style="margin-top: 0.5rem;">
+      <button id="load">取得</button>
+      <button id="share-link">シェア</button>
     </div>
 
     <div class="magicalcontainer">
