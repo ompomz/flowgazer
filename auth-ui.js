@@ -374,7 +374,6 @@ function fgInjectSettingsStyle() {
             --fg-primary: #66b3ff;
             --fg-bg: #f7f7f7;
             --fg-surface: #fff;
-            --fg-preview-bg: #f7f7f7;
             --fg-text: #666;
             --fg-border: #ddd;
             --fg-font-size: 0.9rem;
@@ -417,7 +416,6 @@ function fgInjectSettingsStyle() {
         body.dark-mode {
             --fg-bg: #132639;
             --fg-surface: #1b263b;
-            --fg-preview-bg: #1b263b;
             --fg-text: #ccc;
             --fg-border: #444;
             --fg-muted: #aaa;
@@ -479,7 +477,7 @@ function fgInjectSettingsStyle() {
             .container {
                 max-width: 100%;
                 margin: 0;
-                padding: 0.5rem 0.5rem 0.5rem 0.25rem;
+                padding: 0.5rem;
             }
             .container button:not(.floating-btn):not(#open-tutorial-btn) {
                 font-size: 0.7rem !important;
