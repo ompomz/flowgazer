@@ -33,7 +33,7 @@ function createAuthUI() {
     <div id="auth-login">
         <div style="display: flex;gap: 0.5rem;flex-wrap: wrap;margin-bottom: 1.25rem;">
             <button id="generate-trial-keypair" style="flex: 1 1 auto; font-size: 0.8rem; font-weight: bold; padding: 0 1rem; height: 2rem; border: none; border-radius: 999px; background-color: #f9c; color: #fff; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; white-space: nowrap;">新しい鍵ペアを生成</button>
-            <button id="nip07-login" style="flex: 1 1 auto; font-size: 0.8rem; font-weight: bold; padding: 0 1rem; height: 2rem; border: none; border-radius: 999px; background-color: var(--fg-auth-btn-bg, #e3f0ff); color: var(--fg-auth-btn-text, #1976c9); cursor: pointer; display: inline-flex; align-items: center; justify-content: center; white-space: nowrap;">NIP-07</button>
+            <button id="nip07-login" style="flex: 1 1 auto; font-size: 0.8rem; font-weight: bold; padding: 0 1rem; height: 2rem; border: none; border-radius: 999px; background-color: #e0f2f1; color: #00796b; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; white-space: nowrap;">NIP-07</button>
         </div>
 
         <div style="display: flex; align-items: center; gap: 0.5rem; margin-top: 0.5rem;">
