@@ -81,7 +81,7 @@ class SubscriptionBuilder {
     // === 4. 自分の投稿専用フィルタ（myposts のリアルタイム更新）===
     if (myPubkey) {
       filters.push({
-        kinds: [1, 16, 42, 1111],
+        kinds: [1, 6, 16, 42, 1111],
         authors: [myPubkey],
         since: cursorSince
       });
@@ -1210,7 +1210,7 @@ class FlowgazerApp {
     console.log('📥 自分の投稿履歴を取得中...');
 
     window.relayManager.subscribe('my-posts-history', {
-      kinds: [1, 42, 1111],
+      kinds: [1, 6, 16, 42, 1111],
       authors: [myPubkey],
       limit: 100
     }, (type, event) => {

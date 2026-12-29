@@ -771,7 +771,7 @@ class Timeline {
         const rawContent = event.content || '';
 
         const escapedContent = MyNostrUtils.escapeHtml(rawContent);
-        const formattedContent = MyNostrUtils.linkify(escapedContent, { expandMedia: false, hashtag: 'ehagaki' });
+        const formattedContent = MyNostrUtils.linkify(escapedContent, { expandMedia: false, hashtag: 'ehagaki', hashtagTags: event.tags || [] });
         div.innerHTML = formattedContent;
 
         const walker = document.createTreeWalker(div, NodeFilter.SHOW_TEXT, null, false);
@@ -885,7 +885,7 @@ class Timeline {
         div.style.cssText = `
             margin: 0.5rem 0;
             padding: 0.5rem;
-            background-color: #F3F2F1;
+            background-color: var(--fg-bg, #f7f7f7);
             border-left: 3px solid #65A4D4;
             font-size: 0.85rem;
         `;
@@ -894,7 +894,7 @@ class Timeline {
 
         if (originalEvent) {
             const author = document.createElement('span');
-            author.style.cssText = 'font-weight: bold; color: #0078D4;';
+            author.style.cssText = 'font-weight: bold; color: var(--fg-primary);';
             author.textContent = window.dataStore.getDisplayName(originalEvent.pubkey);
 
             const content = document.createElement('span');

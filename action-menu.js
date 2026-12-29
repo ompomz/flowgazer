@@ -10,7 +10,7 @@
  *       項目は ehagaki-manager の有無で変わる。
  *         あり → ふぁぼ/RT/引用/リプライ
  *         なし → ふぁぼ/RT/neventコピー/lumilumiで開く
- *   - 'list'（縦長リスト）: tweet.html（ふぁぼ/RT/引用/リプライ/neventコピー/lumilumiで開く）
+ *   - 'list'（縦長リスト）: tweet.html（ふぁぼ/RT/引用/リプライ/neventコピー/lumilumiで開く/JSON）
  * menuStyle 未指定の場合は、コンポーザー（ehagaki）の有無で自動判定する。
  */
 (function () {
@@ -53,8 +53,6 @@
             this.menuStyle = config.menuStyle || null;
 
             this.getKind7ModeOverride = config.getKind7Mode || null;
-            this.canPickEmoji = config.canPickEmoji
-                || (() => !!window.customEmojiManager?.openPicker);
 
             this._attached = new WeakMap();
             this._ensureMenuDom();
@@ -102,24 +100,6 @@
             }
 
             await this._publishLike(originalEvent, null);
-        }
-
-        // 「絵文字を選んでふぁぼ」専用。kind7Mode に関係なく常にピッカーを開く
-        async sendLikeWithPicker(originalEvent) {
-            if (!this.requireWriteAccess()) return;
-
-            const mgr = window.customEmojiManager;
-            if (!mgr?.openPicker) {
-                // 保険：ピッカーが無ければ固定マークで送る
-                await this._publishLike(originalEvent, null);
-                return;
-            }
-            mgr.openPicker((selection) => this._publishLike(originalEvent, selection));
-        }
-
-        // 7つ目の項目を出してよいか（書き込み可能 かつ ピッカーあり）
-        _isPickItemAvailable() {
-            return !!(this.canPickEmoji() && window.nostrAuth?.canWrite?.());
         }
 
         // 実際の送信処理を切り出し
@@ -275,7 +255,6 @@
         async execute(action, ev) {
             switch (action) {
                 case 'like': return this.sendLike(ev);
-                case 'likePick': return this.sendLikeWithPicker(ev); // 追加
                 case 'repost': return this.sendRepost(ev);
                 case 'quote': return this.quote(ev);
                 case 'reply': return this.reply(ev);
@@ -325,12 +304,6 @@
                     } else {
                         likeDisplay.textContent = self._getFavMark();
                     }
-                }
-
-                // ここを追加：動的に7つ目の項目の表示/非表示を切り替える
-                const pickItem = menu.querySelector('[data-action="likePick"]');
-                if (pickItem) {
-                    pickItem.style.display = self._isPickItemAvailable() ? '' : 'none';
                 }
 
                 // JSON表示用 div があるページだけ項目を出す（円形メニューには項目自体がないので null で素通り）
@@ -457,7 +430,7 @@
          *   - hasComposer() === false（例: okkake.html。eHagakiが無く引用/リプライを出せない）
          *       → 4項目・十字型の円形メニュー（ふぁぼ/RT/neventコピー/lumilumiで開く）
          *   - hasComposer() === true（例: tweet.html。eHagakiで引用/リプライが使える）
-         *       → 6項目の縦長リスト（ふぁぼ/RT/引用/リプライ/neventコピー/lumilumiで開く）
+         *       → 縦長リスト（ふぁぼ/RT/引用/リプライ/neventコピー/lumilumiで開く/JSON）
          */
         _ensureMenuDom() {
             if (document.getElementById(this.menuId)) return; // 既にHTML側にあればそれを使う
@@ -468,14 +441,22 @@
             const style = document.createElement('style');
             style.id = 'nostr-action-menu-style';
             style.textContent = `
-                /* ---- 縦長リスト形式（コンポーザーあり・6項目）---- */
+                /* ---- 縦長リスト形式（コンポーザーあり）---- */
                 .lp-menu:not(.circular) { display: none; position: fixed; flex-direction: column; background: #fff;
                     border-radius: 10px; box-shadow: 0 4px 16px rgba(0,0,0,0.2); padding: 0.35rem;
                     z-index: 10000; min-width: 170px; overflow: hidden; }
                 .lp-menu:not(.circular) .lp-item { display: flex; align-items: center; gap: 0.5rem; padding: 0.5rem 0.6rem;
                     border-radius: 6px; font-size: 0.85rem; color: #444; cursor: pointer; }
                 .lp-menu:not(.circular) .lp-item:hover, .lp-menu:not(.circular) .lp-item.selected { background-color: #f0eefe; }
-                .lp-menu:not(.circular) .lp-item span:first-child { width: 1.2rem; text-align: center; }
+                .lp-menu:not(.circular) .lp-item span:first-child { width: 1.2rem; text-align: center;
+                    display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
+                .lp-menu:not(.circular) .lp-item svg { width: 1.1rem; height: 1.1rem; display: block; }
+                .lp-menu:not(.circular) .lp-item[data-action="like"] span:first-child { color: #ffcc66; }
+                .lp-menu:not(.circular) .lp-item[data-action="repost"] span:first-child { color: #66b3ff; }
+                .lp-menu:not(.circular) .lp-item[data-action="quote"] span:first-child,
+                .lp-menu:not(.circular) .lp-item[data-action="copy"] span:first-child { color: #666666; }
+                .lp-menu:not(.circular) .lp-item[data-action="reply"] span:first-child,
+                .lp-menu:not(.circular) .lp-item[data-action="lumilumi"] span:first-child { color: #66b3ff; }
 
                 /* ---- 十字型・円形メニュー（コンポーザーなし・4項目）---- */
                 .lp-menu.circular {
@@ -575,19 +556,17 @@
                     </div>`}
                 `;
             } else {
-                // ---- 縦長リスト（6項目: ふぁぼ/RT/引用/リプライ/neventコピー/lumilumiで開く） ----
+                // ---- 縦長リスト（ふぁぼ/RT/引用/リプライ/neventコピー/lumilumiで開く/JSON） ----
                 // コンポーザーがある（引用/リプライをeHagakiに委譲できる）ページ向け。tweet.html 想定。
                 menu.className = 'lp-menu';
                 menu.innerHTML = `
                     <div class="lp-item" data-action="like"><span id="${this.likeIconId}">⭐</span><span>ふぁぼ</span></div>
-                    <div class="lp-item" data-action="repost"><span>🔁</span><span>RT</span></div>
-                    <div class="lp-item" data-action="quote"><span>💬</span><span>引用</span></div>
-                    <div class="lp-item" data-action="reply"><span>↩️</span><span>リプライ</span></div>
-                    <div class="lp-item" data-action="copy"><span>📋</span><span>neventをコピー</span></div>
-                    <div class="lp-item" data-action="lumilumi"><span>🔗</span><span>lumilumiで開く</span></div>
-                    <div class="lp-item" data-action="json" style="display:none"><span>🧾</span><span>JSONを表示</span></div>
-                    <!-- 7つ目：秘密鍵サインイン時のみ表示される -->
-                    <div class="lp-item" data-action="likePick" style="display:none"><span>⭐</span><span>絵文字を選んでふぁぼ</span></div>
+                    <div class="lp-item" data-action="repost"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="17 1 21 5 17 9"></polyline><path d="M3 11V9a4 4 0 0 1 4-4h14"></path><polyline points="7 23 3 19 7 15"></polyline><path d="M21 13v2a4 4 0 0 1-4 4H3"></path></svg></span><span>RT</span></div>
+                    <div class="lp-item" data-action="quote"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21c3 0 7-1 7-8V5H4v8h4c0 2-1 4-4 4v4zm13 0c3 0 7-1 7-8V5h-6v8h4c0 2-1 4-4 4v4z"></path></svg></span><span>引用</span></div>
+                    <div class="lp-item" data-action="reply"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg></span><span>リプライ</span></div>
+                    <div class="lp-item" data-action="copy"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg></span><span>neventをコピー</span></div>
+                    <div class="lp-item" data-action="lumilumi"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg></span><span>lumilumiで開く</span></div>
+                    <div class="lp-item" data-action="json" style="display:none"><span>{ }</span><span>JSONを表示</span></div>
                 `;
             }
 

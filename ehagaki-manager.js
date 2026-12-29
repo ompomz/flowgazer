@@ -25,14 +25,17 @@
 
         const style = document.createElement('style');
         style.id = 'ehagaki-modal-style';
+        // HTML側にモーダルがないページ（index / tweet等）でも、
+        // 本体（kit-ten / lite）の静的モーダルと同じ見た目・寸法にする。
         style.textContent = `
-        .ehagaki-modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.6);
-            z-index: 9999; align-items: center; justify-content: center; }
-        .ehagaki-modal-inner { background: rgb(240, 240, 240); width: 95%; max-width: 480px; height: 85vh;
-            border-radius: 12px; display: flex; flex-direction: column; overflow: hidden; }
-        .ehagaki-close { align-self: flex-end; margin: 0.5rem 1rem 0 0; background: none; border: none;
-            color: #666; font-weight: bold; font-size: 1.1rem; cursor: pointer; }
-        .ehagaki-iframe { flex: 1; width: 100%; border: none; }
+        .ehagaki-modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.7);
+            z-index: 1000; align-items: center; justify-content: center; }
+        .ehagaki-modal-inner { position: relative; background: white; width: 95%; max-width: 600px; height: 75dvh;
+            border-radius: 12px; overflow: hidden; }
+        .ehagaki-close { position: absolute; top: 10px; left: 50%; transform: translateX(-50%);
+            z-index: 1001; font-weight: bold; color: #fff; background: hsl(152, 74%, 43%, 0.5);
+            border: none; border-radius: 999px; padding: 6px 18px; cursor: pointer; }
+        .ehagaki-iframe { display: block; width: 100%; height: 100%; border: none; }
     `;
         document.head.appendChild(style);
 
@@ -41,8 +44,9 @@
         modal.className = 'ehagaki-modal';
         modal.innerHTML = `
         <div class="ehagaki-modal-inner">
-            <button id="close-ehagaki-modal" class="ehagaki-close">✕</button>
-            <iframe id="ehagaki-iframe" class="ehagaki-iframe"></iframe>
+            <button id="close-ehagaki-modal" class="ehagaki-close">✕ とじる</button>
+            <iframe id="ehagaki-iframe" class="ehagaki-iframe"
+                allow="local-network-access; local-network; loopback-network"></iframe>
         </div>`;
         document.body.appendChild(modal);
     }
@@ -163,8 +167,11 @@
                 }
             }
 
-            const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-            url.searchParams.set('embedTheme', prefersDark ? 'dark' : 'light');
+            // 親クライアント（flowgazer）の settings と同じテーマで開く。
+            // 未保存・不正値は system として渡し、eHagaki 側で端末設定に追従させる。
+            const savedTheme = localStorage.getItem('themeMode');
+            const embedTheme = (savedTheme === 'light' || savedTheme === 'dark') ? savedTheme : 'system';
+            url.searchParams.set('embedTheme', embedTheme);
 
             console.log('🔍 eHagakiへ渡すURL:', url.toString());
             console.log('📦 受け取ったpayload:', payload);
@@ -374,6 +381,7 @@
          * （このファイル自体は要素の存在を前提にしないよう、init()内でnullチェックする）。
          */
         init() {
+            // 何度呼ばれても同じ onclick 代入で上書きされるだけなので安全。
             const openBtn = document.getElementById('open-ehagaki-modal');
             const closeBtn = document.getElementById('close-ehagaki-modal');
 
@@ -387,6 +395,10 @@
             }
         }
     };
+
+    // 静的モーダルのある kit-ten / lite が後から init() を呼んでも同じ配線になる。
+    // 自動生成モーダルの index / tweet でも、閉じるボタンと背景クリックが最初から効く。
+    window.ehagakiManager.init();
 
     // =========================
     // storage委譲ハンドラ

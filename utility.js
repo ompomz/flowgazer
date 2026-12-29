@@ -319,11 +319,20 @@ parseUrl(url, options = { expandMedia: false }) {
 
     // linkify も options を受け取る
     // options.hashtag: 'kensaku'（kensaku.htmlのtタグ検索へ）/ 'ehagaki'（ehagakiモーダルを#タグ入りで開く）/ 'ehagaki-link'（ehagakiを別タブで#タグ入りで開く）
+    // options.hashtagTags を渡した場合は、その t タグがあるハッシュタグだけをリンクにする。
+    // flowgazer 本体で書いた # は t タグにならないため、本文中の見た目だけで
+    // リンク化せず、eHagaki 等で t タグ付きになったものだけを描画し分ける。
     linkify(text, options = { expandMedia: false }) {
         const combinedRegex = /(https?:\/\/[\w/:%#\$&\?\(\)~\.=\+\-;\*!@]+)|(nostr:[a-z0-9]+1[a-z0-9]+)|(?<=^|[\s>])#([\p{L}\p{N}_]+)/giu;
+        const hashtagTags = Array.isArray(options.hashtagTags)
+            ? new Set(options.hashtagTags
+                .filter(tag => tag?.[0] === 't' && tag[1])
+                .map(tag => String(tag[1]).toLowerCase()))
+            : null;
 
         return text.replace(combinedRegex, (match, url, nostrRef, hashtag) => {
             if (hashtag) {
+                if (hashtagTags && !hashtagTags.has(hashtag.toLowerCase())) return match;
                 if (options.hashtag === 'ehagaki') {
                     return `<a href="#" class="hashtag-link" onclick="window.ehagakiManager?.open({ content: '#${hashtag} ' }); return false;">#${hashtag}</a>`;
                 }
@@ -359,8 +368,8 @@ parseUrl(url, options = { expandMedia: false }) {
                 .event-liked { border-right-width: .3rem; border-right-style: solid; }
                 .modal { display:none; position:fixed; z-index:9999; left:0; top:0; width:100%; height:100%; overflow:auto; background-color:rgba(0,0,0,0.2); backdrop-filter:blur(5px); -webkit-backdrop-filter:blur(5px); }
                 .modal-content { margin:auto; display:flex; align-items:center; justify-content:center; width:100%; height:100%; position:relative; }
-                .modal-image { max-width:90%; max-height:90svh; object-fit:contain; }
-                .modal-video { max-width:90%; max-height:90svh; }
+                .modal-image { max-width:90%; max-height:85svh; object-fit:contain; }
+                .modal-video { max-width:90%; max-height:85svh; }
                 .close-button { position:absolute; top:20px; right:30px; color:#fff; font-size:40px; font-weight:bold; cursor:pointer; transition:0.3s; z-index:10001; }
                 .close-button:hover { color:#ccc; }
             `;

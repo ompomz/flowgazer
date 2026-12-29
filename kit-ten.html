@@ -25,8 +25,8 @@
             font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Helvetica Neue", Arial, sans-serif;
             padding: .5rem;
             line-height: 1.3;
-            background-color: #f7f7f7;
-            color: #666;
+            background-color: var(--fg-bg);
+            color: var(--fg-text);
             font-size: .9rem;
         }
 
@@ -37,7 +37,7 @@
         }
 
         a {
-            color: #666;
+            color: var(--fg-text);
             text-decoration: none;
         }
 
@@ -55,11 +55,11 @@
             min-height: 28.5px;
             cursor: pointer;
             transition: background-color 0.3s, color 0.3s;
-            background-color: #fff;
+            background-color: var(--fg-surface);
             font-family: inherit;
             font-size: .9rem;
-            color: #666;
-            border: 1px solid #ddd;
+            color: var(--fg-text);
+            border: 1px solid var(--fg-border);
             border-radius: 4px;
             padding: .5rem;
             margin: 0;
@@ -77,7 +77,7 @@
 
         /* ボタン共通 */
         .container button {
-            background-color: #ddd;
+            background-color: var(--fg-border);
             font-size: .8rem;
             font-weight: 700;
             text-align: center;
@@ -174,61 +174,17 @@
             transform: scale(1.1);
         }
 
-        /* モーダル外枠 */
-        #ehagaki-modal {
-            display: none;
-            position: fixed;
-            inset: 0;
-            background: rgba(0, 0, 0, 0.7);
-            z-index: 1000;
-            align-items: center;
-            justify-content: center;
-        }
-
-        /* モーダルコンテンツ */
-        #ehagaki-modal>div {
-            position: relative;
-            width: 95%;
-            max-width: 600px;
-            height: 80vh;
-            background: white;
-            border-radius: 12px;
-            overflow: hidden;
-        }
-
-        /* 閉じるボタン */
-        #close-ehagaki-modal {
-            position: absolute;
-            top: 10px;
-            left: 50%;
-            transform: translateX(-50%);
-            z-index: 1001;
-            font-weight: bold;
-            color: #fff;
-            background: hsl(152, 74%, 43%, 0.5);
-            border: none;
-            border-radius: 999px;
-            padding: 6px 18px;
-            cursor: pointer;
-        }
-
-        /* iframe */
-        #ehagaki-iframe {
-            width: 100%;
-            height: 100%;
-        }
-
         /* タイムライン・表示制御 */
         ul {
             list-style: none;
             padding: 0;
-            margin: .5rem 0;
+            margin: .25rem 0;
         }
 
         li.event {
             word-break: break-all;
             padding: .5rem .25rem;
-            border-top: 1px dashed #ddd;
+            border-top: 1px dashed var(--fg-border);
         }
 
         .event-liked {
@@ -238,7 +194,7 @@
         .npub-link,
         .nostr-ref,
         .pubkey-ref {
-            color: #66b3ff;
+            color: var(--link);
             text-decoration: none;
         }
 
@@ -269,14 +225,15 @@
             flex-wrap: wrap;
             gap: 0.25rem;
             align-items: center;
+            padding-bottom: 0.25rem;
         }
 
         .tab-button.active {
-            background: #66b3ff;
+            background: var(--link);
         }
 
         #load-more {
-            background: #66b3ff;
+            background: var(--link);
             border: none;
             display: flex;
             align-items: center;
@@ -288,7 +245,7 @@
         #subscribe-relay,
         #apply-filter,
         #clear-filter {
-            background-color: #ffcc66;
+            background-color: var(--fg-orange);
         }
 
         /* アニメーション */
@@ -315,7 +272,7 @@
         }
 
         .viewongithub a {
-            color: #66b3ff !important;
+            color: var(--link) !important;
         }
 
         @media (max-width: 768px) {
@@ -326,31 +283,16 @@
             }
         }
 
-        @media (max-width: 400px) {
-            .container button {
-                font-size: 0.7rem !important;
-            }
-        }
-
     </style>
 </head>
 
 <body>
     <button id="open-ehagaki-modal"></button>
 
-    <div id="ehagaki-modal" style="display:none;">
-        <div>
-            <button id="close-ehagaki-modal">✕ とじる</button>
-            <iframe id="ehagaki-iframe"
-                src="https://lokuyow.github.io/ehagaki/?parentOrigin=https://ompomz.github.io/flowgazer/kit-ten.html"
-                allow="local-network-access; local-network; loopback-network" frameborder="0" width="600" height="400">
-            </iframe>
-        </div>
-    </div>
 
 
     <div id="push-menu" class="container"
-        style="height: 16rem; padding-bottom: 0; margin-top: -13.5rem; background-color: #f7f7f7; transition: margin-top 0.4s ease; display: flex; flex-direction: column; justify-content: flex-end;">
+        style="height: 16rem; padding-bottom: 0; margin-top: -13.5rem; background-color: var(--fg-bg); transition: margin-top 0.4s ease; display: flex; flex-direction: column; justify-content: flex-end;">
 
         <div id="menu-content" class="flex-column" style="display: none;">
             <div class="flex-container">
@@ -406,7 +348,7 @@
 
         <div class="flex-container" style="margin-top: 0.25rem;">
 
-            <textarea id="new-post-content" rows="1" placeholder="いまなにしてる？" style="max-width: 24.625rem;"></textarea>
+            <textarea id="new-post-content" rows="1" placeholder="いまなにしてる？" style="max-width: 24.625rem; height: 2.25rem;"></textarea>
 
             <!-- URLクリーナーボタン -->
             <button id="clean-url-action" style="display: none;">
@@ -427,7 +369,7 @@
 
     <!-- URLプレビュー -->
     <div id="clean-url-result" style="display: none; margin-top: 0.25rem;">
-        <a style="color: #66b3ff; padding-left: 0.5rem;" id="clean-url-preview-link" href="#" target="_blank"
+        <a style="color: var(--link); padding-left: 0.5rem;" id="clean-url-preview-link" href="#" target="_blank"
             rel="noopener noreferrer"></a>
     </div>
 

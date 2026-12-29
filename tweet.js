@@ -50,8 +50,9 @@ window.tweetActionMenu = new NostrActionMenu({
     clientTag: CLIENT_TAG,
     getRelayUrl: getMainRelayUrl,
     publish: (event) => tweetApi.publishToMainAndDisplayRelays(event),
-    // 通常の「ふぁぼ」は常に固定マーク。絵文字は7つ目の専用項目(likePick)から選ぶ
-    getKind7Mode: () => 'fixed'
+    requireWriteAccess: () => requireWriteAccess()
+    // ふぁぼは settings の「ふぁぼ固定する／しない」に従う。
+    // 固定しない場合は1行目から絵文字ピッカーを開く。
 });
 
 // timeline.js（Timelineクラス）は window.actionMenu を参照する設計のため、
@@ -157,13 +158,7 @@ function requireWriteAccess() {
     return true;
 }
 
-// eHagakiモーダルの閉じるボタン・背景クリック配線
-document.getElementById('close-ehagaki-modal')?.addEventListener('click', () => {
-    window.ehagakiManager?.close?.();
-});
-document.getElementById('ehagaki-modal')?.addEventListener('click', (e) => {
-    if (e.target.id === 'ehagaki-modal') window.ehagakiManager?.close?.();
-});
+// eHagakiモーダルの閉じるボタン・背景クリック配線は ehagaki-manager.js の init() が行う。
 
 // eHagakiでの投稿成功をtweet.html側でも検知し、簡易フィードバックを表示する
 // （ehagaki-manager.js自体は変更せず、同じpostMessageを別リスナーで横取りする）
