@@ -166,7 +166,7 @@
 
     .flex-container {
       display: flex;
-      flex-wrap: nowrap;
+      flex-wrap: wrap;
       align-items: center;
       gap: 0.5rem;
     }
@@ -178,7 +178,7 @@
     }
 
     .flex-container > .button-row {
-      flex-shrink: 0;
+      flex-basis: 100%;
     }
 
     @media (max-width: 767px) {
@@ -213,10 +213,10 @@
       <input type="text" id="relay" list="relay-suggestions" placeholder="wss://...">
       <datalist id="relay-suggestions" data-relay-suggestions></datalist>
       <input type="text" id="pubkey" placeholder="npub...">
-    </div>
-    <div class="button-row" style="margin-top: 0.5rem;">
-      <button id="load">取得</button>
-      <button id="share-link">シェア</button>
+      <div class="button-row">
+        <button id="load">取得</button>
+        <button id="share-link">シェア</button>
+      </div>
     </div>
 
     <div class="magicalcontainer">
