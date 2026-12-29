@@ -49,7 +49,8 @@ window.app = {
 window.tweetActionMenu = new NostrActionMenu({
     clientTag: CLIENT_TAG,
     getRelayUrl: getMainRelayUrl,
-    publish: (event) => tweetApi.publishToMainAndDisplayRelays(event)
+    publish: (event) => tweetApi.publishToMainAndDisplayRelays(event),
+    requireWriteAccess: () => requireWriteAccess()
     // ふぁぼは settings の「ふぁぼ固定する／しない」に従う。
     // 固定しない場合は1行目から絵文字ピッカーを開く。
 });
@@ -150,20 +151,14 @@ window.eventBus.on(window.EVENTS.AUTH_LOGIN_COMPLETED, ({ pubkey, onComplete }) 
  */
 function requireWriteAccess() {
     if (!window.nostrAuth || !window.nostrAuth.canWrite()) {
-        alert('この操作には秘密鍵でのサインインが必要です。');
+        // alert を挟まず、本体と同じ auth-ui をそのまま出す。
         if (typeof showAuthUI === 'function') showAuthUI();
         return false;
     }
     return true;
 }
 
-// eHagakiモーダルの閉じるボタン・背景クリック配線
-document.getElementById('close-ehagaki-modal')?.addEventListener('click', () => {
-    window.ehagakiManager?.close?.();
-});
-document.getElementById('ehagaki-modal')?.addEventListener('click', (e) => {
-    if (e.target.id === 'ehagaki-modal') window.ehagakiManager?.close?.();
-});
+// eHagakiモーダルの閉じるボタン・背景クリック配線は ehagaki-manager.js の init() が行う。
 
 // eHagakiでの投稿成功をtweet.html側でも検知し、簡易フィードバックを表示する
 // （ehagaki-manager.js自体は変更せず、同じpostMessageを別リスナーで横取りする）

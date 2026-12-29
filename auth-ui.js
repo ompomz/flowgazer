@@ -248,6 +248,7 @@ function setupAuthEvents() {
  * 状態に応じたUI更新
  */
 function updateAuthUI() {
+    if (!document.getElementById('auth-login') || !document.getElementById('auth-info')) return;
     const isLogin = window.nostrAuth.isLoggedIn();
     document.getElementById('auth-login').style.display = isLogin ? 'none' : 'block';
     document.getElementById('auth-info').style.display = isLogin ? 'block' : 'none';
@@ -281,6 +282,8 @@ function updateAuthUI() {
  * モーダル表示
  */
 function showAuthUI() {
+    // 初期化順や前段のエラーで未生成でも、書き込み操作から確実に出せるようにする。
+    if (!document.getElementById('auth-overlay')) createAuthUI();
     updateAuthUI();
     const overlay = document.getElementById('auth-overlay');
     if (overlay) {
