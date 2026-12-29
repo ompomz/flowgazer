@@ -319,11 +319,20 @@ parseUrl(url, options = { expandMedia: false }) {
 
     // linkify も options を受け取る
     // options.hashtag: 'kensaku'（kensaku.htmlのtタグ検索へ）/ 'ehagaki'（ehagakiモーダルを#タグ入りで開く）/ 'ehagaki-link'（ehagakiを別タブで#タグ入りで開く）
+    // options.hashtagTags を渡した場合は、その t タグがあるハッシュタグだけをリンクにする。
+    // flowgazer 本体で書いた # は t タグにならないため、本文中の見た目だけで
+    // リンク化せず、eHagaki 等で t タグ付きになったものだけを描画し分ける。
     linkify(text, options = { expandMedia: false }) {
         const combinedRegex = /(https?:\/\/[\w/:%#\$&\?\(\)~\.=\+\-;\*!@]+)|(nostr:[a-z0-9]+1[a-z0-9]+)|(?<=^|[\s>])#([\p{L}\p{N}_]+)/giu;
+        const hashtagTags = Array.isArray(options.hashtagTags)
+            ? new Set(options.hashtagTags
+                .filter(tag => tag?.[0] === 't' && tag[1])
+                .map(tag => String(tag[1]).toLowerCase()))
+            : null;
 
         return text.replace(combinedRegex, (match, url, nostrRef, hashtag) => {
             if (hashtag) {
+                if (hashtagTags && !hashtagTags.has(hashtag.toLowerCase())) return match;
                 if (options.hashtag === 'ehagaki') {
                     return `<a href="#" class="hashtag-link" onclick="window.ehagakiManager?.open({ content: '#${hashtag} ' }); return false;">#${hashtag}</a>`;
                 }

@@ -771,7 +771,7 @@ class Timeline {
         const rawContent = event.content || '';
 
         const escapedContent = MyNostrUtils.escapeHtml(rawContent);
-        const formattedContent = MyNostrUtils.linkify(escapedContent, { expandMedia: false, hashtag: 'ehagaki' });
+        const formattedContent = MyNostrUtils.linkify(escapedContent, { expandMedia: false, hashtag: 'ehagaki', hashtagTags: event.tags || [] });
         div.innerHTML = formattedContent;
 
         const walker = document.createTreeWalker(div, NodeFilter.SHOW_TEXT, null, false);

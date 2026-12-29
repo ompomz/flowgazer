@@ -163,8 +163,11 @@
                 }
             }
 
-            const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-            url.searchParams.set('embedTheme', prefersDark ? 'dark' : 'light');
+            // 親クライアント（flowgazer）の settings と同じテーマで開く。
+            // 未保存・不正値は system として渡し、eHagaki 側で端末設定に追従させる。
+            const savedTheme = localStorage.getItem('themeMode');
+            const embedTheme = (savedTheme === 'light' || savedTheme === 'dark') ? savedTheme : 'system';
+            url.searchParams.set('embedTheme', embedTheme);
 
             console.log('🔍 eHagakiへ渡すURL:', url.toString());
             console.log('📦 受け取ったpayload:', payload);

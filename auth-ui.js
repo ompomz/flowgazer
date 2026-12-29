@@ -694,6 +694,10 @@ function fgInjectSettingsStyle() {
             color: var(--fg-text);
             border-color: var(--fg-border);
         }
+        html.fg-page-tweet body.dark-mode .profile-name,
+        html.fg-page-tweet body.dark-mode .about-text {
+            color: var(--fg-text);
+        }
         html.fg-page-tweet body.dark-mode .reaction-container {
             background: rgba(255, 179, 193, 0.12);
         }
