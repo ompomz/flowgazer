@@ -389,6 +389,8 @@ function fgInjectSettingsStyle() {
             --fg-orange: #ffcc66;
             --fg-button-font-size: 0.8rem;
             --fg-button-height: 1.75rem;
+            --fg-button-min-width: 4rem;
+            --fg-button-padding: 0.25rem 0.75rem;
             --fg-panel: #fafafa;
             --fg-accent: #ffcc66;
             /* okkake/kensaku 由来の変数名（スケスケボタン・モーダル用） */
@@ -438,6 +440,8 @@ function fgInjectSettingsStyle() {
         .container button:not(.floating-btn):not(#open-tutorial-btn):not(#tutorial-close-button) {
             font-size: var(--fg-button-font-size) !important;
             min-height: var(--fg-button-height);
+            min-width: var(--fg-button-min-width);
+            padding: var(--fg-button-padding);
         }
         @media (max-width: 767px) {
             .container {
