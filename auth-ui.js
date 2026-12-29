@@ -57,7 +57,7 @@ function createAuthUI() {
         <div id="copy-nsec-container"></div>
         <button id="logout-btn" style="background-color: var(--fg-danger-bg, #ffebee); color: var(--fg-danger-text, #c62828); border-radius: 999px; padding: 0 1rem; height: 2rem; border: none; margin: 1rem 0 0 0; cursor: pointer; display: inline-flex; align-items: center; justify-content: center;">サインアウト</button>
     </div>
-    <button id="close-auth" style="margin-top: 1rem; background-color: var(--fg-primary, #66b3ff); color: #fff; border-radius: 999px; padding: 0 1rem; height: 2rem; border: none; cursor: pointer; width: 100%; display: inline-flex; align-items: center; justify-content: center;">とじる</button>
+    <button id="close-auth" style="font-weight: bold; margin-top: 1rem; background-color: var(--fg-primary, #66b3ff); color: #fff; border-radius: 999px; padding: 0 1rem; height: 2rem; border: none; cursor: pointer; width: 100%; display: inline-flex; align-items: center; justify-content: center;">とじる</button>
     `;
 
     overlay.appendChild(panel);
@@ -431,6 +431,27 @@ function fgInjectSettingsStyle() {
             --txt: #ccc;
             --accent: #f0ad4e;
         }
+        html.fg-lite body.dark-mode {
+            --fg-primary: #0078D4;
+            --fg-auth-btn-bg: #123a56;
+            --fg-auth-btn-text: #7cc4ff;
+            --link: #0078D4;
+            --accent: #0078D4;
+            --fg-accent: #0078D4;
+        }
+        body.dark-mode #nip07-login {
+            background-color: #00796b !important;
+            color: #e0f2f1 !important;
+        }
+        .container {
+            max-width: 600px;
+            margin: 0 auto 0 0.5rem;
+            padding: 0.5rem;
+        }
+        html.fg-page-okkake .container,
+        html.fg-page-kensaku .container {
+            padding-bottom: calc(env(safe-area-inset-bottom) + 4rem);
+        }
         body {
             background-color: var(--fg-bg);
             color: var(--fg-text);
@@ -452,7 +473,7 @@ function fgInjectSettingsStyle() {
             .container {
                 max-width: 100%;
                 margin: 0;
-                padding: 0.25rem;
+                padding: 0.5rem 0.5rem 0.5rem 0.25rem;
             }
             .container button:not(.floating-btn):not(#open-tutorial-btn) {
                 font-size: 0.7rem !important;
