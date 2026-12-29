@@ -55,7 +55,7 @@
       align-items: center;
       justify-content: center;
       height: var(--fg-button-height);
-      padding: 4px 12px;
+      padding: var(--fg-button-padding);
       border: none;
       border-radius: 999px;
       background-color: var(--fg-accent);
@@ -185,6 +185,33 @@
 
     #share-link.is-visible {
       display: inline;
+    }
+
+
+    .flex-container {
+      display: flex;
+      flex-wrap: nowrap;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .flex-container > input {
+      flex: 1 1 0;
+      min-width: 0;
+    }
+
+    .flex-container > .button-row {
+      flex-shrink: 0;
+    }
+
+    @media (max-width: 767px) {
+      .flex-container {
+        flex-wrap: wrap;
+      }
+
+      .flex-container > input {
+        flex-basis: 100%;
+      }
     }
 
     .button-row {
