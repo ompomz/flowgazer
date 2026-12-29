@@ -9,32 +9,9 @@
     /* ダークモード（bodyに.dark-modeクラスがついた時またはOS設定がダークの時） */
 
 
-    html {
-      -webkit-text-size-adjust: 100%;
-      text-size-adjust: 100%;
-    }
 
-    * {
-      margin: 0;
-      padding: 0;
-      box-sizing: border-box;
-    }
 
-    body {
-      font-weight: 400;
-      padding: 0.5rem;
-      line-height: 1.3;
-      background-color: var(--fg-bg);
-      color: var(--fg-text);
-      font-size: 0.9rem;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-    }
 
-    .container {
-      max-width: 600px;
-      margin: 0.5rem;
-      padding-bottom: calc(env(safe-area-inset-bottom) + 4rem);
-    }
 
     input,
     select,
@@ -48,47 +25,10 @@
       margin: 0;
     }
 
-    button {
-      line-height: 1;
-      white-space: nowrap;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      height: var(--fg-button-height);
-      padding: var(--fg-button-padding);
-      border: none;
-      border-radius: 999px;
-      background-color: var(--fg-accent);
-      color: #fff;
-      font-size: 0.9rem;
-      font-weight: 700;
-      cursor: pointer;
-      margin: 0.25rem 0rem 0.25rem 0rem;
-    }
 
-    .event {
-      word-break: break-all;
-      padding: 0.4rem 0.25rem;
-      border-top: 1px dashed var(--fg-border);
-    }
 
-    .event.event-liked {
-      border-right-color: #ffeb3b;
-    }
 
-    .time,
-    .author,
-    .nostr-ref,
-    .pubkey-ref {
-      color: var(--link);
-      text-decoration: none;
-      font-weight: normal;
-    }
 
-    .post-content {
-      display: inline;
-      color: var(--fg-text);
-    }
 
 
     /* 親要素をFlexモードにする */
@@ -166,9 +106,7 @@
 
 
     .flex-container {
-      display: flex;
       flex-wrap: wrap;
-      align-items: center;
       gap: 0.5rem;
     }
 
@@ -197,12 +135,6 @@
       gap: 0.5rem;
     }
 
-    .event,
-    .post-content,
-    ul,
-    li {
-      font-size: 0.9rem;
-    }
   </style>
 </head>
 
@@ -231,49 +163,13 @@
     <button id="open-settings" class="floating-btn settings-btn">⚙️</button>
   </div>
 
-  <div id="settings-modal" style="display: none;">
-    <div class="settings-body">
-      <div class="button-row" style="align-items: start; justify-content: space-between;">
-        <span style="font-weight: bold; margin-top: 0.75rem;">settings</span>
-        <button id="close-settings" style="background-color: transparent; color: #ccc; font-size: 2rem; padding: 0;"
-          class="close-btn">×</button>
-      </div>
-      <select id="sort-order" style="margin-bottom: 0.125rem;">
-        <option value="asc">表示順：↑過去/現在↓</option>
-        <option value="desc">表示順：↑現在/過去↓</option>
-      </select>
-      <!-- 🆕 ふぁぼ固定トグル（ON=固定マーク / OFF=カスタム絵文字ピッカー） -->
-      <div class="button-row" style="align-items: center; margin:0.25rem 0rem 0.25rem 0rem;">
-        <span>ふぁぼ固定</span>
-        <label class="switch">
-          <input type="checkbox" id="kind-7-fixed-toggle" checked>
-          <span class="slider"></span>
-        </label>
-      </div>
-
-      <!-- 🆕 wrapper に id を付与。固定OFF時は JS が display:none にする -->
-      <div id="kind-7-content-wrapper" class="button-row"
-        style="align-items: center; margin:0.25rem 0rem 0.25rem 0rem;">
-        <span>ふぁぼマーク </span>
-        <input id="kind-7-content-input" type="text" maxlength="10" value="⭐"
-          style="width: 2.5rem; height: 1.5rem; text-align: center; font-size: 0.9rem; vertical-align: middle; border: 1px solid #ccc; border-radius: 4px; display: inline-block;">
-      </div>
-      <div class="button-row" style="align-items: center; margin:0.25rem 0rem 0.25rem 0rem;">
-        <span>ダークモード</span>
-        <div class="switch-container" style="display: inline;">
-          <label class="switch">
-            <input type="checkbox" id="theme-toggle">
-            <span class="slider"></span>
-          </label>
-        </div>
-      </div>
-
-      <div class="button-row" style="align-items: center; justify-content: space-between; margin-top: 0.25rem;">
-        <span style="padding-top: 0.5rem;"><a href="./okkake.html">okkake</a></span>
-        <button id="show-config-btn" style="min-width: 8rem; min-height: var(--fg-button-height); cursor: pointer;">リレー再指定</button>
-      </div>
-    </div>
-  </div><!-- ⬅️ ここでちゃんと settings-modal を閉じる！ -->
+  <div hidden>
+    <select id="sort-order" style="margin-bottom: 0.125rem;">
+      <option value="asc">表示順：↑過去/現在↓</option>
+      <option value="desc">表示順：↑現在/過去↓</option>
+    </select>
+    <button id="show-config-btn" style="min-width: 8rem; min-height: var(--fg-button-height); cursor: pointer;">リレー再指定</button>
+  </div>
 
   <script>
     const sortSelect = document.getElementById("sort-order");
@@ -294,23 +190,6 @@
 
 
     // ダークモードは auth-ui.js の settingsモーダル（システム／ライト／ダーク）で扱う
-
-    // 設定ボタン
-    document.getElementById("open-settings").onclick = function () {
-      document.getElementById("settings-modal").style.display = "flex";
-    };
-
-    // 閉じるボタン
-    document.getElementById("close-settings").onclick = function () {
-      document.getElementById("settings-modal").style.display = "none";
-    };
-
-    // 背景クリックで閉じる
-    document.getElementById("settings-modal").onclick = function (e) {
-      if (e.target === this) {
-        this.style.display = "none";
-      }
-    };
 
     // --- 検索条件変更ボタンの処理 ---
     document.getElementById("show-config-btn").onclick = function () {

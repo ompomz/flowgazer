@@ -310,7 +310,7 @@ function destroyAuthUI() {
  *
  * 新規JSファイルを増やさず、auth-ui.js に同居させる。
  * 対象ページ: index / kit-ten / lite / okkake / kensaku / tweet
- * （index2 / hpp / whatsnostr / petit は対象外）
+ * （hpp / whatsnostr / petit は対象外）
  *
  * - 共通項目は同じ部品で生成し、ページ固有項目だけ出し分ける
  * - 既存ページにある設定要素（id維持）は新規作成せず、要素ごと
@@ -378,8 +378,6 @@ function fgInjectSettingsStyle() {
             --fg-border: #ddd;
             --fg-font-size: 0.9rem;
             --fg-font-weight: 400;
-            --fg-btn-height: 2rem;
-            --fg-btn-min-width: 2.2rem;
             --fg-muted: #999;
             --fg-auth-btn-bg: #e3f0ff;
             --fg-auth-btn-text: #1976c9;
@@ -393,11 +391,7 @@ function fgInjectSettingsStyle() {
             --fg-button-padding: 0.25rem 0.75rem;
             --fg-panel: #fafafa;
             --fg-accent: #ffcc66;
-            /* okkake/kensaku 由来の変数名（スケスケボタン・モーダル用） */
             --link: #66b3ff;
-            --panel: #fafafa;
-            --txt: #666;
-            --accent: #ffcc66;
         }
         /* lite は固有色を上書きする（英語表記・色数を減らした現行の見た目を維持） */
         html.fg-lite {
@@ -409,9 +403,6 @@ function fgInjectSettingsStyle() {
             --fg-text: #999;
             --fg-border: #E1DFDD;
             --link: #0078D4;
-            --panel: #FFFFFF;
-            --txt: #999;
-            --accent: #0078D4;
         }
         body.dark-mode {
             --fg-bg: #132639;
@@ -427,21 +418,36 @@ function fgInjectSettingsStyle() {
             --fg-panel: #1b263b;
             --fg-accent: #f0ad4e;
             --link: #4da3ff;
-            --panel: #1b263b;
-            --txt: #ccc;
-            --accent: #f0ad4e;
         }
         html.fg-lite body.dark-mode {
             --fg-primary: #0078D4;
             --fg-auth-btn-bg: #123a56;
             --fg-auth-btn-text: #7cc4ff;
             --link: #0078D4;
-            --accent: #0078D4;
             --fg-accent: #0078D4;
+            --text-soft: #aaa;
         }
         body.dark-mode #nip07-login {
             background-color: #00796b !important;
             color: #e0f2f1 !important;
+        }
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        html {
+            -webkit-text-size-adjust: 100%;
+            text-size-adjust: 100%;
+        }
+        body {
+            font-weight: 400;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Helvetica Neue", Arial, sans-serif;
+            padding: 0.5rem;
+            line-height: 1.3;
+            background-color: var(--fg-bg);
+            color: var(--fg-text);
+            font-size: 0.9rem;
         }
         .container {
             max-width: 600px;
@@ -452,17 +458,146 @@ function fgInjectSettingsStyle() {
         html.fg-page-kensaku .container {
             padding-bottom: calc(env(safe-area-inset-bottom) + 4rem);
         }
-        body {
-            background-color: var(--fg-bg);
-            color: var(--fg-text);
+        a { text-decoration: none; }
+        html.fg-page-index a,
+        html.fg-page-kit-ten a { color: var(--fg-text); }
+        html.fg-page-lite a { color: var(--fg-primary); }
+        h1 { font-size: 1.1rem; }
+        .full-width { width: 100%; }
+        .flex-wrap { flex-wrap: wrap; }
+        .hidden { display: none; }
+        .custom-emoji {
+            height: 1.2rem;
+            vertical-align: bottom;
         }
-        body { line-height: 1.3; }
+        .npub-link,
+        .nostr-ref,
+        .pubkey-ref {
+            color: var(--link);
+            text-decoration: none;
+        }
+        .post-content { overflow-wrap: anywhere; }
+        .viewongithub {
+            margin-top: 0.5rem;
+            text-align: center;
+            padding-bottom: 3rem;
+        }
+        .viewongithub a { color: var(--link) !important; }
+        .settings-checkbox-row {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 0.25rem;
+            margin: 0;
+        }
+        .settings-checkbox-row input {
+            flex-grow: 0 !important;
+            width: auto;
+            margin: 0;
+        }
+        .settings-checkbox-row label {
+            display: inline-flex;
+            align-items: center;
+            cursor: pointer;
+            white-space: nowrap;
+            margin-left: 0.5rem;
+            font-size: 0.85rem;
+        }
         html.fg-page-okkake,
         html.fg-page-kensaku,
         html.fg-page-tweet { --fg-button-height: 2rem; }
         html.fg-page-tweet body { line-height: 1.5; }
         html.fg-page-tweet .profile-card,
         html.fg-page-tweet #profile-posts-list { line-height: 1.3; }
+        button {
+            font-weight: 700;
+            white-space: nowrap;
+            border: none;
+            border-radius: 999px;
+            cursor: pointer;
+        }
+        .container button { text-align: center; }
+        li.event,
+        .event {
+            overflow-wrap: anywhere;
+            padding: 0.5rem 0.25rem;
+            border-top: 1px dashed var(--fg-border);
+        }
+        html.fg-page-okkake .event,
+        html.fg-page-kensaku .event { padding: 0.4rem 0.25rem; }
+        html:not(.fg-page-tweet) .post-content {
+            display: inline;
+            color: var(--fg-text);
+        }
+        html.fg-page-index .event-liked,
+        html.fg-page-kit-ten .event-liked { border-right-color: gold; }
+        html.fg-page-lite .event-liked { border-right-color: var(--fg-primary); }
+        html.fg-page-okkake .event-liked,
+        html.fg-page-kensaku .event-liked,
+        html.fg-page-tweet .event-liked { border-right-color: #ffeb3b; }
+        input[type="checkbox"] {
+            vertical-align: middle;
+            cursor: pointer;
+        }
+        html.fg-page-index .container button,
+        html.fg-page-kit-ten .container button {
+            background-color: var(--fg-border);
+            color: #fff;
+        }
+        html.fg-page-lite .container button {
+            background-color: var(--fg-border);
+            color: var(--fg-text);
+        }
+        html.fg-page-okkake button,
+        html.fg-page-kensaku button {
+            line-height: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            height: var(--fg-button-height);
+            background-color: var(--fg-accent);
+            color: #fff;
+            margin: 0.25rem 0;
+        }
+        .flex-container {
+            display: flex;
+            align-items: center;
+            margin: 0;
+        }
+        .flex-column {
+            display: flex;
+            flex-direction: column;
+            gap: 0.25rem;
+        }
+        ul {
+            list-style: none;
+            padding: 0;
+            margin: 0.25rem 0;
+        }
+        html.fg-page-index ul { margin: 0.5rem 0; }
+        #timeline .post-content { white-space: normal; }
+        html.fg-page-index .tab-button.active,
+        html.fg-page-kit-ten .tab-button.active { background: var(--link); }
+        #open-ehagaki-modal:hover { transform: scale(1.1); }
+        html.fg-page-okkake .time,
+        html.fg-page-okkake .author,
+        html.fg-page-kensaku .time,
+        html.fg-page-kensaku .author {
+            color: var(--link);
+            text-decoration: none;
+            font-weight: normal;
+        }
+        #load-more.loading::before {
+            content: "";
+            width: 0.9rem;
+            height: 0.9rem;
+            background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ffffff' stroke-width='3' stroke-linecap='round'><path d='M12 2a10 10 0 1 1-10 10' /></svg>");
+            background-size: contain;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
         .container button:not(.floating-btn):not(#open-tutorial-btn):not(#tutorial-close-button) {
             font-size: var(--fg-button-font-size) !important;
             min-height: var(--fg-button-height);
@@ -483,8 +618,7 @@ function fgInjectSettingsStyle() {
             white-space: pre-wrap;
         }
         /* コンテナを右下に固定（かわいいスケスケボタン） */
-        .floating-btn-container,
-        .fg-floating-btn-container {
+        .floating-btn-container {
             position: fixed;
             bottom: 4rem;
             right: 0.5rem;
@@ -496,14 +630,12 @@ function fgInjectSettingsStyle() {
             pointer-events: auto;
             transition: opacity 0.3s;
         }
-        .floating-btn-container.is-visible,
-        .fg-floating-btn-container.is-visible {
+        .floating-btn-container.is-visible {
             opacity: 0.6;
             pointer-events: auto;
         }
         /* ボタン共通 */
-        .floating-btn,
-        .fg-floating-btn {
+        .floating-btn {
             height: 2.5rem;
             width: 2.5rem;
             background-color: var(--link);
@@ -520,8 +652,7 @@ function fgInjectSettingsStyle() {
             padding-top: 0;
             transition: opacity 0.3s;
         }
-        .floating-btn:hover,
-        .fg-floating-btn:hover {
+        .floating-btn:hover {
             opacity: 1;
         }
         /* 設定モーダル本体（IDで詳細度を高くする） */
@@ -553,11 +684,12 @@ function fgInjectSettingsStyle() {
         }
         /* 閉じるボタン */
         #settings-modal .close-btn {
-            height: 2rem;
-            padding: 0 1rem;
-            background-color: var(--fg-accent);
-            color: #fff;
-            display: inline;
+            background: transparent;
+            border: none;
+            color: inherit;
+            font-size: 1.5rem;
+            cursor: pointer;
+            padding: 0;
         }
         #settings-modal a {
             color: var(--fg-accent);
@@ -594,7 +726,7 @@ function fgInjectSettingsStyle() {
             min-width: 4rem;
             min-height: 2rem;
         }
-        #kind-7-content-input { width: 3rem; max-width: 3rem; text-align: center; }
+        #kind-7-content-input { width: 2.2rem; height: 1.5rem; text-align: center; padding: 0; }
         .fg-switch {
             position: relative;
             display: inline-block;
@@ -636,31 +768,7 @@ function fgInjectSettingsStyle() {
             opacity: 0.5;
             cursor: default;
         }
-        /* ---- ダークモードの個別要素対応 ----
-           全ページCSSの完全な変数化は次工程。ここではダークで
-           読めない・白く浮く箇所を変数ベースで上書きする。
-           lite は固有変数（--bg/--surface/--border/--text）を
-           暗く差し替えるだけにして、色数の少なさを維持する。 */
-        html.fg-lite body.dark-mode {
-            --bg: #132639;
-            --surface: #1b263b;
-            --border: #33475f;
-            --text: #ccc;
-            --text-soft: #aaa;
-            --fg-bg: #132639;
-            --fg-surface: #1b263b;
-            --fg-text: #ccc;
-            --fg-border: #33475f;
-            --link: #4da3ff;
-            --panel: #1b263b;
-            --txt: #ccc;
-            --accent: #4da3ff;
-        }
-        /* load-header.js の body 指定（後勝ち）にも勝てるよう詳細度を上げる */
-        body.dark-mode {
-            background-color: var(--fg-bg);
-            color: var(--fg-text);
-        }
+        /* ---- ダークモードの個別要素対応 ---- */
         body.dark-mode input,
         body.dark-mode textarea,
         body.dark-mode select {
@@ -913,7 +1021,6 @@ function createSettingsUI() {
     closeBtn.id = 'close-settings';
     closeBtn.className = 'close-btn';
     closeBtn.textContent = '×';
-    closeBtn.style.cssText = 'background: transparent; border: none; color: inherit; font-size: 1.5rem; cursor: pointer; padding: 0;';
     headerRow.append(title, closeBtn);
     body.appendChild(headerRow);
 
@@ -1046,11 +1153,11 @@ function createSettingsUI() {
     let openSettingsBtn = document.getElementById('open-settings');
     if (!openSettingsBtn) {
         const container = document.createElement('div');
-        container.className = 'floating-btn-container fg-floating-btn-container';
+        container.className = 'floating-btn-container';
         const scrollTopBtn = document.createElement('button');
         scrollTopBtn.type = 'button';
         scrollTopBtn.id = 'scroll-top-btn';
-        scrollTopBtn.className = 'floating-btn fg-floating-btn';
+        scrollTopBtn.className = 'floating-btn';
         scrollTopBtn.textContent = '⏫';
         scrollTopBtn.style.display = 'none';
         scrollTopBtn.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
@@ -1060,7 +1167,7 @@ function createSettingsUI() {
         openSettingsBtn = document.createElement('button');
         openSettingsBtn.type = 'button';
         openSettingsBtn.id = 'open-settings';
-        openSettingsBtn.className = 'floating-btn fg-floating-btn settings-btn';
+        openSettingsBtn.className = 'floating-btn settings-btn';
         openSettingsBtn.textContent = '⚙️';
         container.append(scrollTopBtn, openSettingsBtn);
         document.body.appendChild(container);
@@ -1069,7 +1176,7 @@ function createSettingsUI() {
     // スケスケボタン: スクロール時やホバー/フォーカス時に濃くする
     // okkake は自前の is-visible 制御があるため触らない
     if (page !== 'okkake.html') {
-        const floatingContainer = openSettingsBtn.closest('.floating-btn-container, .fg-floating-btn-container');
+        const floatingContainer = openSettingsBtn.closest('.floating-btn-container');
         if (floatingContainer) {
             const updateFloatingVisibility = () => {
                 floatingContainer.classList.toggle('is-visible', window.scrollY > 400);

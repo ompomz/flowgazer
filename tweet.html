@@ -7,27 +7,9 @@
     <link rel="icon" href="https://ompomz.github.io/favicon.ico">
     <title>tweetviewer</title>
     <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
+        .container { border-radius: 4px; }
 
-        body {
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans JP", sans-serif;
-            line-height: 1.5;
-            background-color: var(--fg-bg);
-            color: var(--fg-text);
-            font-size: 0.9rem;
-            padding: 0.5rem;
-        }
 
-        .container {
-            max-width: 600px;
-            margin: 0;
-            padding: 0.5rem;
-            border-radius: 4px;
-        }
 
         .container h1 {
             font-size: 1.3rem;
@@ -42,7 +24,7 @@
         }
 
         .container p {
-            word-break: break-all;
+            overflow-wrap: anywhere;
         }
 
         .container a {
@@ -55,11 +37,6 @@
             text-decoration: underline;
         }
 
-        @media (max-width: 767px) {
-            .container {
-                max-width: 100%;
-            }
-        }
 
         .container button {
             border: none;
@@ -299,7 +276,7 @@
             align-items: center;
             gap: 0.5rem;
             font-size: 0.75rem;
-            word-break: break-all;
+            overflow-wrap: anywhere;
             padding: 0.25rem 0rem 0rem 0rem;
         }
 
@@ -325,7 +302,7 @@
             font-size: 0.9rem;
             line-height: 1.5;
             color: #333;
-            word-break: break-all;
+            overflow-wrap: anywhere;
         }
 
         .about-text a {
@@ -688,7 +665,7 @@
             font-size: 0.75rem;
             margin-top: 0.5rem;
             white-space: pre-wrap;
-            word-break: break-all;
+            overflow-wrap: anywhere;
         }
 
         /* --- 未検出・エラー時のフォールバックカード --- */
@@ -734,7 +711,7 @@
         .fallback-id-text {
             flex: 1;
             min-width: 0;
-            word-break: break-all;
+            overflow-wrap: anywhere;
             background: #f3f2f1;
             padding: 0.4rem 0.5rem;
             border-radius: 4px;
@@ -818,7 +795,7 @@
             font-size: 0.75rem;
             margin-top: 0.5rem;
             white-space: pre-wrap;
-            word-break: break-all;
+            overflow-wrap: anywhere;
         }
 
         /* --- フォーム --- */
@@ -940,9 +917,6 @@
             color: var(--link);
         }
 
-        .event-liked {
-            border-right-color: #ffeb3b;
-        }
 
         .profile-post-time {
             color: var(--link);
@@ -997,11 +971,6 @@
             animation: spin 1s linear infinite;
         }
 
-        @keyframes spin {
-            to {
-                transform: rotate(360deg);
-            }
-        }
         
         .event-json-area {
             margin: 0.5rem 0;
