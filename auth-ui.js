@@ -33,21 +33,21 @@ function createAuthUI() {
     <div id="auth-login">
         <div style="display: flex;gap: 0.5rem;flex-wrap: wrap;margin-bottom: 1.25rem;">
             <button id="generate-trial-keypair" style="flex: 1 1 auto; font-size: 0.8rem; font-weight: bold; padding: 0 1rem; height: 2.2rem; border: none; border-radius: 999px; background-color: #f9c; color: #fff; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; white-space: nowrap;">新しい鍵ペアを生成</button>
-            <button id="nip07-login" style="flex: 1 1 auto; font-size: 0.8rem; font-weight: bold; padding: 0 1rem; height: 2.2rem; border: none; border-radius: 999px; background-color: var(--fg-auth-btn-bg, #e0f2f1); color: var(--fg-auth-btn-text, #00796b); cursor: pointer; display: inline-flex; align-items: center; justify-content: center; white-space: nowrap;">NIP-07</button>
+            <button id="nip07-login" style="flex: 1 1 auto; font-size: 0.8rem; font-weight: bold; padding: 0 1rem; height: 2.2rem; border: none; border-radius: 999px; background-color: var(--fg-auth-btn-bg, #e3f0ff); color: var(--fg-auth-btn-text, #1976c9); cursor: pointer; display: inline-flex; align-items: center; justify-content: center; white-space: nowrap;">NIP-07</button>
         </div>
 
         <div style="display: flex; align-items: center; gap: 0.5rem; margin-top: 0.5rem;">
             <form onsubmit="return false;" style="display: flex; gap: 0.5rem; flex-grow: 1; align-items: center;">
                 <input type="text" name="username" autocomplete="username" style="display:none;">
                 <input type="password" id="nsec-input" autocomplete="current-password" placeholder="nsec1..." style="flex-grow: 1; font-size: 0.9rem; padding: 0 0.5rem; height: 2.2rem; border: 1px solid var(--fg-border, #ddd); border-radius: 4px; box-sizing: border-box;"> 
-                <button type="button" id="nsec-login" style="font-size: 0.8rem; font-weight: bold; padding: 0 1rem; height: 2.2rem; border: none; border-radius: 999px; background-color: var(--fg-auth-btn-bg, #e0f2f1); color: var(--fg-auth-btn-text, #00796b); cursor: pointer; display: inline-flex; align-items: center; justify-content: center; white-space: nowrap;">🔑 nsec</button>
+                <button type="button" id="nsec-login" style="font-size: 0.8rem; font-weight: bold; padding: 0 1rem; height: 2.2rem; border: none; border-radius: 999px; background-color: var(--fg-auth-btn-bg, #e3f0ff); color: var(--fg-auth-btn-text, #1976c9); cursor: pointer; display: inline-flex; align-items: center; justify-content: center; white-space: nowrap;">🔑 nsec</button>
             </form>
         </div>
         <small style="color: var(--fg-muted, #999); display: block; margin-bottom: 0.5rem;">書き込み可能</small>
 
         <div style="display: flex; align-items: center; gap: 0.5rem;">
             <input type="text" id="npub-input" placeholder="npub1... or name@domain.com" style="flex-grow: 1; font-size: 0.9rem; padding: 0 0.5rem; height: 2.2rem; border: 1px solid var(--fg-border, #ddd); border-radius: 4px; box-sizing: border-box;">
-            <button type="button" id="npub-login" style="font-size: 0.8rem; font-weight: bold; padding: 0 1rem; height: 2.2rem; border: none; border-radius: 999px; background-color: var(--fg-auth-btn-bg, #e0f2f1); color: var(--fg-auth-btn-text, #00796b); cursor: pointer; display: inline-flex; align-items: center; justify-content: center; white-space: nowrap;">👀 npub</button>
+            <button type="button" id="npub-login" style="font-size: 0.8rem; font-weight: bold; padding: 0 1rem; height: 2.2rem; border: none; border-radius: 999px; background-color: var(--fg-auth-btn-bg, #e3f0ff); color: var(--fg-auth-btn-text, #1976c9); cursor: pointer; display: inline-flex; align-items: center; justify-content: center; white-space: nowrap;">👀 npub</button>
         </div>
         <small style="color: var(--fg-muted, #999); display: block;">読み取り専用</small>
     </div>
@@ -57,7 +57,7 @@ function createAuthUI() {
         <div id="copy-nsec-container"></div>
         <button id="logout-btn" style="background-color: var(--fg-danger-bg, #ffebee); color: var(--fg-danger-text, #c62828); border-radius: 999px; padding: 0 1rem; height: 2.2rem; border: none; margin: 1rem 0 0 0; cursor: pointer; display: inline-flex; align-items: center; justify-content: center;">サインアウト</button>
     </div>
-    <button id="close-auth" style="margin-top: 1rem; background-color: #00796b; color: #fff; border-radius: 999px; padding: 0 1rem; height: 2.2rem; border: none; cursor: pointer; width: 100%; display: inline-flex; align-items: center; justify-content: center;">とじる</button>
+    <button id="close-auth" style="margin-top: 1rem; background-color: var(--fg-primary, #2f8fe8); color: #fff; border-radius: 999px; padding: 0 1rem; height: 2.2rem; border: none; cursor: pointer; width: 100%; display: inline-flex; align-items: center; justify-content: center;">とじる</button>
     `;
 
     overlay.appendChild(panel);
@@ -82,7 +82,7 @@ function setupAuthEvents() {
             const status = document.getElementById('auth-status');
             if (status) {
                 status.textContent = msg;
-                status.style.cssText = 'margin-bottom: 0.75rem; color: var(--fg-auth-btn-text, #00796b); font-size: 0.85rem;';
+                status.style.cssText = 'margin-bottom: 0.75rem; color: var(--fg-auth-btn-text, #1976c9); font-size: 0.85rem;';
             }
             document.getElementById('auth-login').style.display = 'none';
             document.getElementById('close-auth').style.display = 'none';
@@ -260,7 +260,7 @@ function updateAuthUI() {
         const mode = window.nostrAuth.readOnly ? 'ROM' : (window.nostrAuth.useNIP07 ? 'NIP-07' : 'nsec');
         const modeSpan = document.getElementById('auth-mode');
         modeSpan.textContent = mode;
-        modeSpan.style.color = window.nostrAuth.readOnly ? '#999' : '#00796b';
+        modeSpan.style.color = window.nostrAuth.readOnly ? 'var(--fg-muted, #999)' : 'var(--fg-primary, #2f8fe8)';
 
         // 秘密鍵コピーボタンの制御
         const container = document.getElementById('copy-nsec-container');
@@ -268,7 +268,7 @@ function updateAuthUI() {
         if (window.nostrAuth.nsec && !window.nostrAuth.useNIP07) {
             const btn = document.createElement('button');
             btn.textContent = '秘密鍵をコピー';
-            btn.style.cssText = 'width: 100%; margin: 0.5rem 0 0 0; padding: 0.25rem; border-radius: 999px; border: 1px solid var(--fg-auth-btn-text, #00796b); background: var(--fg-surface, #fff); color: var(--fg-auth-btn-text, #00796b); cursor: pointer; font-size: 0.8rem;';
+            btn.style.cssText = 'width: 100%; margin: 0.5rem 0 0 0; padding: 0.25rem; border-radius: 999px; border: 1px solid var(--fg-auth-btn-text, #1976c9); background: var(--fg-surface, #fff); color: var(--fg-auth-btn-text, #1976c9); cursor: pointer; font-size: 0.8rem;';
             btn.onclick = () => {
                 navigator.clipboard.writeText(window.nostrAuth.nsec);
                 alert('コピーしました！');
@@ -371,7 +371,7 @@ function fgInjectSettingsStyle() {
     style.id = 'fg-settings-style';
     style.textContent = `
         :root {
-            --fg-primary: #00796b;
+            --fg-primary: #2f8fe8;
             --fg-bg: #f7f7f7;
             --fg-surface: #fff;
             --fg-text: #666;
@@ -381,10 +381,16 @@ function fgInjectSettingsStyle() {
             --fg-btn-height: 2.2rem;
             --fg-btn-min-width: 2.2rem;
             --fg-muted: #999;
-            --fg-auth-btn-bg: #e0f2f1;
-            --fg-auth-btn-text: #00796b;
+            --fg-auth-btn-bg: #e3f0ff;
+            --fg-auth-btn-text: #1976c9;
             --fg-danger-bg: #ffebee;
             --fg-danger-text: #c62828;
+            --fg-pink: #f9c;
+            --fg-orange: #ffcc66;
+            --fg-button-font-size: 0.8rem;
+            --fg-button-height: 1.75rem;
+            --fg-panel: #fafafa;
+            --fg-accent: #ffcc66;
             /* okkake/kensaku 由来の変数名（スケスケボタン・モーダル用） */
             --link: #66b3ff;
             --panel: #fafafa;
@@ -409,10 +415,13 @@ function fgInjectSettingsStyle() {
             --fg-text: #ccc;
             --fg-border: #444;
             --fg-muted: #aaa;
-            --fg-auth-btn-bg: #173f3a;
-            --fg-auth-btn-text: #8fd8cc;
+            --fg-auth-btn-bg: #173a56;
+            --fg-auth-btn-text: #9fd0ff;
             --fg-danger-bg: #4a2328;
             --fg-danger-text: #ffab91;
+            --fg-primary: #4da3ff;
+            --fg-panel: #1b263b;
+            --fg-accent: #f0ad4e;
             --link: #4da3ff;
             --panel: #1b263b;
             --txt: #ccc;
@@ -421,6 +430,24 @@ function fgInjectSettingsStyle() {
         body {
             background-color: var(--fg-bg);
             color: var(--fg-text);
+        }
+        body { line-height: 1.3; }
+        html.fg-page-tweet body { line-height: 1.5; }
+        html.fg-page-tweet .profile-card,
+        html.fg-page-tweet #profile-posts-list { line-height: 1.3; }
+        .container button:not(.floating-btn):not(#open-tutorial-btn):not(#tutorial-close-button) {
+            font-size: var(--fg-button-font-size) !important;
+            min-height: var(--fg-button-height);
+        }
+        @media (max-width: 767px) {
+            .container {
+                max-width: 100%;
+                margin: 0;
+                padding: 0.25rem;
+            }
+            .container button:not(.floating-btn):not(#open-tutorial-btn) {
+                font-size: 0.7rem !important;
+            }
         }
         #timeline.pre-wrap-enabled .post-content {
             white-space: pre-wrap;
@@ -482,8 +509,8 @@ function fgInjectSettingsStyle() {
         }
         /* 設定モーダルの中身 */
         #settings-modal .settings-body {
-            background: var(--panel);
-            color: var(--txt);
+            background: var(--fg-panel);
+            color: var(--fg-text);
             font-size: var(--fg-font-size);
             font-weight: var(--fg-font-weight);
             padding: 0.75rem 1.5rem 1.5rem 1.5rem;
@@ -497,12 +524,12 @@ function fgInjectSettingsStyle() {
         /* 閉じるボタン */
         #settings-modal .close-btn {
             padding: 0.5rem 1rem;
-            background-color: var(--accent);
+            background-color: var(--fg-accent);
             color: #fff;
             display: inline;
         }
         #settings-modal a {
-            color: var(--accent);
+            color: var(--fg-accent);
         }
         .fg-settings-row {
             display: flex;
@@ -687,7 +714,7 @@ function fgInjectSettingsStyle() {
         html.fg-page-kit-ten body.dark-mode #subscribe-relay,
         html.fg-page-kit-ten body.dark-mode #apply-filter,
         html.fg-page-kit-ten body.dark-mode #clear-filter {
-            background-color: var(--accent);
+            background-color: var(--fg-accent);
             color: #fff;
         }
         html.fg-page-index body.dark-mode #load-more,

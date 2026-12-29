@@ -25,8 +25,8 @@
             font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Helvetica Neue", Arial, sans-serif;
             padding: .5rem;
             line-height: 1.3;
-            background-color: #f7f7f7;
-            color: #666;
+            background-color: var(--fg-bg);
+            color: var(--fg-text);
             font-size: .9rem;
         }
 
@@ -37,7 +37,7 @@
         }
 
         a {
-            color: #666;
+            color: var(--fg-text);
             text-decoration: none;
         }
 
@@ -55,11 +55,11 @@
             min-height: 28.5px;
             cursor: pointer;
             transition: background-color 0.3s, color 0.3s;
-            background-color: #fff;
+            background-color: var(--fg-surface);
             font-family: inherit;
             font-size: .9rem;
-            color: #666;
-            border: 1px solid #ddd;
+            color: var(--fg-text);
+            border: 1px solid var(--fg-border);
             border-radius: 4px;
             padding: .5rem;
             margin: 0;
@@ -77,7 +77,7 @@
 
         /* ボタン共通 */
         .container button {
-            background-color: #ddd;
+            background-color: var(--fg-border);
             font-size: .8rem;
             font-weight: 700;
             text-align: center;
@@ -184,7 +184,7 @@
         li.event {
             word-break: break-all;
             padding: .5rem .25rem;
-            border-top: 1px dashed #ddd;
+            border-top: 1px dashed var(--fg-border);
         }
 
         .event-liked {
@@ -194,7 +194,7 @@
         .npub-link,
         .nostr-ref,
         .pubkey-ref {
-            color: #66b3ff;
+            color: var(--link);
             text-decoration: none;
         }
 
@@ -228,11 +228,11 @@
         }
 
         .tab-button.active {
-            background: #66b3ff;
+            background: var(--link);
         }
 
         #load-more {
-            background: #66b3ff;
+            background: var(--link);
             border: none;
             display: flex;
             align-items: center;
@@ -244,7 +244,7 @@
         #subscribe-relay,
         #apply-filter,
         #clear-filter {
-            background-color: #ffcc66;
+            background-color: var(--fg-orange);
         }
 
         /* アニメーション */
@@ -271,7 +271,7 @@
         }
 
         .viewongithub a {
-            color: #66b3ff !important;
+            color: var(--link) !important;
         }
 
         @media (max-width: 768px) {
@@ -297,7 +297,7 @@
 
 
     <div id="push-menu" class="container"
-        style="height: 16rem; padding-bottom: 0; margin-top: -13.5rem; background-color: #f7f7f7; transition: margin-top 0.4s ease; display: flex; flex-direction: column; justify-content: flex-end;">
+        style="height: 16rem; padding-bottom: 0; margin-top: -13.5rem; background-color: var(--fg-bg); transition: margin-top 0.4s ease; display: flex; flex-direction: column; justify-content: flex-end;">
 
         <div id="menu-content" class="flex-column" style="display: none;">
             <div class="flex-container">
@@ -374,7 +374,7 @@
 
     <!-- URLプレビュー -->
     <div id="clean-url-result" style="display: none; margin-top: 0.25rem;">
-        <a style="color: #66b3ff; padding-left: 0.5rem;" id="clean-url-preview-link" href="#" target="_blank"
+        <a style="color: var(--link); padding-left: 0.5rem;" id="clean-url-preview-link" href="#" target="_blank"
             rel="noopener noreferrer"></a>
     </div>
 
