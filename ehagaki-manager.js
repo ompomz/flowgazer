@@ -30,7 +30,7 @@
         style.textContent = `
         .ehagaki-modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.7);
             z-index: 1000; align-items: center; justify-content: center; }
-        .ehagaki-modal-inner { position: relative; background: white; width: 95%; max-width: 600px; height: 80vh;
+        .ehagaki-modal-inner { position: relative; background: white; width: 95%; max-width: 600px; height: 75dvh;
             border-radius: 12px; overflow: hidden; }
         .ehagaki-close { position: absolute; top: 10px; left: 50%; transform: translateX(-50%);
             z-index: 1001; font-weight: bold; color: #fff; background: hsl(152, 74%, 43%, 0.5);

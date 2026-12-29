@@ -174,50 +174,6 @@
             transform: scale(1.1);
         }
 
-        /* モーダル外枠 */
-        #ehagaki-modal {
-            display: none;
-            position: fixed;
-            inset: 0;
-            background: rgba(0, 0, 0, 0.7);
-            z-index: 1000;
-            align-items: center;
-            justify-content: center;
-        }
-
-        /* モーダルコンテンツ */
-        #ehagaki-modal>div {
-            position: relative;
-            width: 95%;
-            max-width: 600px;
-            height: 75dvh;
-            background: white;
-            border-radius: 12px;
-            overflow: hidden;
-        }
-
-        /* 閉じるボタン */
-        #close-ehagaki-modal {
-            position: absolute;
-            top: 10px;
-            left: 50%;
-            transform: translateX(-50%);
-            z-index: 1001;
-            font-weight: bold;
-            color: #fff;
-            background: hsl(152, 74%, 43%, 0.5);
-            border: none;
-            border-radius: 999px;
-            padding: 6px 18px;
-            cursor: pointer;
-        }
-
-        /* iframe */
-        #ehagaki-iframe {
-            width: 100%;
-            height: 100%;
-        }
-
         /* タイムライン・表示制御 */
         ul {
             list-style: none;
@@ -338,15 +294,6 @@
 <body>
     <button id="open-ehagaki-modal"></button>
 
-    <div id="ehagaki-modal" style="display:none;">
-        <div>
-            <button id="close-ehagaki-modal">✕ とじる</button>
-            <iframe id="ehagaki-iframe"
-                src="https://lokuyow.github.io/ehagaki/?parentOrigin=https://ompomz.github.io/flowgazer/kit-ten.html"
-                allow="local-network-access; local-network; loopback-network" frameborder="0" width="600" height="400">
-            </iframe>
-        </div>
-    </div>
 
 
     <div id="push-menu" class="container"

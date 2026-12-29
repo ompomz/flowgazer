@@ -151,7 +151,7 @@ window.eventBus.on(window.EVENTS.AUTH_LOGIN_COMPLETED, ({ pubkey, onComplete }) 
  */
 function requireWriteAccess() {
     if (!window.nostrAuth || !window.nostrAuth.canWrite()) {
-        // alert を挟まず、本体と同じ auth-ui をそのまま出す。
+        alert('この操作には秘密鍵でのサインインが必要です。');
         if (typeof showAuthUI === 'function') showAuthUI();
         return false;
     }
