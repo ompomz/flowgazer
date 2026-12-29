@@ -477,7 +477,7 @@ function fgInjectSettingsStyle() {
             .container {
                 max-width: 100%;
                 margin: 0;
-                padding: 0.5rem;
+                padding: 0.5rem 0.25rem;
             }
             .container button:not(.floating-btn):not(#open-tutorial-btn) {
                 font-size: 0.7rem !important;
