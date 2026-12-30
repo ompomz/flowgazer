@@ -418,7 +418,7 @@ function createSettingsUI() {
         kind42: 'チャンネル投稿を表示する',
         kind7Fixed: 'ふぁぼ固定',
         kind7Content: 'ふぁぼマーク',
-        theme: 'ダークモード',
+        theme: 'カラーテーマ',
         themeSystem: 'システム',
         themeLight: 'ライト',
         themeDark: 'ダーク',
