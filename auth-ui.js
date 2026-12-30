@@ -479,6 +479,8 @@ function fgInjectSettingsStyle() {
                 font-size: 0.7rem !important;
             }
         }
+        /* びっくりマーク連続など、改行できない長い文字列でページ幅が壊れないように */
+        .post-content { overflow-wrap: anywhere; }
         #timeline.pre-wrap-enabled .post-content {
             white-space: pre-wrap;
         }

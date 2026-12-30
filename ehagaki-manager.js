@@ -5,7 +5,6 @@
  * kit-ten.html 専用のオプション機能。
  * app.js / timeline.js からは window.ehagakiManager?.xxx?.() の形で
  * 疎結合に呼び出される前提のため、このファイルを読み込まない
- * index.html / index2.html でも安全に動作する（何も起きないだけ）。
  *
  * 元々 kit-ten.html 内のインラインスクリプトだった内容を、
  * 他ページから独立したモジュールとして切り出したもの。
@@ -128,6 +127,11 @@
             });
         },
 
+        _themeMode() {
+            const savedTheme = localStorage.getItem('themeMode');
+            return (savedTheme === 'light' || savedTheme === 'dark') ? savedTheme : 'system';
+        },
+
         /**
          * eHagakiモーダルを開く。
          * @param {Object|null} payload
@@ -139,7 +143,7 @@
          * @param {Object} [payload.channel]
          */
         open(payload = null) {
-            const parentUrl = window.location.origin + window.location.pathname;
+            const parentUrl = window.location.origin;
             const url = new URL(`${this.ORIGIN}/ehagaki/`);
 
             url.searchParams.set('parentOrigin', parentUrl);
@@ -169,9 +173,7 @@
 
             // 親クライアント（flowgazer）の settings と同じテーマで開く。
             // 未保存・不正値は system として渡し、eHagaki 側で端末設定に追従させる。
-            const savedTheme = localStorage.getItem('themeMode');
-            const embedTheme = (savedTheme === 'light' || savedTheme === 'dark') ? savedTheme : 'system';
-            url.searchParams.set('embedTheme', embedTheme);
+            url.searchParams.set('embedTheme', this._themeMode());
 
             console.log('🔍 eHagakiへ渡すURL:', url.toString());
             console.log('📦 受け取ったpayload:', payload);
@@ -552,6 +554,11 @@
 
         switch (data.type) {
             case 'ready':
+                // embedThemeだけでは反映されない環境があるため、ready後に同じテーマを再送する
+                mgr.post('settings.set', {
+                    requestId: mgr._generateRequestId('settings'),
+                    payload: { themeMode: mgr._themeMode() }
+                });
                 if (auth.pubkey) {
                     mgr.post('auth.login', { payload: { pubkeyHex: auth.pubkey } });
                 }

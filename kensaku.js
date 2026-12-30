@@ -142,6 +142,7 @@
 
     let searchSocket = null;
     let searchSeq = 0;
+    let autoUntilValue = null; // 「さらに古い投稿」で自動入力したuntil。再検索時は引き継がない
     let currentEvents = [];
 
     function closeSearchSocket() {
@@ -245,6 +246,7 @@
             const el = document.getElementById(id);
             if (el) el.value = '';
         });
+        autoUntilValue = null;
         updateKindHint();
         setClearButtonVisible(false);
 
@@ -646,6 +648,13 @@
     }
 
     function startNewSearch() {
+        // 「さらに古い投稿」で自動入力されたuntilは、条件を変えた再検索に引き継がない。
+        // ユーザーが手で入れたuntil（自動入力値と違うもの）はそのまま使う。
+        const untilInput = document.getElementById('until');
+        if (untilInput && autoUntilValue !== null && untilInput.value === autoUntilValue) {
+            untilInput.value = '';
+        }
+        autoUntilValue = null;
         setClearButtonVisible(true);
         doSearch(false);
     }
@@ -694,7 +703,8 @@
         loadMoreBtn?.addEventListener('click', () => {
             if (currentEvents.length === 0) return;
             const oldest = currentEvents[currentEvents.length - 1];
-            document.getElementById('until').value = toDatetimeLocal(oldest.created_at);
+            autoUntilValue = toDatetimeLocal(oldest.created_at);
+            document.getElementById('until').value = autoUntilValue;
             doSearch(true);
         });
 
