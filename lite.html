@@ -355,18 +355,18 @@
 <body>
     <button id="open-ehagaki-modal" class="hidden"></button>
 
-    <div id="push-menu" class="container" data-closed-margin="-13.5rem"
-        style="height: 16rem; padding-bottom: 0; margin-top: -13.5rem; background-color: var(--bg); transition: margin-top 0.4s ease; display: flex; flex-direction: column; justify-content: flex-end;">
+    <div id="push-menu" class="container" data-closed-margin="-11.5rem"
+        style="height: 14rem; padding-bottom: 0; margin-top: -11.5rem; background-color: var(--bg); transition: margin-top 0.4s ease; display: flex; flex-direction: column; justify-content: flex-end;">
 
         <div id="menu-content" class="flex-column" style="display: none;">
             <div class="flex-container">
                 <button onclick="showAuthUI()">🔑</button>
                 <input id="relay-url" type="text" list="relay-suggestions" placeholder="wss://...">
                 <datalist id="relay-suggestions" data-relay-suggestions></datalist>
-                <button id="subscribe-relay" style="margin-right: 3rem;">connect</button>
+                <button id="subscribe-relay">connect</button>
             </div>
 
-            <div class="between-container" style="margin-right: 3rem;">
+            <div class="between-container">
                 <a id="npub-link" class="npub-link" target="_blank"></a><span id="not-logged-in">ROM</span>
             </div>
 
@@ -395,9 +395,9 @@
             <div class="flex-container">
                 <div class="flex-column" style="flex-grow: 1;">
                     <label for="hex-filter" style="margin: 0 0 -0.2rem 0; display: none;">author filter</label>
-                    <textarea id="hex-filter" rows="2" placeholder="npub1…,hex…"></textarea>
+                    <textarea id="hex-filter" style="height: 4rem;" placeholder="npub1…,hex…"></textarea>
                 </div>
-                <div class="flex-column" style="flex-grow: 0; margin-right: 3rem;">
+                <div class="flex-column" style="flex-grow: 0;">
                     <button id="apply-filter">apply</button>
                     <button id="clear-filter">clear</button>
                     <button id="load-follows" class="hidden">kind:3</button>
@@ -409,7 +409,7 @@
                     <option value="1">kind:1</option>
                     <option value="42">kind:42</option>
                 </select>
-                <select id="channel-list-selector" class="hidden" style="margin-right: 3rem;">
+                <select id="channel-list-selector" class="hidden">
                     <option value="">select</option>
                 </select>
             </div>
@@ -433,11 +433,11 @@
                 send
             </button>
 
-            <button id="show-settings" style="margin-right: 3rem;"
-                onclick="const m = document.getElementById('push-menu'); const c = document.getElementById('menu-content'); if (m.style.marginTop === '0px') { m.style.marginTop = '-13.5rem'; c.style.display = 'none'; } else { m.style.marginTop = '0px'; c.style.display = 'flex'; }">
+            <button id="show-settings"
+                onclick="const m = document.getElementById('push-menu'); const c = document.getElementById('menu-content'); if (m.style.marginTop === '0px') { m.style.marginTop = '-11.5rem'; c.style.display = 'none'; } else { m.style.marginTop = '0px'; c.style.display = 'flex'; }">
                 option
             </button>
-            <button id="hide-settings" class="hidden" style="margin-right: 3rem;">option</button>
+            <button id="hide-settings" class="hidden">option</button>
         </div>
     </div>
 
