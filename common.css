@@ -84,35 +84,12 @@ html.fg-lite body.dark-mode {
     --auth-btn-text: #7cc4ff;
 }
 
-/* ---- 4. 他の色を参照する変数と、移行中の別名 ----
+/* ---- 4. 他の色を参照する変数 ----
    :root ではなく body に書く。:root に書くと、body で差し替える
    ダークの色が反映されず、ライトの色のまま固定されるため。 */
 html.fg-lite body {
     --btn-text: var(--text);
     --liked: var(--primary);
-}
-/* 別名: 古い名前を使うコードのため。置き換えが終わったら消す */
-body {
-    --fg-bg: var(--bg);
-    --fg-surface: var(--surface);
-    --fg-text: var(--text);
-    --fg-border: var(--border);
-    --fg-muted: var(--muted);
-    --fg-primary: var(--primary);
-    --fg-panel: var(--panel);
-    --fg-accent: var(--accent);
-    --fg-auth-btn-bg: var(--auth-btn-bg);
-    --fg-auth-btn-text: var(--auth-btn-text);
-    --fg-danger-bg: var(--danger-bg);
-    --fg-danger-text: var(--danger-text);
-    --fg-button-padding: var(--btn-padding);
-    --fg-orange: #ffcc66; /* ダークでも色を変えないので固定値のまま */
-    --fg-pink: var(--pink);
-}
-/* 別名: okkake / kensaku のページCSSがボタンの高さを直接参照している */
-html.fg-page-okkake,
-html.fg-page-kensaku {
-    --fg-button-height: var(--btn-height);
 }
 
 /* ---- 5. 共通パーツ ---- */
