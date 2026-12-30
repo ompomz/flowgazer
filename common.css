@@ -101,28 +101,18 @@ body {
     --fg-primary: var(--primary);
     --fg-panel: var(--panel);
     --fg-accent: var(--accent);
-    --fg-font-size: var(--font-size);
-    --fg-font-weight: var(--font-weight);
     --fg-auth-btn-bg: var(--auth-btn-bg);
     --fg-auth-btn-text: var(--auth-btn-text);
     --fg-danger-bg: var(--danger-bg);
     --fg-danger-text: var(--danger-text);
-    --fg-button-font-size: var(--btn-font-size);
     --fg-button-padding: var(--btn-padding);
     --fg-orange: #ffcc66; /* ダークでも色を変えないので固定値のまま */
     --fg-pink: var(--pink);
 }
 /* 別名: okkake / kensaku のページCSSがボタンの高さを直接参照している */
 html.fg-page-okkake,
-html.fg-page-kensaku,
-html.fg-page-tweet {
+html.fg-page-kensaku {
     --fg-button-height: var(--btn-height);
-    --fg-button-min-width: var(--btn-min-width);
-}
-html.fg-page-index,
-html.fg-page-kit-ten,
-html.fg-page-lite {
-    --fg-button-min-width: var(--btn-min-width);
 }
 
 /* ---- 5. 共通パーツ ---- */
