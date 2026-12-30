@@ -632,9 +632,8 @@ function createSettingsUI() {
         document.body.appendChild(container);
     }
 
-    // スケスケボタン: スクロール時やホバー/フォーカス時に濃くする
-    // okkake は自前の is-visible 制御があるため触らない
-    if (page !== 'okkake.html') {
+    // スケスケボタン: スクロール時やホバー/フォーカス時に濃くする（全ページ共通）
+    {
         const floatingContainer = openSettingsBtn.closest('.floating-btn-container, .fg-floating-btn-container');
         if (floatingContainer) {
             const updateFloatingVisibility = () => {
