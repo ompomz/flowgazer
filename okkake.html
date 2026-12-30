@@ -24,8 +24,8 @@
       font-weight: 400;
       padding: 0.5rem;
       line-height: 1.3;
-      background-color: var(--fg-bg);
-      color: var(--fg-text);
+      background-color: var(--bg);
+      color: var(--text);
       font-size: 0.9rem;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
     }
@@ -41,10 +41,10 @@
     textarea {
       font-size: 0.9rem;
       padding: 0.3rem 0.5rem;
-      border: 1px solid var(--fg-border);
+      border: 1px solid var(--border);
       border-radius: 4px;
-      color: var(--fg-text);
-      background-color: var(--fg-panel);
+      color: var(--text);
+      background-color: var(--panel);
       margin: 0;
     }
 
@@ -54,11 +54,11 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      height: var(--fg-button-height);
-      padding: var(--fg-button-padding);
+      height: var(--btn-height);
+      padding: var(--btn-padding);
       border: none;
       border-radius: 999px;
-      background-color: var(--fg-accent);
+      background-color: var(--accent);
       color: #fff;
       font-size: 0.9rem;
       font-weight: 700;
@@ -69,7 +69,7 @@
     .event {
       word-break: break-all;
       padding: 0.4rem 0.25rem;
-      border-top: 1px dashed var(--fg-border);
+      border-top: 1px dashed var(--border);
     }
 
     .event.event-liked {
@@ -87,7 +87,7 @@
 
     .post-content {
       display: inline;
-      color: var(--fg-text);
+      color: var(--text);
     }
 
 
@@ -271,7 +271,7 @@
 
       <div class="button-row" style="align-items: center; justify-content: space-between; margin-top: 0.25rem;">
         <span style="padding-top: 0.5rem;"><a href="./okkake.html">okkake</a></span>
-        <button id="show-config-btn" style="min-width: 8rem; min-height: var(--fg-button-height); cursor: pointer;">リレー再指定</button>
+        <button id="show-config-btn" style="min-width: 8rem; min-height: var(--btn-height); cursor: pointer;">リレー再指定</button>
       </div>
     </div>
   </div><!-- ⬅️ ここでちゃんと settings-modal を閉じる！ -->

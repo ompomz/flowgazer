@@ -247,15 +247,15 @@ class CustomEmojiManager {
 
             /* ダークモード時：既存のCSS変数に合わせる */
             body.dark-mode #emoji-picker-modal > div {
-                background: var(--fg-panel, #1b263b) !important;
-                color: var(--fg-text, #ccc) !important;
-                border: 1px solid var(--fg-border, #444) !important;
+                background: var(--panel, #1b263b) !important;
+                color: var(--text, #ccc) !important;
+                border: 1px solid var(--border, #444) !important;
                 box-shadow: 0 4px 20px rgba(0, 0, 0, 0.6);
             }
             body.dark-mode #cusemo-manual-char {
-                background: var(--fg-bg, #132639) !important;
-                color: var(--fg-text, #ccc) !important;
-                border-color: var(--fg-border, #444) !important;
+                background: var(--bg, #132639) !important;
+                color: var(--text, #ccc) !important;
+                border-color: var(--border, #444) !important;
             }
             body.dark-mode #cusemo-manual-send {
                 color: #132639 !important; /* アクセントカラーが明るい場合の文字色調整 */

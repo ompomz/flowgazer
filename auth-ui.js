@@ -23,8 +23,8 @@ function createAuthUI() {
 
     const panel = document.createElement('div');
     panel.style.cssText = `
-        background: var(--fg-surface, #fff); padding: 1.5rem; border-radius: 8px;
-        max-width: 400px; width: 90%; color: var(--fg-text, #666); font-size: .9rem;
+        background: var(--surface, #fff); padding: 1.5rem; border-radius: 8px;
+        max-width: 400px; width: 90%; color: var(--text, #666); font-size: .9rem;
         font-family: -apple-system, BlinkMacSystemFont, sans-serif;
     `;
 
@@ -39,25 +39,25 @@ function createAuthUI() {
         <div style="display: flex; align-items: center; gap: 0.5rem; margin-top: 0.5rem;">
             <form onsubmit="return false;" style="display: flex; gap: 0.5rem; flex-grow: 1; align-items: center;">
                 <input type="text" name="username" autocomplete="username" style="display:none;">
-                <input type="password" id="nsec-input" autocomplete="current-password" placeholder="nsec1..." style="flex-grow: 1; font-size: 0.9rem; padding: 0 0.5rem; height: 2rem; border: 1px solid var(--fg-border, #ddd); border-radius: 4px; box-sizing: border-box;"> 
-                <button type="button" id="nsec-login" style="font-size: 0.8rem; font-weight: bold; padding: 0 1rem; height: 2rem; border: none; border-radius: 999px; background-color: var(--fg-auth-btn-bg, #e3f0ff); color: var(--fg-auth-btn-text, #1976c9); cursor: pointer; display: inline-flex; align-items: center; justify-content: center; white-space: nowrap;">🔑 nsec</button>
+                <input type="password" id="nsec-input" autocomplete="current-password" placeholder="nsec1..." style="flex-grow: 1; font-size: 0.9rem; padding: 0 0.5rem; height: 2rem; border: 1px solid var(--border, #ddd); border-radius: 4px; box-sizing: border-box;"> 
+                <button type="button" id="nsec-login" style="font-size: 0.8rem; font-weight: bold; padding: 0 1rem; height: 2rem; border: none; border-radius: 999px; background-color: var(--auth-btn-bg, #e3f0ff); color: var(--auth-btn-text, #1976c9); cursor: pointer; display: inline-flex; align-items: center; justify-content: center; white-space: nowrap;">🔑 nsec</button>
             </form>
         </div>
-        <small style="color: var(--fg-muted, #999); display: block; margin-bottom: 0.5rem;">書き込み可能</small>
+        <small style="color: var(--muted, #999); display: block; margin-bottom: 0.5rem;">書き込み可能</small>
 
         <div style="display: flex; align-items: center; gap: 0.5rem;">
-            <input type="text" id="npub-input" placeholder="npub1... or name@domain.com" style="flex-grow: 1; font-size: 0.9rem; padding: 0 0.5rem; height: 2rem; border: 1px solid var(--fg-border, #ddd); border-radius: 4px; box-sizing: border-box;">
-            <button type="button" id="npub-login" style="font-size: 0.8rem; font-weight: bold; padding: 0 1rem; height: 2rem; border: none; border-radius: 999px; background-color: var(--fg-auth-btn-bg, #e3f0ff); color: var(--fg-auth-btn-text, #1976c9); cursor: pointer; display: inline-flex; align-items: center; justify-content: center; white-space: nowrap;">👀 npub</button>
+            <input type="text" id="npub-input" placeholder="npub1... or name@domain.com" style="flex-grow: 1; font-size: 0.9rem; padding: 0 0.5rem; height: 2rem; border: 1px solid var(--border, #ddd); border-radius: 4px; box-sizing: border-box;">
+            <button type="button" id="npub-login" style="font-size: 0.8rem; font-weight: bold; padding: 0 1rem; height: 2rem; border: none; border-radius: 999px; background-color: var(--auth-btn-bg, #e3f0ff); color: var(--auth-btn-text, #1976c9); cursor: pointer; display: inline-flex; align-items: center; justify-content: center; white-space: nowrap;">👀 npub</button>
         </div>
-        <small style="color: var(--fg-muted, #999); display: block;">読み取り専用</small>
+        <small style="color: var(--muted, #999); display: block;">読み取り専用</small>
     </div>
 
     <div id="auth-info" style="display: none;">
         <p><span id="auth-mode" style="color: #999; font-size: 0.8rem;"></span><span> 公開鍵: <span id="auth-npub" style="font-family: monospace;"></span></span></p>
         <div id="copy-nsec-container"></div>
-        <button id="logout-btn" style="background-color: var(--fg-danger-bg, #ffebee); color: var(--fg-danger-text, #c62828); border-radius: 999px; padding: 0 1rem; height: 2rem; border: none; margin: 1rem 0 0 0; cursor: pointer; display: inline-flex; align-items: center; justify-content: center;">サインアウト</button>
+        <button id="logout-btn" style="background-color: var(--danger-bg, #ffebee); color: var(--danger-text, #c62828); border-radius: 999px; padding: 0 1rem; height: 2rem; border: none; margin: 1rem 0 0 0; cursor: pointer; display: inline-flex; align-items: center; justify-content: center;">サインアウト</button>
     </div>
-    <button id="close-auth" style="font-weight: bold; margin-top: 1rem; background-color: var(--fg-primary, #66b3ff); color: #fff; border-radius: 999px; padding: 0 1rem; height: 2rem; border: none; cursor: pointer; width: 100%; display: inline-flex; align-items: center; justify-content: center;">とじる</button>
+    <button id="close-auth" style="font-weight: bold; margin-top: 1rem; background-color: var(--primary, #66b3ff); color: #fff; border-radius: 999px; padding: 0 1rem; height: 2rem; border: none; cursor: pointer; width: 100%; display: inline-flex; align-items: center; justify-content: center;">とじる</button>
     `;
 
     overlay.appendChild(panel);
@@ -82,7 +82,7 @@ function setupAuthEvents() {
             const status = document.getElementById('auth-status');
             if (status) {
                 status.textContent = msg;
-                status.style.cssText = 'margin-bottom: 0.75rem; color: var(--fg-auth-btn-text, #1976c9); font-size: 0.85rem;';
+                status.style.cssText = 'margin-bottom: 0.75rem; color: var(--auth-btn-text, #1976c9); font-size: 0.85rem;';
             }
             document.getElementById('auth-login').style.display = 'none';
             document.getElementById('close-auth').style.display = 'none';
@@ -260,7 +260,7 @@ function updateAuthUI() {
         const mode = window.nostrAuth.readOnly ? 'ROM' : (window.nostrAuth.useNIP07 ? 'NIP-07' : 'nsec');
         const modeSpan = document.getElementById('auth-mode');
         modeSpan.textContent = mode;
-        modeSpan.style.color = window.nostrAuth.readOnly ? 'var(--fg-muted, #999)' : 'var(--fg-primary, #66b3ff)';
+        modeSpan.style.color = window.nostrAuth.readOnly ? 'var(--muted, #999)' : 'var(--primary, #66b3ff)';
 
         // 秘密鍵コピーボタンの制御
         const container = document.getElementById('copy-nsec-container');
@@ -268,7 +268,7 @@ function updateAuthUI() {
         if (window.nostrAuth.nsec && !window.nostrAuth.useNIP07) {
             const btn = document.createElement('button');
             btn.textContent = '秘密鍵をコピー';
-            btn.style.cssText = 'width: 100%; margin: 0.5rem 0 0 0; height: 2rem; padding: var(--fg-button-padding, 0.25rem 0.75rem); border-radius: 999px; border: 1px solid var(--fg-auth-btn-text, #1976c9); background: var(--fg-surface, #fff); color: var(--fg-auth-btn-text, #1976c9); cursor: pointer; font-size: 0.8rem;';
+            btn.style.cssText = 'width: 100%; margin: 0.5rem 0 0 0; height: 2rem; padding: var(--btn-padding, 0.25rem 0.75rem); border-radius: 999px; border: 1px solid var(--auth-btn-text, #1976c9); background: var(--surface, #fff); color: var(--auth-btn-text, #1976c9); cursor: pointer; font-size: 0.8rem;';
             btn.onclick = () => {
                 navigator.clipboard.writeText(window.nostrAuth.nsec);
                 alert('コピーしました！');
