@@ -2,458 +2,544 @@
 <html lang="ja">
 
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>flowgazer lite</title>
-  <style>
-    html {
-      -webkit-text-size-adjust: 100%;
-      text-size-adjust: 100%;
-    }
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>flowgazer lite</title>
+    <link rel="icon" type="image/x-icon" href="./favicon.ico">
 
+    <style>
+        /* ベーススタイル */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
 
-    * {
-      margin: 0;
-      padding: 0;
-      box-sizing: border-box;
-    }
+        html {
+            -webkit-text-size-adjust: 100%;
+            text-size-adjust: 100%;
+        }
 
-    body {
-      font-weight: 400;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Helvetica Neue", Arial, sans-serif;
-      padding: .5rem;
-      line-height: 1.3;
-      background-color: var(--fg-bg);
-      color: var(--fg-text);
-      font-size: .9rem;
-    }
+        body {
+            font-weight: 400;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Helvetica Neue", Arial, sans-serif;
+            padding: .5rem;
+            line-height: 1.3;
+            background-color: var(--fg-bg);
+            color: var(--fg-text);
+            font-size: .9rem;
+        }
 
-    .container {
-      max-width: 600px;
-      margin: 0 auto 0 .5rem;
-      padding: .5rem;
-    }
+        .container {
+            max-width: 600px;
+            margin: 0 auto 0 .5rem;
+            padding: .5rem;
+        }
 
-    a {
-      color: var(--fg-primary);
-      text-decoration: none;
-    }
+        a {
+            color: var(--fg-primary);
+            text-decoration: none;
+        }
 
-    input,
-    textarea,
-    select {
-      box-sizing: border-box;
-      vertical-align: middle;
-      text-align: start;
-      min-height: 28.5px;
-      cursor: pointer;
-      transition: border-color 0.3s, background-color 0.3s, color 0.3s;
-      background-color: var(--fg-surface);
-      font-family: inherit;
-      font-size: .9rem;
-      color: var(--fg-text);
-      border: 1px solid var(--fg-border);
-      border-radius: 4px;
-      padding: .5rem;
-      margin: 0;
-      flex-grow: 1;
-    }
+        h1 {
+            font-size: 1.1rem;
+        }
 
-    input:focus,
-    textarea:focus {
-      outline: none;
-      border-color: var(--fg-primary);
-    }
+        /* フォーム要素の共通設定 */
+        input,
+        textarea,
+        select {
+            box-sizing: border-box;
+            vertical-align: middle;
+            text-align: start;
+            min-height: 28.5px;
+            cursor: pointer;
+            transition: border-color 0.3s, background-color 0.3s, color 0.3s;
+            background-color: var(--fg-surface);
+            font-family: inherit;
+            font-size: .9rem;
+            color: var(--fg-text);
+            border: 1px solid var(--fg-border);
+            border-radius: 4px;
+            padding: .5rem;
+            margin: 0;
+            flex-grow: 1;
+        }
 
-    input[type="checkbox"] {
-      padding: 0;
-      margin: 0;
-      vertical-align: middle;
-      appearance: checkbox;
-      -webkit-appearance: checkbox;
-    }
+        input:focus,
+        textarea:focus {
+            outline: none;
+            border-color: var(--fg-primary);
+        }
 
-    textarea {
-      resize: none;
-      overflow: hidden;
-      font-weight: 400;
-      font-family: inherit;
-    }
+        input[type="checkbox"] {
+            padding: 0;
+            margin: 0;
+            vertical-align: middle;
+            appearance: checkbox;
+            -webkit-appearance: checkbox;
+            cursor: pointer;
+        }
 
-    .container button {
-      background-color: var(--fg-border);
-      font-size: .8rem;
-      font-weight: 700;
-      text-align: center;
-      color: var(--fg-text);
-      white-space: nowrap;
-      padding: 0.25rem 0.75rem;
-      margin: 0;
-      min-width: 4rem;
-      min-height: 1.75rem;
-      border: none;
-      border-radius: 999px;
-      cursor: pointer;
-    }
+        textarea {
+            resize: none;
+            overflow: hidden;
+            font-weight: 400;
+            font-family: inherit;
+        }
 
-    /* --- Layout Containers --- */
-    .flex-container {
-      display: flex;
-      align-items: center;
-      row-gap: 0.5rem;
-      column-gap: 0.25rem;
-      margin: 0;
-    }
+        /* ボタン共通 */
+        .container button {
+            background-color: var(--fg-border);
+            font-size: .8rem;
+            font-weight: 700;
+            text-align: center;
+            color: var(--fg-text);
+            white-space: nowrap;
+            padding: 0.25rem 0.75rem;
+            margin: 0;
+            min-width: 4rem;
+            min-height: 1.75rem;
+            border: none;
+            border-radius: 999px;
+            cursor: pointer;
+        }
 
-    .flex-wrap {
-      flex-wrap: wrap;
-    }
+        .full-width {
+            width: 100%;
+        }
 
-    .flex-column {
-      display: flex;
-      flex-direction: column;
-      gap: .25rem;
-    }
+        /* レイアウト用共通クラス */
+        .flex-container {
+            display: flex;
+            align-items: center;
+            row-gap: 0.5rem;
+            column-gap: 0.25rem;
+            margin: 0;
+        }
 
-    .between-container {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin: 0;
-    }
+        .flex-column {
+            display: flex;
+            flex-direction: column;
+            gap: 0.25rem;
+        }
 
-    /* --- Specific Elements --- */
-    #new-post-content {
-      height: 2.25rem;
-      margin-left: -0.25rem;
-    }
+        .flex-wrap {
+            flex-wrap: wrap;
+        }
 
-    /* push-menu の見えている行（kit-ten の margin-top: 0.25rem 相当） */
-    #push-menu>.flex-container {
-      margin-top: 0.25rem;
-    }
+        .between-container {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin: 0;
+        }
 
-    #npub-link {
-      display: none;
-    }
+        /* チェックボックス行専用のスタイル */
+        .settings-checkbox-row {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 0.25rem;
+            margin: 0;
+        }
 
-    #kind-7-content-input {
-      height: 1.5rem;
-      text-align: center;
-      padding: 0;
-    }
+        .settings-checkbox-row input {
+            flex-grow: 0 !important;
+            width: auto;
+            margin: 0;
+        }
 
-    /* --- Post & Footer Area --- */
-    form[onsubmit*="false"] {
-      display: inline;
-    }
+        .settings-checkbox-row label {
+            display: inline-flex;
+            align-items: center;
+            cursor: pointer;
+            white-space: nowrap;
+            margin-left: 0.5rem;
+            font-size: 0.85rem;
+        }
 
-    #temp-nsec-input {
-      display: none;
-      max-width: 3.5rem;
-      margin-right: 0.25rem;
-      height: 2.25rem;
-    }
+        .settings-checkbox-row .no-margin-left {
+            margin-left: 0 !important;
+        }
 
-    .viewongithub {
-      margin-top: 0.5rem;
-      text-align: center;
-      padding-bottom: 3rem;
-    }
+        /* 個別要素 */
+        #new-post-content {
+            max-width: 24.625rem;
+            height: 2.25rem;
+            margin-left: -0.25rem;
+        }
 
-    /* --- Components --- */
-    .full-width {
-      width: 100%;
-    }
+        #push-menu>.flex-container {
+            margin-top: 0.25rem;
+        }
 
-    #tab-buttons {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-    }
+        #npub-link {
+            display: none;
+        }
 
-    #tab-buttons .tab-button {
-      flex: 1;
-      min-width: 0;
-      background: var(--fg-border);
-      color: var(--text-soft);
-      border-radius:0;
-    }
+        #kind-7-content-input {
+            width: 2.2rem;
+            height: 1.5rem;
+            text-align: center;
+            padding: 0;
+        }
 
-    #tab-buttons .tab-button.active {
-      background: var(--fg-primary);
-      color: #fff;
-    }
+        form[onsubmit*="false"] {
+            display: inline;
+        }
 
-    #load-more {
-      background: var(--fg-primary);
-      color: #fff;
-      width: 100%;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
+        #temp-nsec-input {
+            display: none;
+            max-width: 3.5rem;
+            margin-right: 0.25rem;
+            height: 2.25rem;
+        }
 
-    /* --- Utility --- */
-    .hidden {
-      display: none;
-    }
+        /* ehagaki モーダル関連 */
+        #open-ehagaki-modal {
+            position: fixed;
+            top: 0.5rem;
+            right: 0.5rem;
+            width: 3.5rem;
+            height: 3.5rem;
+            border-radius: 50%;
+            background-color: hsla(207, 90%, 54%, 0.3);
+            background-image: url('https://raw.githubusercontent.com/Lokuyow/ehagaki/main/public/ehagaki_icon.svg');
+            background-size: 60%;
+            background-repeat: no-repeat;
+            background-position: center;
+            border: none;
+            cursor: pointer;
+            z-index: 999;
+            transition: transform 0.2s;
+        }
 
-    /* --- Timeline Event Styles --- */
-    ul {
-      list-style: none;
-      padding: 0;
-      margin: .25rem 0;
-    }
+        #open-ehagaki-modal:hover {
+            transform: scale(1.1);
+        }
 
-    li.event {
-      word-break: break-all;
-      padding: .5rem .25rem;
-      border-top: 1px dashed var(--fg-border);
-    }
+        /* タイムライン・表示制御 */
+        ul {
+            list-style: none;
+            padding: 0;
+            margin: .25rem 0;
+        }
 
-    .post-content {
-      display: inline
-    }
+        li.event {
+            word-break: break-all;
+            padding: .5rem .25rem;
+            border-top: 1px dashed var(--fg-border);
+        }
 
-    #timeline.pre-wrap-enabled .post-content {
-      white-space: pre-wrap;
-    }
+        .event-liked {
+            border-right-color: var(--fg-primary);
+        }
 
-    .event-liked {
-      border-right-color: var(--fg-primary);
-    }
+        .npub-link,
+        .nostr-ref,
+        .pubkey-ref {
+            color: var(--fg-primary);
+            text-decoration: none;
+        }
 
-    .npub-link,
-    .nostr-ref,
-    .pubkey-ref {
-      color: var(--fg-primary);
-    }
+        a.pubkey-ref {
+            color: var(--fg-primary) !important;
+        }
 
-    .custom-emoji {
-      height: 1.2rem;
-      vertical-align: bottom;
-    }
+        .custom-emoji {
+            height: 1.2rem;
+            vertical-align: bottom;
+        }
 
-    @media (max-width: 768px) {
-      .container {
-        max-width: 100%;
-        padding: 0.5rem 0.5rem 0.5rem 0.25rem;
-        margin: 0;
-      }
-    }
+        .post-content {
+            display: inline;
+        }
 
-    @media (max-width: 400px) {
-      .container button {
-        font-size: 0.7rem !important;
-      }
-    }
+        #timeline .post-content {
+            white-space: normal;
+        }
 
-    a.pubkey-ref {
-      color: var(--fg-primary) !important;
-    }
+        #timeline.pre-wrap-enabled .post-content {
+            white-space: pre-wrap;
+        }
 
-    /* eHagaki モーダル関連 */
-    #open-ehagaki-modal {
-      position: fixed;
-      top: 0.5rem;
-      right: 0.5rem;
-      width: 3.5rem;
-      height: 3.5rem;
-      border-radius: 50%;
-      background-color: hsla(207, 90%, 54%, 0.3);
-      background-image: url('https://raw.githubusercontent.com/Lokuyow/ehagaki/main/public/ehagaki_icon.svg');
-      background-size: 60%;
-      background-repeat: no-repeat;
-      background-position: center;
-      border: none;
-      cursor: pointer;
-      z-index: 999;
-      transition: transform 0.2s;
-    }
+        .hidden-section,
+        .hidden {
+            display: none;
+        }
 
-    #open-ehagaki-modal:hover {
-      transform: scale(1.1);
-    }
+        #tab-buttons {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.25rem;
+            align-items: center;
+            padding-bottom: 0.25rem;
+        }
 
-  </style>
+        #tab-buttons .tab-button {
+            color: var(--text-soft);
+        }
+
+        #tab-buttons .tab-button.active {
+            background: var(--fg-primary);
+            color: #fff;
+        }
+
+        #load-more {
+            background: var(--fg-primary);
+            color: #fff;
+            border: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+        }
+
+        /* アニメーション */
+        #load-more.loading::before {
+            content: "";
+            width: 0.9rem;
+            height: 0.9rem;
+            background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ffffff' stroke-width='3' stroke-linecap='round'><path d='M12 2a10 10 0 1 1-10 10' /></svg>");
+            background-size: contain;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        /* フッター・レスポンシブ */
+        .viewongithub {
+            margin-top: 0.5rem;
+            text-align: center;
+            padding-bottom: 3rem;
+        }
+
+        .viewongithub a {
+            color: var(--fg-primary) !important;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                max-width: 100%;
+                padding: 0.5rem 0.25rem;
+                margin: 0;
+            }
+        }
+
+        @media (max-width: 400px) {
+            .container button {
+                font-size: 0.7rem !important;
+            }
+        }
+        /* lite固有のタブ表示（均等幅・角なし） */
+        html.fg-lite #tab-buttons {
+            gap: 0;
+            padding-bottom: 0;
+        }
+
+        html.fg-lite #tab-buttons .tab-button {
+            flex: 1;
+            min-width: 0;
+            border-radius: 0;
+        }
+    </style>
+    <link rel="stylesheet" href="./common.css">
 </head>
 
 <body>
-  <button id="open-ehagaki-modal" class="hidden"></button>
+    <button id="open-ehagaki-modal" class="hidden"></button>
 
+    <div id="push-menu" class="container" data-closed-margin="-13.5rem"
+        style="height: 16rem; padding-bottom: 0; margin-top: -13.5rem; background-color: var(--fg-bg); transition: margin-top 0.4s ease; display: flex; flex-direction: column; justify-content: flex-end;">
 
+        <div id="menu-content" class="flex-column" style="display: none;">
+            <div class="flex-container">
+                <button onclick="showAuthUI()">🔑</button>
+                <input id="relay-url" type="text" list="relay-suggestions" placeholder="wss://...">
+                <datalist id="relay-suggestions" data-relay-suggestions></datalist>
+                <button id="subscribe-relay" style="margin-right: 3rem;">connect</button>
+            </div>
 
+            <div class="between-container" style="margin-right: 3rem;">
+                <a id="npub-link" class="npub-link" target="_blank"></a><span id="not-logged-in">ROM</span>
+            </div>
 
-  <div id="push-menu" class="container" data-closed-margin="-11rem"
-    style="height: 13.5rem; padding-bottom: 0; margin-top: -11rem; background-color: var(--fg-bg); transition: margin-top 0.4s ease; display: flex; flex-direction: column; justify-content: flex-end;">
+            <div class="settings-checkbox-row">
+                <label for="pre-wrap-toggle" class="no-margin-left">line break</label>
+                <input type="checkbox" id="pre-wrap-toggle">
 
-    <div id="menu-content" class="flex-column" style="display: none;">
-      <div class="flex-container">
-        <button onclick="showAuthUI()">🔑</button>
-        <input id="relay-url" type="text" list="relay-suggestions">
-        <datalist id="relay-suggestions" data-relay-suggestions></datalist>
-        <button id="subscribe-relay">connect</button>
-      </div>
+                <label for="auto-update-toggle" style="display: none;">autoload</label>
+                <input type="checkbox" id="auto-update-toggle" checked class="hidden">
 
-      <div class="between-container">
-        <a id="npub-link" class="npub-link" target="_blank"></a><span id="not-logged-in">ROM</span>
-      </div>
+                <label for="filter-flowgazer-only" style="display: none;">flowgazerしぼりこみ</label>
+                <input type="checkbox" id="filter-flowgazer-only" class="hidden">
 
-      <div>
-        <label for="pre-wrap-toggle">line break</label>
-        <input type="checkbox" id="pre-wrap-toggle">
+                <label for="toggle-kind42">view kind:42</label>
+                <input type="checkbox" id="toggle-kind42">
 
-        <label for="auto-update-toggle" style="display: none;">autoload</label>
-        <input type="checkbox" id="auto-update-toggle" checked class="hidden">
+                <label for="kind-7-fixed-toggle">kind:7 fixed</label>
+                <input type="checkbox" id="kind-7-fixed-toggle" checked>
 
-        <label for="filter-flowgazer-only" style="display: none;">via flowgazer しぼりこみ</label>
-        <input type="checkbox" id="filter-flowgazer-only" class="hidden">
+                <span id="kind-7-content-wrapper">
+                    <label for="kind-7-content-input">kind:7 content</label>
+                    <input id="kind-7-content-input" type="text" maxlength="10" value="⭐">
+                </span>
+            </div>
 
-        <label for="toggle-kind42">view kind:42</label>
-        <input type="checkbox" id="toggle-kind42">
+            <div class="flex-container">
+                <div class="flex-column" style="flex-grow: 1;">
+                    <label for="hex-filter" style="margin: 0 0 -0.2rem 0;">author filter</label>
+                    <textarea id="hex-filter" rows="2" placeholder="npub1…,hex…"></textarea>
+                </div>
+                <div class="flex-column" style="flex-grow: 0; margin-right: 3rem;">
+                    <button id="apply-filter">apply</button>
+                    <button id="clear-filter">clear</button>
+                    <button id="load-follows" class="hidden">kind:3</button>
+                </div>
+            </div>
 
-        <label for="kind-7-fixed-toggle">kind:7 fixed</label>
-        <input type="checkbox" id="kind-7-fixed-toggle" checked>
-
-        <span id="kind-7-content-wrapper">
-          <label for="kind-7-content-input">kind:7 content</label>
-          <input id="kind-7-content-input" type="text" maxlength="10" value="⭐">
-        </span>
-      </div>
-
-      <div class="flex-container">
-        <div class="flex-column" style="flex-grow: 1;">
-          <label for="hex-filter" style="display: none; margin: 0 0 -0.2rem 0;">author filter</label>
-          <textarea id="hex-filter" rows="2" placeholder="(npub1…,hex…)"></textarea>
+            <div class="flex-container" style="overflow: hidden;">
+                <select id="post-kind-selector" style="max-width: 13rem;">
+                    <option value="1">kind:1</option>
+                    <option value="42">kind:42</option>
+                </select>
+                <select id="channel-list-selector" class="hidden" style="margin-right: 3rem;">
+                    <option value="">select</option>
+                </select>
+            </div>
         </div>
-        <div class="flex-column" style="flex-grow: 0;">
-          <button id="apply-filter">apply</button>
-          <button id="clear-filter">clear</button>
-          <button id="load-follows" class="hidden">kind:3</button>
+
+        <div class="flex-container" style="margin-top: 0.25rem;">
+            <input type="text" name="username" autocomplete="username" class="hidden">
+            <form onsubmit="return false;">
+                <input type="password" id="temp-nsec-input" autocomplete="nsec" placeholder="nsec">
+            </form>
+
+            <textarea id="new-post-content" rows="1" placeholder=""
+                style="max-width: 24.625rem; height: 2.25rem;"></textarea>
+
+            <!-- URLクリーナーボタン -->
+            <button id="clean-url-action" style="display: none;">
+                cut
+            </button>
+
+            <button id="send-new-post">
+                send
+            </button>
+
+            <button id="show-settings" style="margin-right: 3rem;"
+                onclick="const m = document.getElementById('push-menu'); const c = document.getElementById('menu-content'); if (m.style.marginTop === '0px') { m.style.marginTop = '-13.5rem'; c.style.display = 'none'; } else { m.style.marginTop = '0px'; c.style.display = 'flex'; }">
+                option
+            </button>
+            <button id="hide-settings" class="hidden" style="margin-right: 3rem;">option</button>
         </div>
-      </div>
-
-      <div class="flex-container" style="overflow: hidden; flex-grow: 1;">
-        <select id="post-kind-selector" style="max-width: 9.5rem;">
-          <option value="1">kind:1</option>
-          <option value="42">kind:42</option>
-        </select>
-        <select id="channel-list-selector" class="hidden" style="margin-right: 2rem;">
-          <option value="">select</option>
-        </select>
-      </div>
     </div>
 
-    <div class="flex-container">
-      <input type="text" name="username" autocomplete="username" class="hidden">
-      <form onsubmit="return false;">
-        <input type="password" id="temp-nsec-input" autocomplete="nsec" placeholder="nsec">
-      </form>
-      <textarea id="new-post-content" placeholder=""></textarea>
-      <button id="send-new-post">send</button>
-      <button id="show-settings">option</button>
-      <button id="hide-settings" class="hidden">option</button>
-    </div>
-  </div>
-
-  <div class="container">
-    <div id="tab-buttons">
-      <button id="tab-global" class="tab-button active">global</button>
-      <button id="tab-following" class="tab-button">kind:3</button>
-      <button id="tab-channel" class="tab-button hidden">channel</button>
-      <button id="tab-myposts" class="tab-button">me</button>
-      <button id="tab-likes" class="tab-button">befaved</button>
+    <!-- URLプレビュー -->
+    <div id="clean-url-result" style="display: none; margin-top: 0.25rem;">
+        <a style="color: var(--link); padding-left: 0.5rem;" id="clean-url-preview-link" href="#" target="_blank"
+            rel="noopener noreferrer"></a>
     </div>
 
-    <ul id="timeline"></ul>
+    <div class="container">
+        <div id="tab-buttons">
+            <button id="tab-global" class="tab-button active">global</button>
+            <button id="tab-following" class="tab-button">kind:3</button>
+            <button id="tab-channel" class="tab-button hidden">channel</button>
+            <button id="tab-myposts" class="tab-button">me</button>
+            <button id="tab-likes" class="tab-button">befaved</button>
+        </div>
 
-    <button id="load-more" class="full-width">loadmore</button>
+        <ul id="timeline"></ul>
+        <button id="load-more" class="full-width">loadmore</button>
 
-    <p class="viewongithub"><a href="https://github.com/ompomz/flowgazer">view on github</a></p>
+        <p class="viewongithub"><a href="https://github.com/ompomz/flowgazer">view on github</a></p>
+    </div>
 
-  </div>
+    <!--
+    Based on motherfucking-nostr-client by かすてらふぃ（jiftechnify）
+    Some parts generated or modified with AI assistance
+    Uses nostr-tools (MIT License)
+    Licensed under WTFPL
+    -->
 
-  <!-- 
-  Based on motherfucking-nostr-client by かすてらふぃ（jiftechnify）
-  Some parts generated or modified with AI assistance  
-  Uses nostr-tools (MIT License)
-  Licensed under WTFPL
-  -->
+    <!-- 既存JS -->
+    <script src="https://unpkg.com/nostr-tools@2.17.0/lib/nostr.bundle.js"></script>
+    <script src="./utility.js"></script>
+    <script src="./event-bus.js"></script>
+    <script src="./auth.js"></script>
+    <script src="./auth-ui.js"></script>
 
-  <!-- 既存JS -->
-  <script src="https://unpkg.com/nostr-tools@2.17.0/lib/nostr.bundle.js"></script>
-  <script src="./utility.js"></script>
-  <script src="./event-bus.js"></script>
-  <script src="./auth.js"></script>
-  <script src="./auth-ui.js"></script>
+    <script src="./cusemo.js"></script>
+    <script src="./ehagaki-manager.js"></script>
+    <script src="./action-menu.js"></script>
 
-  <script src="./cusemo.js"></script>
-  <script src="./ehagaki-manager.js"></script>
-  <script src="./action-menu.js"></script>
+    <!-- 共有版 -->
+    <script src="./relay-manager.js"></script>
+    <script src="./list-manager.js"></script>
+    <script src="./data-store.js"></script>
+    <script src="./view-state.js"></script>
+    <script src="./profile-fetcher.js"></script>
+    <script src="./reference-fetcher.js"></script>
+    <script src="./timeline.js"></script>
+    <script src="./app.js"></script>
 
-  <!-- 共有版 -->
-  <script src="./relay-manager.js"></script>
-  <script src="./list-manager.js"></script>
-  <script src="./data-store.js"></script>
-  <script src="./view-state.js"></script>
-  <script src="./profile-fetcher.js"></script>
-  <script src="./reference-fetcher.js"></script>
-  <script src="./timeline.js"></script>
-  <script src="./app.js"></script>
+    <script>
+        // 初期化確認
+        console.log('✅ スクリプト読み込み完了');
+        console.log('Components:', {
+            dataStore: typeof window.dataStore,
+            viewState: typeof window.viewState,
+            app: typeof window.app
+        });
 
-  <script>
-    // 初期化確認（詳細版を維持）
-    console.log('✅ スクリプト読み込み完了');
-    console.log('Components:', {
-      dataStore: typeof window.dataStore,
-      viewState: typeof window.viewState,
-      app: typeof window.app
-    });
+        document.addEventListener('DOMContentLoaded', async () => {
+            if (!window.dataStore || !window.viewState) {
+                console.error('❌ 初期化エラー');
+                alert('初期化エラー: ページを再読み込みしてください');
+                return;
+            }
 
-    document.addEventListener('DOMContentLoaded', async () => {
-      // インスタンスの存在確認
-      if (!window.dataStore || !window.viewState) {
-        console.error('❌ 初期化エラー');
-        alert('初期化エラー: ページを再読み込みしてください');
-        return;
-      }
+            window.timeline = new Timeline(document.getElementById('timeline'));
+            await window.app.init();
 
-      // タイムラインインスタンス作成
-      window.timeline = new Timeline(document.getElementById('timeline'));
+            // eHagakiモーダルの開閉ボタン配線は ehagaki-manager.js の init() に委譲する。
+            // ehagaki-manager.js を読み込まないページでも
+            // 安全に動くよう、呼び出し側は必ずオプショナルチェイニングを使うこと。
+            window.ehagakiManager?.init?.();
 
-      // タブ表示は kit-ten.html と同じく共有版 app.js の updateTabVisibility() に任せる
-      // （未サインイン時は #tab-buttons 全体を非表示、サインインで表示）。
-      // 以前は lite 独自に上書きして ROM でもタブを表示していたが、kit-ten に合わせた。
+            // --- 安全なイベントリスナー登録用のヘルパー関数 ---
+            const addEvent = (id, event, handler) => {
+                const el = document.getElementById(id);
+                if (el) el.addEventListener(event, handler);
+            };
 
-      // アプリ初期化
-      await window.app.init();
-      window.ehagakiManager?.init?.();
+            // フォロー読み込み
+            addEvent('load-follows', 'click', () => {
+                if (!window.nostrAuth.isLoggedIn()) {
+                    alert('鍵の入力が必要です');
+                    if (typeof showAuthUI === 'function') showAuthUI();
+                    return;
+                }
+                const pubkeys = Array.from(window.dataStore.followingPubkeys);
+                if (pubkeys.length === 0) {
+                    alert('フォローリストが取得できていません');
+                    return;
+                }
+                const inputEl = document.getElementById('hex-filter');
+                if (inputEl) inputEl.value = pubkeys.join('\n');
+                alert(`${pubkeys.length}人のフォローを読み込みました`);
+            });
+        });
+    </script>
 
-      // --- 安全なイベントリスナー登録用のヘルパー関数 ---
-      const addEvent = (id, event, handler) => {
-        const el = document.getElementById(id);
-        if (el) el.addEventListener(event, handler);
-      };
+    <script src="./url-cleaner.js"></script>
 
-      // フォロー読み込み（lite.html独自機能。共有版app.jsには存在しない）
-      addEvent('load-follows', 'click', () => {
-        if (!window.nostrAuth.isLoggedIn()) {
-          alert('鍵の入力が必要です');
-          if (typeof showAuthUI === 'function') showAuthUI();
-          return;
-        }
-        const pubkeys = Array.from(window.dataStore.followingPubkeys);
-        if (pubkeys.length === 0) {
-          alert('フォローリストが取得できていません');
-          return;
-        }
-        const inputEl = document.getElementById('hex-filter');
-        if (inputEl) inputEl.value = pubkeys.join('\n');
-        alert(`${pubkeys.length}人のフォローを読み込みました`);
-      });
-    });
-  </script>
 </body>
 
 </html>

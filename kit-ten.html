@@ -54,7 +54,7 @@
             text-align: start;
             min-height: 28.5px;
             cursor: pointer;
-            transition: background-color 0.3s, color 0.3s;
+            transition: border-color 0.3s, background-color 0.3s, color 0.3s;
             background-color: var(--fg-surface);
             font-family: inherit;
             font-size: .9rem;
@@ -66,13 +66,26 @@
             flex-grow: 1;
         }
 
+        input:focus,
+        textarea:focus {
+            outline: none;
+            border-color: var(--link);
+        }
+
         input[type="checkbox"] {
+            padding: 0;
+            margin: 0;
             vertical-align: middle;
+            appearance: checkbox;
+            -webkit-appearance: checkbox;
             cursor: pointer;
         }
 
         textarea {
             resize: none;
+            overflow: hidden;
+            font-weight: 400;
+            font-family: inherit;
         }
 
         /* ボタン共通 */
@@ -115,6 +128,13 @@
             flex-wrap: wrap;
         }
 
+        .between-container {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin: 0;
+        }
+
         /* チェックボックス行専用のスタイル */
         .settings-checkbox-row {
             display: flex;
@@ -143,6 +163,21 @@
             margin-left: 0 !important;
         }
 
+        /* 個別要素 */
+        #new-post-content {
+            max-width: 24.625rem;
+            height: 2.25rem;
+            margin-left: -0.25rem;
+        }
+
+        #push-menu > .flex-container {
+            margin-top: 0.25rem;
+        }
+
+        #npub-link {
+            display: none;
+        }
+
         #kind-7-content-input {
             width: 2.2rem;
             height: 1.5rem;
@@ -150,8 +185,18 @@
             padding: 0;
         }
 
+        form[onsubmit*="false"] {
+            display: inline;
+        }
+
+        #temp-nsec-input {
+            display: none;
+            max-width: 3.5rem;
+            margin-right: 0.25rem;
+            height: 2.25rem;
+        }
+
         /* ehagaki モーダル関連 */
-        /* ボタン: open-ehagaki-modal */
         #open-ehagaki-modal {
             position: fixed;
             top: 0.5rem;
@@ -196,6 +241,10 @@
         .pubkey-ref {
             color: var(--link);
             text-decoration: none;
+        }
+
+        a.pubkey-ref {
+            color: var(--link) !important;
         }
 
         .custom-emoji {
@@ -244,7 +293,8 @@
         #send-new-post,
         #subscribe-relay,
         #apply-filter,
-        #clear-filter {
+        #clear-filter,
+        #load-follows {
             background-color: var(--fg-orange);
         }
 
@@ -278,20 +328,24 @@
         @media (max-width: 768px) {
             .container {
                 max-width: 100%;
-                padding: 0.5rem 0.5rem 0.5rem 0.25rem;
+                padding: 0.5rem 0.25rem;
                 margin: 0;
             }
         }
 
+        @media (max-width: 400px) {
+            .container button {
+                font-size: 0.7rem !important;
+            }
+        }
     </style>
+<link rel="stylesheet" href="./common.css">
 </head>
 
 <body>
     <button id="open-ehagaki-modal"></button>
 
-
-
-    <div id="push-menu" class="container"
+    <div id="push-menu" class="container" data-closed-margin="-13.5rem"
         style="height: 16rem; padding-bottom: 0; margin-top: -13.5rem; background-color: var(--fg-bg); transition: margin-top 0.4s ease; display: flex; flex-direction: column; justify-content: flex-end;">
 
         <div id="menu-content" class="flex-column" style="display: none;">
@@ -300,6 +354,10 @@
                 <input id="relay-url" type="text" list="relay-suggestions" placeholder="wss://...">
                 <datalist id="relay-suggestions" data-relay-suggestions></datalist>
                 <button id="subscribe-relay" style="margin-right: 3rem;">接続</button>
+            </div>
+
+            <div class="between-container" style="margin-right: 3rem;">
+                <a id="npub-link" class="npub-link" target="_blank"></a><span id="not-logged-in">見るだけモード</span>
             </div>
 
             <div class="settings-checkbox-row">
@@ -332,6 +390,7 @@
                 <div class="flex-column" style="flex-grow: 0; margin-right: 3rem;">
                     <button id="apply-filter">適用</button>
                     <button id="clear-filter">クリア</button>
+                    <button id="load-follows" class="hidden">フォロー読込</button>
                 </div>
             </div>
 
@@ -347,6 +406,10 @@
         </div>
 
         <div class="flex-container" style="margin-top: 0.25rem;">
+            <input type="text" name="username" autocomplete="username" class="hidden">
+            <form onsubmit="return false;">
+                <input type="password" id="temp-nsec-input" autocomplete="nsec" placeholder="nsec">
+            </form>
 
             <textarea id="new-post-content" rows="1" placeholder="いまなにしてる？" style="max-width: 24.625rem; height: 2.25rem;"></textarea>
 
@@ -359,11 +422,11 @@
                 投稿
             </button>
 
-            <button style="margin-right: 3rem;"
+            <button id="show-settings" style="margin-right: 3rem;"
                 onclick="const m = document.getElementById('push-menu'); const c = document.getElementById('menu-content'); if (m.style.marginTop === '0px') { m.style.marginTop = '-13.5rem'; c.style.display = 'none'; } else { m.style.marginTop = '0px'; c.style.display = 'flex'; }">
                 設定
             </button>
-
+            <button id="hide-settings" class="hidden" style="margin-right: 3rem;">設定</button>
         </div>
     </div>
 
@@ -383,28 +446,14 @@
         </div>
 
         <ul id="timeline"></ul>
-        <button id="load-more">もっと見る</button>
+        <button id="load-more" class="full-width">もっと見る</button>
 
         <p class="viewongithub"><a href="https://github.com/ompomz/flowgazer">view on github</a></p>
     </div>
 
-    <div class="hidden-section">
-        <a href="https://github.com/ompomz/flowgazer/">
-            <h1>flowgazer</h1>
-        </a>
-        <p>タイムラインを見たり、投稿したり、ふぁぼったりできるよ。</p>
-        <button id="show-settings">詳細設定をひらく</button>
-        <button id="hide-settings" class="hidden">詳細設定をとじる</button>
-    </div>
-    <div id="advanced-settings" style="width: 100%;" class="hidden">
-        <div style="display: inline;"><a id="npub-link" class="npub-link" target="_blank"></a>
-            <span id="not-logged-in"> 見るだけモード</span>
-        </div>
-    </div>
-
-    <!-- 
+    <!--
     Based on motherfucking-nostr-client by かすてらふぃ（jiftechnify）
-    Some parts generated or modified with AI assistance  
+    Some parts generated or modified with AI assistance
     Uses nostr-tools (MIT License)
     Licensed under WTFPL
     -->
@@ -431,10 +480,18 @@
     <script src="./app.js"></script>
 
     <script>
-        // --- メイン初期化処理 ---
+        // 初期化確認
+        console.log('✅ スクリプト読み込み完了');
+        console.log('Components:', {
+            dataStore: typeof window.dataStore,
+            viewState: typeof window.viewState,
+            app: typeof window.app
+        });
+
         document.addEventListener('DOMContentLoaded', async () => {
             if (!window.dataStore || !window.viewState) {
                 console.error('❌ 初期化エラー');
+                alert('初期化エラー: ページを再読み込みしてください');
                 return;
             }
 
@@ -445,6 +502,29 @@
             // ehagaki-manager.js を読み込まないページでも
             // 安全に動くよう、呼び出し側は必ずオプショナルチェイニングを使うこと。
             window.ehagakiManager?.init?.();
+
+            // --- 安全なイベントリスナー登録用のヘルパー関数 ---
+            const addEvent = (id, event, handler) => {
+                const el = document.getElementById(id);
+                if (el) el.addEventListener(event, handler);
+            };
+
+            // フォロー読み込み
+            addEvent('load-follows', 'click', () => {
+                if (!window.nostrAuth.isLoggedIn()) {
+                    alert('鍵の入力が必要です');
+                    if (typeof showAuthUI === 'function') showAuthUI();
+                    return;
+                }
+                const pubkeys = Array.from(window.dataStore.followingPubkeys);
+                if (pubkeys.length === 0) {
+                    alert('フォローリストが取得できていません');
+                    return;
+                }
+                const inputEl = document.getElementById('hex-filter');
+                if (inputEl) inputEl.value = pubkeys.join('\n');
+                alert(`${pubkeys.length}人のフォローを読み込みました`);
+            });
         });
     </script>
 
