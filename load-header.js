@@ -1,6 +1,6 @@
 // ヘッダー（旧 header.html）をこのファイル内に持ち、fetchなしで生成する
 const headerHtml = `<style>
-body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji"; line-height: 1.3; font-weight: normal; background-color: #f7f7f7; color: #666; min-height: 100vh; }
+body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji"; line-height: 1.3; font-weight: normal; background-color: var(--bg, #f7f7f7); color: var(--text, #666); min-height: 100vh; }
 .site-title { font-size: 1.25rem; color: #666; text-decoration: none; line-height: 1; position: fixed; top: 1rem; left: 1rem; z-index: 1000; }
 .hamburger-button { background-color: rgba(0, 121, 107, 0.5); border: none; cursor: pointer; position: fixed; top: 1rem; right: 0.5rem; z-index: 1001; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 0px; width: 33px; height: 33px; border-radius: 50%; min-width: 33px; max-width: 33px; min-height: 33px; max-height: 33px; }
 .hamburger-line { width: 17px; height: 6px; transform: scaleY(0.5); transform-origin: center; background-color: #e0f2f1; transition: transform 0.3s ease, opacity 0.3s ease; }

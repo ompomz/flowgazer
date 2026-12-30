@@ -20,11 +20,11 @@
         select {
             font-size: .9rem;
             font-family: inherit;
-            color: var(--fg-text);
-            background-color: var(--fg-surface);
+            color: var(--text);
+            background-color: var(--surface);
             transition: background-color 0.3s, color 0.3s;
             padding: .5rem;
-            border: 1px solid var(--fg-border);
+            border: 1px solid var(--border);
             border-radius: 4px;
             cursor: pointer;
         }
@@ -121,18 +121,18 @@
 
         /* 各種カラーバリエーション */
         #generate-trial-keypair-original {
-            background-color: var(--fg-pink);
+            background-color: var(--pink);
         }
 
         #send-new-post {
-            background-color: var(--fg-orange);
+            background-color: var(--orange);
             margin: 0;
         }
 
         #subscribe-relay,
         #apply-filter,
         #clear-filter {
-            background-color: var(--fg-orange);
+            background-color: var(--orange);
             text-align: center;
             padding: 4px 0;
             max-width: 4rem;
@@ -156,8 +156,8 @@
         /* チュートリアル */
         #open-tutorial-btn {
             font-size: 1rem;
-            color: var(--fg-auth-btn-text);
-            background-color: var(--fg-auth-btn-bg);
+            color: var(--auth-btn-text);
+            background-color: var(--auth-btn-bg);
             padding: 0.25rem 2rem;
             margin: 0 0 0.5rem 0;
             border: none;
@@ -168,7 +168,7 @@
         }
 
         #open-tutorial-btn:hover {
-            background-color: var(--fg-auth-btn-bg);
+            background-color: var(--auth-btn-bg);
         }
 
         #tutorial-overlay {
@@ -228,7 +228,7 @@
             font-size: 1rem;
             font-weight: 700;
             color: #fff;
-            background-color: var(--fg-primary);
+            background-color: var(--primary);
             border: none;
             border-radius: 50%;
             cursor: pointer;
@@ -241,7 +241,7 @@
             font-size: .9rem;
             font-weight: 700;
             color: #fff;
-            background-color: var(--fg-primary);
+            background-color: var(--primary);
             padding: .25rem .5rem;
             border-radius: 999px;
             cursor: pointer;
@@ -255,7 +255,7 @@
         .dot {
             height: 1rem;
             width: 1rem;
-            background-color: var(--fg-auth-btn-bg);
+            background-color: var(--auth-btn-bg);
             border-radius: 50%;
             display: inline-block;
             margin: 0 5px;
@@ -263,13 +263,13 @@
         }
 
         .dot.active {
-            background-color: var(--fg-primary);
+            background-color: var(--primary);
         }
 
 
         body.dark-mode #tutorial-overlay { background-color: rgba(19, 38, 57, .55); }
-        body.dark-mode #tutorial-modal { background-color: rgba(27, 38, 59, .92); color: var(--fg-text); }
-        body.dark-mode #open-tutorial-btn { color: var(--fg-auth-btn-text); background-color: var(--fg-auth-btn-bg); }
+        body.dark-mode #tutorial-modal { background-color: rgba(27, 38, 59, .92); color: var(--text); }
+        body.dark-mode #open-tutorial-btn { color: var(--auth-btn-text); background-color: var(--auth-btn-bg); }
     </style>
     <link rel="stylesheet" href="./style.css">
 </head>

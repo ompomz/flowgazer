@@ -885,7 +885,7 @@ class Timeline {
         div.style.cssText = `
             margin: 0.5rem 0;
             padding: 0.5rem;
-            background-color: var(--fg-bg, #f7f7f7);
+            background-color: var(--bg, #f7f7f7);
             border-left: 3px solid #65A4D4;
             font-size: 0.85rem;
         `;
@@ -894,7 +894,7 @@ class Timeline {
 
         if (originalEvent) {
             const author = document.createElement('span');
-            author.style.cssText = 'font-weight: bold; color: var(--fg-primary);';
+            author.style.cssText = 'font-weight: bold; color: var(--primary);';
             author.textContent = window.dataStore.getDisplayName(originalEvent.pubkey);
 
             const content = document.createElement('span');

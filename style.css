@@ -1,59 +1,61 @@
-/* flowgazer 6ページ共通CSS（index / kit-ten / lite / okkake / kensaku / tweet） */
+/* flowgazer 6ページ共通CSS（index / kit-ten / lite / okkake / kensaku / tweet）
+   名付け法則: fgなし = 6ページ共通の土台、fgあり = 本体（index / kit-ten / lite）だけの上書き。
+   okkake / kensaku は html の tool-page クラス、tweet は body の tweet-page クラスで名指しする。 */
 :root {
-    --fg-primary: #66b3ff;
-    --fg-bg: #f7f7f7;
-    --fg-surface: #fff;
-    --fg-text: #666;
-    --fg-border: #ddd;
-    --fg-font-size: 0.9rem;
-    --fg-font-weight: 400;
-    --fg-muted: #999;
-    --fg-auth-btn-bg: #e3f0ff;
-    --fg-auth-btn-text: #1976c9;
-    --fg-danger-bg: #ffebee;
-    --fg-danger-text: #c62828;
-    --fg-pink: #f9c;
-    --fg-orange: #ffcc66;
-    --fg-button-font-size: 0.8rem;
-    --fg-button-height: 1.75rem;
-    --fg-button-min-width: 4rem;
-    --fg-button-padding: 0.25rem 0.75rem;
-    --fg-panel: #fafafa;
-    --fg-accent: #ffcc66;
+    --primary: #66b3ff;
+    --bg: #f7f7f7;
+    --surface: #fff;
+    --text: #666;
+    --border: #ddd;
+    --font-size: 0.9rem;
+    --font-weight: 400;
+    --muted: #999;
+    --auth-btn-bg: #e3f0ff;
+    --auth-btn-text: #1976c9;
+    --danger-bg: #ffebee;
+    --danger-text: #c62828;
+    --pink: #f9c;
+    --orange: #ffcc66;
+    --button-font-size: 0.8rem;
+    --button-height: 2rem;
+    --button-min-width: 4rem;
+    --button-padding: 0.25rem 0.75rem;
+    --panel: #fafafa;
+    --accent: #ffcc66;
     --link: #66b3ff;
 }
 /* lite は固有色を上書きする（英語表記・色数を減らした現行の見た目を維持） */
-html.fg-lite {
-    --fg-primary: #0078D4;
-    --fg-auth-btn-bg: #e5f1fb;
-    --fg-auth-btn-text: #0078D4;
-    --fg-bg: #F3F2F1;
-    --fg-surface: #FFFFFF;
-    --fg-text: #999;
-    --fg-border: #E1DFDD;
+html.fg-page-lite {
+    --primary: #0078D4;
+    --auth-btn-bg: #e5f1fb;
+    --auth-btn-text: #0078D4;
+    --bg: #F3F2F1;
+    --surface: #FFFFFF;
+    --text: #999;
+    --border: #E1DFDD;
     --link: #0078D4;
 }
 body.dark-mode {
-    --fg-bg: #132639;
-    --fg-surface: #1b263b;
-    --fg-text: #ccc;
-    --fg-border: #444;
-    --fg-muted: #aaa;
-    --fg-auth-btn-bg: #173a56;
-    --fg-auth-btn-text: #9fd0ff;
-    --fg-danger-bg: #4a2328;
-    --fg-danger-text: #ffab91;
-    --fg-primary: #66b3ff;
-    --fg-panel: #1b263b;
-    --fg-accent: #f0ad4e;
+    --bg: #132639;
+    --surface: #1b263b;
+    --text: #ccc;
+    --border: #444;
+    --muted: #aaa;
+    --auth-btn-bg: #173a56;
+    --auth-btn-text: #9fd0ff;
+    --danger-bg: #4a2328;
+    --danger-text: #ffab91;
+    --primary: #66b3ff;
+    --panel: #1b263b;
+    --accent: #f0ad4e;
     --link: #4da3ff;
 }
-html.fg-lite body.dark-mode {
-    --fg-primary: #0078D4;
-    --fg-auth-btn-bg: #123a56;
-    --fg-auth-btn-text: #7cc4ff;
+html.fg-page-lite body.dark-mode {
+    --primary: #0078D4;
+    --auth-btn-bg: #123a56;
+    --auth-btn-text: #7cc4ff;
     --link: #0078D4;
-    --fg-accent: #0078D4;
+    --accent: #0078D4;
     --text-soft: #aaa;
 }
 body.dark-mode #nip07-login {
@@ -74,8 +76,8 @@ body {
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Helvetica Neue", Arial, sans-serif;
     padding: 0.5rem;
     line-height: 1.3;
-    background-color: var(--fg-bg);
-    color: var(--fg-text);
+    background-color: var(--bg);
+    color: var(--text);
     font-size: 0.9rem;
 }
 .container {
@@ -83,14 +85,13 @@ body {
     margin: 0 auto 0 0.5rem;
     padding: 0.5rem;
 }
-html.fg-page-okkake .container,
-html.fg-page-kensaku .container {
+html.tool-page .container {
     padding-bottom: calc(env(safe-area-inset-bottom) + 4rem);
 }
 a { text-decoration: none; }
 html.fg-page-index a,
-html.fg-page-kit-ten a { color: var(--fg-text); }
-html.fg-page-lite a { color: var(--fg-primary); }
+html.fg-page-kit-ten a { color: var(--text); }
+html.fg-page-lite a { color: var(--primary); }
 h1 { font-size: 1.1rem; }
 .full-width { width: 100%; }
 .flex-wrap { flex-wrap: wrap; }
@@ -132,12 +133,13 @@ h1 { font-size: 1.1rem; }
     margin-left: 0.5rem;
     font-size: 0.85rem;
 }
-html.fg-page-okkake,
-html.fg-page-kensaku,
-html.fg-page-tweet { --fg-button-height: 2rem; }
-html.fg-page-tweet body { line-height: 1.5; }
-html.fg-page-tweet .profile-card,
-html.fg-page-tweet #profile-posts-list { line-height: 1.3; }
+/* 本体（index / kit-ten / lite）だけボタンが少し低い */
+html.fg-page-index,
+html.fg-page-kit-ten,
+html.fg-page-lite { --button-height: 1.75rem; }
+body.tweet-page { line-height: 1.5; }
+.profile-card,
+#profile-posts-list { line-height: 1.3; }
 button {
     font-weight: 700;
     white-space: nowrap;
@@ -150,41 +152,40 @@ li.event,
 .event {
     overflow-wrap: anywhere;
     padding: 0.5rem 0.25rem;
-    border-top: 1px dashed var(--fg-border);
+    border-top: 1px dashed var(--border);
 }
-html.fg-page-okkake .event,
-html.fg-page-kensaku .event { padding: 0.4rem 0.25rem; }
-html:not(.fg-page-tweet) .post-content {
+html.tool-page .event { padding: 0.4rem 0.25rem; }
+html.fg-page-index .post-content,
+html.fg-page-kit-ten .post-content,
+html.fg-page-lite .post-content,
+html.tool-page .post-content {
     display: inline;
-    color: var(--fg-text);
+    color: var(--text);
 }
 html.fg-page-index .event-liked,
 html.fg-page-kit-ten .event-liked { border-right-color: gold; }
-html.fg-page-lite .event-liked { border-right-color: var(--fg-primary); }
-html.fg-page-okkake .event-liked,
-html.fg-page-kensaku .event-liked,
-html.fg-page-tweet .event-liked { border-right-color: #ffeb3b; }
+html.fg-page-lite .event-liked { border-right-color: var(--primary); }
+.event-liked { border-right-color: #ffeb3b; }
 input[type="checkbox"] {
     vertical-align: middle;
     cursor: pointer;
 }
 html.fg-page-index .container button,
 html.fg-page-kit-ten .container button {
-    background-color: var(--fg-border);
+    background-color: var(--border);
     color: #fff;
 }
 html.fg-page-lite .container button {
-    background-color: var(--fg-border);
-    color: var(--fg-text);
+    background-color: var(--border);
+    color: var(--text);
 }
-html.fg-page-okkake button:not(.floating-btn),
-html.fg-page-kensaku button:not(.floating-btn) {
+html.tool-page button:not(.floating-btn) {
     line-height: 1;
     display: flex;
     align-items: center;
     justify-content: center;
-    height: var(--fg-button-height);
-    background-color: var(--fg-accent);
+    height: var(--button-height);
+    background-color: var(--accent);
     color: #fff;
     margin: 0.25rem 0;
 }
@@ -208,10 +209,8 @@ html.fg-page-index ul { margin: 0.5rem 0; }
 html.fg-page-index .tab-button.active,
 html.fg-page-kit-ten .tab-button.active { background: var(--link); }
 #open-ehagaki-modal:hover { transform: scale(1.1); }
-html.fg-page-okkake .time,
-html.fg-page-okkake .author,
-html.fg-page-kensaku .time,
-html.fg-page-kensaku .author {
+html.tool-page .time,
+html.tool-page .author {
     color: var(--link);
     text-decoration: none;
     font-weight: normal;
@@ -228,10 +227,10 @@ html.fg-page-kensaku .author {
     to { transform: rotate(360deg); }
 }
 .container button:not(.floating-btn):not(#open-tutorial-btn):not(#tutorial-close-button) {
-    font-size: var(--fg-button-font-size) !important;
-    min-height: var(--fg-button-height);
-    min-width: var(--fg-button-min-width);
-    padding: var(--fg-button-padding);
+    font-size: var(--button-font-size) !important;
+    min-height: var(--button-height);
+    min-width: var(--button-min-width);
+    padding: var(--button-padding);
 }
 @media (max-width: 767px) {
     .container {
@@ -299,10 +298,10 @@ html.fg-page-kensaku .author {
 }
 /* 設定モーダルの中身 */
 #settings-modal .settings-body {
-    background: var(--fg-panel);
-    color: var(--fg-text);
-    font-size: var(--fg-font-size);
-    font-weight: var(--fg-font-weight);
+    background: var(--panel);
+    color: var(--text);
+    font-size: var(--font-size);
+    font-weight: var(--font-weight);
     padding: 0.75rem 1.5rem 1.5rem 1.5rem;
     border-radius: 0.5rem;
     width: 90%;
@@ -321,9 +320,9 @@ html.fg-page-kensaku .author {
     padding: 0;
 }
 #settings-modal a {
-    color: var(--fg-accent);
+    color: var(--accent);
 }
-.fg-settings-row {
+.settings-row {
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -332,51 +331,51 @@ html.fg-page-kensaku .author {
 }
 /* ラベルは改行させない（okkake のスマホ向け input/select width:100% に
    圧迫されて「ダークモ／ード」と折り返していたため） */
-.fg-settings-row > span {
+.settings-row > span {
     white-space: nowrap;
     flex-shrink: 0;
 }
-.fg-settings-row select,
-.fg-settings-row input[type="text"] {
-    font-size: var(--fg-font-size);
-    color: var(--fg-text);
-    background: var(--fg-surface);
-    border: 1px solid var(--fg-border);
+.settings-row select,
+.settings-row input[type="text"] {
+    font-size: var(--font-size);
+    color: var(--text);
+    background: var(--surface);
+    border: 1px solid var(--border);
     border-radius: 4px;
     padding: 0.25rem 0.5rem;
     min-width: 0;
 }
-.fg-settings-row input[type="text"] {
+.settings-row input[type="text"] {
     flex: 1;
 }
 /* kensaku の🔑ボタン（旧 kensaku.html 側CSSから移管） */
 #settings-modal #open-auth {
-    background-color: var(--fg-border);
+    background-color: var(--border);
     min-width: 4rem;
     min-height: 2rem;
 }
 #kind-7-content-input { width: 2.5rem; height: 1.5rem; text-align: center; padding: 0; }
-.fg-switch {
+.switch {
     position: relative;
     display: inline-block;
     width: 2.5rem;
     height: 1.4rem;
     flex-shrink: 0;
 }
-.fg-switch input {
+.switch input {
     opacity: 0;
     width: 0;
     height: 0;
 }
-.fg-switch .fg-slider {
+.switch .slider {
     position: absolute;
     inset: 0;
-    background: var(--fg-border);
+    background: var(--border);
     border-radius: 999px;
     transition: background 0.2s;
     cursor: pointer;
 }
-.fg-switch .fg-slider::before {
+.switch .slider::before {
     content: '';
     position: absolute;
     width: 1.1rem;
@@ -387,28 +386,23 @@ html.fg-page-kensaku .author {
     border-radius: 50%;
     transition: transform 0.2s;
 }
-.fg-switch input:checked + .fg-slider {
-    background: var(--fg-primary);
+.switch input:checked + .slider {
+    background: var(--primary);
 }
-.fg-switch input:checked + .fg-slider::before {
+.switch input:checked + .slider::before {
     transform: translateX(1.1rem);
 }
-.fg-switch input:disabled + .fg-slider {
+.switch input:disabled + .slider {
     opacity: 0.5;
     cursor: default;
 }
 /* ---- ダークモードの個別要素対応 ---- */
-/* load-header.js の body 指定より詳細度を上げて、背景色をテーマ変数で上書きする */
-body.dark-mode {
-    background-color: var(--fg-bg);
-    color: var(--fg-text);
-}
 body.dark-mode input,
 body.dark-mode textarea,
 body.dark-mode select {
-    background-color: var(--fg-surface);
-    color: var(--fg-text);
-    border-color: var(--fg-border);
+    background-color: var(--surface);
+    color: var(--text);
+    border-color: var(--border);
 }
 body.dark-mode input::placeholder,
 body.dark-mode textarea::placeholder {
@@ -416,7 +410,7 @@ body.dark-mode textarea::placeholder {
 }
 body.dark-mode li.event,
 body.dark-mode .event {
-    border-top-color: var(--fg-border);
+    border-top-color: var(--border);
 }
 body.dark-mode a {
     color: var(--link);
@@ -425,7 +419,7 @@ body.dark-mode .main-nav {
     background-color: rgba(27, 38, 59, 0.92);
 }
 body.dark-mode .main-nav a {
-    color: var(--fg-text);
+    color: var(--text);
 }
 body.dark-mode .main-nav a:hover {
     background-color: rgba(255, 255, 255, 0.08);
@@ -435,27 +429,27 @@ body.dark-mode .main-nav a span {
     color: #aaa;
 }
 body.dark-mode .site-title {
-    color: var(--fg-text);
+    color: var(--text);
 }
 body.dark-mode #ehagaki-modal > div {
-    background: var(--fg-surface);
+    background: var(--surface);
 }
 /* 長押しメニュー（action-menu.js 生成） */
 body.dark-mode .lp-menu:not(.circular) {
-    background: var(--fg-surface);
+    background: var(--surface);
 }
 body.dark-mode .lp-menu:not(.circular) .lp-item {
-    color: var(--fg-text);
+    color: var(--text);
 }
 body.dark-mode .lp-menu:not(.circular) .lp-item:hover,
 body.dark-mode .lp-menu:not(.circular) .lp-item.selected {
     background-color: rgba(255, 255, 255, 0.08);
 }
 body.dark-mode .lp-menu.circular .lp-item {
-    background: var(--fg-surface);
+    background: var(--surface);
 }
 body.dark-mode .lp-menu.circular .lp-item.selected {
-    background: var(--fg-surface);
+    background: var(--surface);
 }
 /* index / kit-ten: 白文字の薄いボタンとタブ */
 html.fg-page-index body.dark-mode .container button,
@@ -476,7 +470,7 @@ html.fg-page-kit-ten body.dark-mode #send-new-post,
 html.fg-page-kit-ten body.dark-mode #subscribe-relay,
 html.fg-page-kit-ten body.dark-mode #apply-filter,
 html.fg-page-kit-ten body.dark-mode #clear-filter {
-    background-color: var(--fg-accent);
+    background-color: var(--accent);
     color: #fff;
 }
 html.fg-page-index body.dark-mode #load-more,
@@ -485,46 +479,46 @@ html.fg-page-kit-ten body.dark-mode #load-more {
     color: #fff;
 }
 /* tweet: カード類 */
-html.fg-page-tweet body.dark-mode .related-post-card,
-html.fg-page-tweet body.dark-mode .reaction-group,
-html.fg-page-tweet body.dark-mode .profile-card,
-html.fg-page-tweet body.dark-mode a.ogp-card,
-html.fg-page-tweet body.dark-mode .channel-card,
-html.fg-page-tweet body.dark-mode .generic-event-card,
-html.fg-page-tweet body.dark-mode .fallback-card {
-    background-color: var(--fg-surface);
-    color: var(--fg-text);
-    border-color: var(--fg-border);
+body.dark-mode .related-post-card,
+body.dark-mode .reaction-group,
+body.dark-mode .profile-card,
+body.dark-mode a.ogp-card,
+body.dark-mode .channel-card,
+body.dark-mode .generic-event-card,
+body.dark-mode .fallback-card {
+    background-color: var(--surface);
+    color: var(--text);
+    border-color: var(--border);
 }
-html.fg-page-tweet body.dark-mode .profile-name,
-html.fg-page-tweet body.dark-mode .about-text {
-    color: var(--fg-text);
+body.dark-mode .profile-name,
+body.dark-mode .about-text {
+    color: var(--text);
 }
-html.fg-page-tweet body.dark-mode .reaction-container {
+body.dark-mode .reaction-container {
     background: rgba(255, 179, 193, 0.12);
 }
-html.fg-page-tweet body.dark-mode .repost-banner,
-html.fg-page-tweet body.dark-mode .channel-context-banner {
+body.dark-mode .repost-banner,
+body.dark-mode .channel-context-banner {
     background: rgba(124, 111, 224, 0.18);
 }
-html.fg-page-tweet body.dark-mode .chat-bubble,
-html.fg-page-tweet body.dark-mode .generic-event-json,
-html.fg-page-tweet body.dark-mode .fallback-json,
-html.fg-page-tweet body.dark-mode .fallback-id-text,
-html.fg-page-tweet body.dark-mode .fallback-relay-badge {
-    background: var(--fg-surface);
-    color: var(--fg-text);
+body.dark-mode .chat-bubble,
+body.dark-mode .generic-event-json,
+body.dark-mode .fallback-json,
+body.dark-mode .fallback-id-text,
+body.dark-mode .fallback-relay-badge {
+    background: var(--surface);
+    color: var(--text);
 }
-html.fg-page-tweet body.dark-mode .ogp-card-description,
-html.fg-page-tweet body.dark-mode .channel-about,
-html.fg-page-tweet body.dark-mode .chat-meta {
+body.dark-mode .ogp-card-description,
+body.dark-mode .channel-about,
+body.dark-mode .chat-meta {
     color: #aaa;
 }
-html.fg-page-tweet body.dark-mode .poll-vote-btn {
-    background: var(--fg-surface);
+body.dark-mode .poll-vote-btn {
+    background: var(--surface);
 }
-html.fg-page-tweet body.dark-mode .profile-image,
-html.fg-page-tweet body.dark-mode .profile-picture,
-html.fg-page-tweet body.dark-mode .chat-avatar {
-    background: var(--fg-surface);
+body.dark-mode .profile-image,
+body.dark-mode .profile-picture,
+body.dark-mode .chat-avatar {
+    background: var(--surface);
 }
