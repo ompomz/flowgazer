@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="ja">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>befaved</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+                "Helvetica Neue", Arial, "Noto Sans", sans-serif;
+            font-size: 0.9rem;
+            padding: 16px;
+            line-height: 1.3;
+            background-color: hsl(0, 0%, 97%);
+            color: #666;
+        }
+
+        input {
+            padding: 6px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            transition: border-color .2s;
+            height: 2.125rem;
+            width: 9.5rem;
+            margin: 0rem 0.25rem 0.25rem 0rem;
+        }
+
+        button {
+            padding: 6px 12px;
+            background-color: #4c51bf;
+            color: white;
+            border: none;
+            border-radius: 999px;
+            cursor: pointer;
+            font-weight: bold;
+            white-space: nowrap;
+            width: 5rem;
+            text-align: center;
+        }
+
+        button:hover {
+            background-color: #667eea;
+        }
+
+        /* ボタン群 */
+        .result-actions {
+            display: flex;
+            gap: 0.25rem;
+            flex-wrap: wrap;
+            margin: 0rem 0.25rem 0.25rem 0rem;
+        }
+
+        /* 抽出後 */
+        #extracted-hexes {
+            width: 100%;
+            padding: 6px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            transition: border-color .2s;
+            margin: 0rem 0.25rem 0.25rem 0rem;
+        }
+
+        /* テーブル横スクロール制御 */
+        .table-wrapper {
+            width: 100%;
+            overflow-x: auto;
+        }
+
+        /* テーブル全体 */
+        #result-table {
+            width: 100%;
+            border-collapse: collapse;
+            table-layout: fixed;
+            /* 列幅を固定 */
+            font-size: 0.9rem;
+            background: hsl(0, 0%, 98%);
+            border-radius: 4px;
+        }
+
+        /* セル共通 */
+        #result-table td,
+        #result-table th {
+            padding: 4px 2px;
+            box-sizing: border-box;
+            vertical-align: middle;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        th.flame {
+            width: 2rem;
+        }
+
+        th.name-cell {
+            width: 6rem;
+        }
+
+        th.count {
+            width: 2rem;
+        }
+
+        td.flame {
+            width: 2rem;
+        }
+
+        td.name-cell {
+            width: 6rem;
+        }
+
+        td.count {
+            width: 2rem;
+        }
+
+        input.row-check {
+            width: 1.25rem;
+            height: 1.25rem;
+            vertical-align: middle;
+            accent-color: hsl(0, 0%, 70%);
+            cursor: pointer;
+            margin: 0;
+        }
+
+        #relay-list label {
+            display: block;
+            margin: 0rem 0.25rem 0.25rem 0rem;
+        }
+
+        #relay-list input {
+            width: auto;
+            height: auto;
+            margin: 0 0.25rem 0 0;
+        }
+
+        #signin {
+            width: auto;
+            margin: 0rem 0.25rem 0.25rem 0rem;
+        }
+
+        .vh {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            margin: -1px;
+            overflow: hidden;
+            clip: rect(0 0 0 0);
+        }
+    </style>
+</head>
+
+<body>
+    <button id="signin" type="button">サインイン</button>
+    <span id="signin-status"></span>
+    <br>
+    <label for="npub" class="vh">npub</label>
+    <input type="text" id="npub" placeholder="npub">
+
+    <div id="relay-list"></div>
+    <label for="relay" class="vh">relay</label>
+    <input type="text" id="relay" placeholder="追加relay (任意)">
+
+    <label for="since" class="vh">since</label>
+    <input type="datetime-local" id="since">
+
+    <label for="until" class="vh">until</label>
+    <input type="datetime-local" id="until">
+
+    <button id="run">run</button>
+
+    <div id="result"></div>
+
+    <p>view on github</p>
+    <script src="https://unpkg.com/nostr-tools@2.17.0/lib/nostr.bundle.js"></script>
+    <script src="./auth.js"></script>
+    <script src="./befaved.js"></script>
+    <script>
+        function setDefaultDateRange() {
+            const now = new Date();
+            const weekAgo = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
+
+            // datetime-local 用に "YYYY-MM-DDTHH:MM" 形式へ
+            const toLocalString = (d) => {
+                const pad = (n) => String(n).padStart(2, "0");
+                return (
+                    d.getFullYear() +
+                    "-" + pad(d.getMonth() + 1) +
+                    "-" + pad(d.getDate()) +
+                    "T" + pad(d.getHours()) +
+                    ":" + pad(d.getMinutes())
+                );
+            };
+
+            document.getElementById("since").value = toLocalString(weekAgo);
+            document.getElementById("until").value = toLocalString(now);
+        }
+
+        // ページ読み込み時に実行
+        window.addEventListener("DOMContentLoaded", setDefaultDateRange);
+    </script>
+</body>
+
+</html>
